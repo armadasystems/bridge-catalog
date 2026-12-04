@@ -1,0 +1,4 @@
+# Default values shown/edited in the Bridge deploy modal for fujistuvdu.
+# Placeholder: empty overrides, so the chart's own defaults
+# (fujitsu_vdu_mv 2.9.126) apply. Replace with the chart's values.yaml.
+{}

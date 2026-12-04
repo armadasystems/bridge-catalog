@@ -1,0 +1,5 @@
+# Default values shown/edited in the Bridge deploy modal for aible.
+# Placeholder: empty overrides, so the chart's own defaults
+# (airan/openshift 0.1.5) apply. Replace with the chart's values.yaml.
+# Deploy to namespace: aible-openshift
+{}

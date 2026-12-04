@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "order": ["defaultRevision"],
+  "properties": {
+    "defaultRevision": {
+      "type": "string",
+      "title": "Default revision",
+      "default": "default",
+      "description": "Revision the default validating webhook points to. Leave as 'default' unless you run revisioned control planes."
+    }
+  }
+}

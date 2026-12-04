@@ -1,0 +1,23 @@
+# Default values shown/edited in the Bridge deploy modal for istiod.
+# Only the common knobs are listed; the chart's own defaults
+# (istio/istiod 1.30.5) apply to everything else.
+# Deploy to namespace: istio-system
+
+# Set true when Istio CNI is installed, so sidecars skip the privileged
+# istio-init container and rely on the CNI agent instead.
+cni:
+  enabled: false
+
+autoscaleEnabled: true
+autoscaleMin: 1
+autoscaleMax: 5
+replicaCount: 1
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 2048Mi
+
+global:
+  istioNamespace: istio-system
+  imagePullSecrets: []

@@ -1,0 +1,16 @@
+# Default values shown/edited in the Bridge deploy modal for istio-cni.
+# Only the common knobs are listed; the chart's own defaults
+# (istio/cni 1.30.5) apply to everything else.
+# Deploy to namespace: kube-system
+
+# Host paths of the cluster's CNI. Defaults suit most clusters; k3s uses
+# /var/lib/rancher/k3s/data/current/bin and /var/lib/rancher/k3s/agent/etc/cni/net.d.
+cniBinDir: /opt/cni/bin
+cniConfDir: /etc/cni/net.d
+
+# Chain onto the existing CNI plugin (normal mode).
+chained: true
+
+global:
+  istioNamespace: istio-system
+  imagePullSecrets: []

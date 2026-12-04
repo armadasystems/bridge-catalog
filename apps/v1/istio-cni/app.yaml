@@ -1,0 +1,17 @@
+name: "istio-cni"
+displayName: "Istio CNI"
+description: "Istio CNI node agent (DaemonSet) that sets up pod traffic redirection without privileged init containers. Install in the kube-system namespace, after Istio Base."
+category: "Infrastructure"
+tags: ["istio", "service-mesh", "cni"]
+
+chart:
+  repoURL: "https://istio-release.storage.googleapis.com/charts"
+  chartName: "cni"
+
+logoURL: "https://raw.githubusercontent.com/cncf/artwork/main/projects/istio/icon/color/istio-icon-color.svg"
+
+versions:
+  - chartVersion: "1.30.5"
+    appVersion: "1.30.5"
+    valuesFile: "values.yaml"
+    schemaFile: "schema.json"

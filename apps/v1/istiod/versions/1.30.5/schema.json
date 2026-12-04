@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "order": ["cni", "autoscaleMin", "autoscaleMax"],
+  "properties": {
+    "cni": {
+      "type": "object",
+      "title": "Istio CNI",
+      "order": ["enabled"],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "title": "Use Istio CNI",
+          "default": false,
+          "description": "Turn on if the Istio CNI app is installed, so sidecars do not need the privileged istio-init container."
+        }
+      }
+    },
+    "autoscaleMin": {
+      "type": "integer",
+      "title": "Minimum replicas",
+      "default": 1,
+      "minimum": 1
+    },
+    "autoscaleMax": {
+      "type": "integer",
+      "title": "Maximum replicas",
+      "default": 5,
+      "minimum": 1
+    }
+  }
+}

@@ -1,0 +1,16 @@
+name: "fujistuvdu"
+displayName: "Fujitsu vDU"
+description: "Fujitsu virtualized 5G Distributed Unit (vDU) for Open RAN deployments."
+category: "Telecom"
+tags: ["5g", "ran", "fujitsu", "du"]
+
+chart:
+  repoURL: "oci://harbor.bridge.armada.ai:443/airan"
+  chartName: "fujitsu_vdu_mv"
+
+logoURL: "https://raw.githubusercontent.com/armadasystems/bridge-catalog/refs/heads/fujistu-ran-catalog-support/icons/application_icons/airan_logo.jpeg"
+
+versions:
+  - chartVersion: "2.9.126"
+    appVersion: "2.9.126"
+    valuesFile: "values.yaml"

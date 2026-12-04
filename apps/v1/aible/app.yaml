@@ -1,0 +1,16 @@
+name: "aible"
+displayName: "Aible"
+description: "Aible on OpenShift. Chart from the Armada Harbor registry (airan/openshift)."
+category: "AI"
+tags: ["ai", "aible", "openshift"]
+
+chart:
+  repoURL: "oci://harbor.bridge.armada.ai:443/airan"
+  chartName: "openshift"
+
+logoURL: "https://raw.githubusercontent.com/armadasystems/bridge-catalog/refs/heads/fujistu-ran-catalog-support/icons/application_icons/aible_logo.png"
+
+versions:
+  - chartVersion: "0.1.5"
+    appVersion: "0.1.5"
+    valuesFile: "values.yaml"

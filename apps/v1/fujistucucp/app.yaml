@@ -1,0 +1,16 @@
+name: "fujistucucp"
+displayName: "Fujitsu vCU-CP"
+description: "Fujitsu virtualized 5G Central Unit - Control Plane (vCU-CP) for Open RAN deployments."
+category: "Telecom"
+tags: ["5g", "ran", "fujitsu", "cu-cp"]
+
+chart:
+  repoURL: "oci://harbor.bridge.armada.ai:443/airan"
+  chartName: "fujitsu_vcucp"
+
+logoURL: "https://raw.githubusercontent.com/armadasystems/bridge-catalog/refs/heads/fujistu-ran-catalog-support/icons/application_icons/airan_logo.jpeg"
+
+versions:
+  - chartVersion: "2.9.126"
+    appVersion: "2.9.126"
+    valuesFile: "values.yaml"

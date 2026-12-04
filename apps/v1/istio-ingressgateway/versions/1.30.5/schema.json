@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "order": ["service", "autoscaling"],
+  "properties": {
+    "service": {
+      "type": "object",
+      "title": "Service",
+      "order": ["type", "loadBalancerIP"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "title": "Service type",
+          "enum": ["LoadBalancer", "NodePort", "ClusterIP"],
+          "default": "LoadBalancer",
+          "description": "LoadBalancer needs a load balancer provider in the cluster (cloud LB or MetalLB); otherwise use NodePort."
+        },
+        "loadBalancerIP": {
+          "type": "string",
+          "title": "Load balancer IP",
+          "default": "",
+          "description": "Optional fixed IP for a LoadBalancer service. Leave blank for automatic."
+        }
+      }
+    },
+    "autoscaling": {
+      "type": "object",
+      "title": "Autoscaling",
+      "order": ["enabled", "minReplicas", "maxReplicas"],
+      "properties": {
+        "enabled": { "type": "boolean", "title": "Enable autoscaling", "default": true },
+        "minReplicas": { "type": "integer", "title": "Minimum replicas", "default": 1, "minimum": 1 },
+        "maxReplicas": { "type": "integer", "title": "Maximum replicas", "default": 5, "minimum": 1 }
+      }
+    }
+  }
+}

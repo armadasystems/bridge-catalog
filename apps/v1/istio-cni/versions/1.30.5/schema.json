@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "order": ["cniBinDir", "cniConfDir"],
+  "properties": {
+    "cniBinDir": {
+      "type": "string",
+      "title": "CNI binary directory",
+      "default": "/opt/cni/bin",
+      "description": "Host path of the CNI plugin binaries. For k3s use /var/lib/rancher/k3s/data/current/bin."
+    },
+    "cniConfDir": {
+      "type": "string",
+      "title": "CNI config directory",
+      "default": "/etc/cni/net.d",
+      "description": "Host path of the CNI network config. For k3s use /var/lib/rancher/k3s/agent/etc/cni/net.d."
+    }
+  }
+}

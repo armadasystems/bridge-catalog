@@ -1,0 +1,11 @@
+# Default values shown/edited in the Bridge deploy modal for istio-base.
+# Only the common knobs are listed; the chart's own defaults
+# (istio/base 1.30.5) apply to everything else. Istio charts take overrides
+# at the top level - never under _internal_defaults_do_not_set.
+# Deploy to namespace: istio-system
+
+defaultRevision: "default"
+
+global:
+  istioNamespace: istio-system
+  imagePullSecrets: []
