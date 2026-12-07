@@ -1,0 +1,38 @@
+# Evidence (read 6 Dec 2026):
+#   weights and config: https://huggingface.co/google/gemma-4-26B-A4B-it/tree/4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+#   reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/Google/gemma-4-26B-A4B-it.yaml
+#   toolCallParser left unset: the v0.34.0 recipe enables tool calls only with --chat-template examples/tool_chat_template_gemma4.jinja
+#   minRequiredVramInGb = ceil((weights 48.067 + RoPE 0.375 + activation 2.241 + non-torch 0.51
+#     + KV for one 262144-token request 8.323) GiB / 0.90) = 67
+#     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
+#   requiredDiscSizeInGb = ceil(shard GiB 48.067 x 1.1)
+modelId: google/gemma-4-26B-A4B-it
+name: gemma-4-26B-A4B-it
+description: A 25.2B parameter Gemma 4 Mixture-of-Experts model with 3.8B active parameters, for fast text generation, coding and reasoning over text and image input, with a 262,144-token context window.
+type: text-generation
+version: 1.0.0
+tags: ["text", "chat", "reasoning"]
+logoUrl: ""
+repoUrl: "https://huggingface.co/google/gemma-4-26B-A4B-it"
+provider: huggingface
+modelProvider: Google
+source:
+  type: huggingface
+  revision: "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+  version: ""
+  repository: "https://huggingface.co/google/gemma-4-26B-A4B-it"
+  requiresAuth: false
+  license: "apache-2.0"
+  containerImage: ""
+  apiEndpoint: ""
+resourceRequirements:
+  minRequiredRamInGb: 16
+  minRequiredVramInGb: 67
+  requiredDiscSizeInGb: 53
+dType: ["auto"]
+config:
+  maxPositionEmbeddings: 262144
+  reasoningParser: gemma4
+
+tracking:
+  status: in-progress
