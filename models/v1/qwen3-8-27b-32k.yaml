@@ -1,0 +1,42 @@
+# Evidence (read 6 Dec 2026):
+#   weights and config: https://huggingface.co/Qwen/Qwen3.8-27B/tree/37561816e66b5b9153b1b64c10968c18c1e6f4a0
+#   toolCallParser / reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/Qwen/Qwen3.8-27B.yaml
+#   launch-tested on vLLM 0.34.0, Dec 2026: starts on vllm/vllm-openai:v0.34.0, clean chat answer, tool call parsed
+#   minRequiredVramInGb = ceil((weights 51.747 + RoPE 0.0 + activation 3.437 + non-torch 0.47
+#     + KV for one 32768-token request 13.0) GiB / 0.90) = 77
+#     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
+#     the same model as qwen3-8-27b.yaml, offered with a 32,768-token context so it fits one 80 GB card
+#   id: a distinct id keeps this entry as its own catalogue row; modelId stays the same, so the download is unchanged
+#   requiredDiscSizeInGb = ceil(shard GiB 51.747 x 1.1)
+id: qwen3-8-27b-32k
+modelId: Qwen/Qwen3.8-27B
+name: Qwen3.8-27B (32K context)
+description: A 27B parameter dense vision-language model built for coding, research and long-horizon agentic tasks, offered here with a 32,768-token context window so it fits one 80 GB GPU.
+type: text-generation
+version: 1.0.0
+tags: ["text", "chat", "reasoning"]
+logoUrl: ""
+repoUrl: "https://huggingface.co/Qwen/Qwen3.8-27B"
+provider: huggingface
+modelProvider: Qwen
+source:
+  type: huggingface
+  revision: "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+  version: ""
+  repository: "https://huggingface.co/Qwen/Qwen3.8-27B"
+  requiresAuth: false
+  license: "apache-2.0"
+  containerImage: ""
+  apiEndpoint: ""
+resourceRequirements:
+  minRequiredRamInGb: 16
+  minRequiredVramInGb: 77
+  requiredDiscSizeInGb: 57
+dType: ["auto"]
+config:
+  maxPositionEmbeddings: 32768
+  toolCallParser: qwen3_coder
+  reasoningParser: qwen3
+
+tracking:
+  status: in-progress
