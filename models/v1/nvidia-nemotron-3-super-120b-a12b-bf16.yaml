@@ -1,3 +1,5 @@
+# Parsers (added Dec 2026):
+#   toolCallParser / reasoningParser: vLLM v0.34.0 recipe for this model (features.tool_calling, features.reasoning): https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16.yaml
 # Tags (added Dec 2026):
 #   revision: pinned 7 Dec 2026 to the commit main pointed to (was main)
 #   tags: config.json has no vision or audio sub-config; moe: config.json lists 512 experts; tool-calling only where toolCallParser is set below
@@ -6,7 +8,7 @@ name: NVIDIA Nemotron 3 Super 120B A12B (BF16)
 description: A 124B hybrid Mamba-Transformer MoE model (12B active params) tuned for reasoning and conversational use, with a 256K context window.
 type: text-generation
 version: 1.0.0
-tags: ["reasoning", "moe", "staff-pick", "text", "chat", "conversational"]
+tags: ["tool-calling", "reasoning", "moe", "staff-pick", "text", "chat", "conversational"]
 logoUrl: ""
 repoUrl: "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16"
 provider: huggingface
@@ -27,6 +29,8 @@ resourceRequirements:
 dType: ["auto", "bfloat16", "float", "float16", "float32", "half"]
 config:
   maxPositionEmbeddings: 262144
+  toolCallParser: qwen3_coder
+  reasoningParser: nemotron_v3
 
 metadata:
   vllmRecipe:

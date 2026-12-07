@@ -5,7 +5,7 @@
 #   not launched by us: no GPU setup we had is large enough
 #   tokenizer: config.json architectures is DeepseekV4ForCausalLM, so when vLLM uses auto tokenizer mode (its default)
 #     it selects deepseek_v4 (v0.34.0 vllm/config/model.py L778-782, v0.24.0 L610-611); check the rendered mode on Bridge
-#   toolCallParser left unset because we have not launched it; the v0.34.0 recipe uses deepseek_v4
+#   toolCallParser: deepseek_v4 from the v0.34.0 recipe (features.tool_calling, L46; registered in vllm/tool_parsers/__init__.py L41); not launched by us
 #   precision: mixed, routed experts in FP4 (config.json expert_dtype fp4) and the other weights in FP8 (quantization_config)
 #   minRequiredVramInGb = ceil((weights 831.433 + RoPE 0.0 + activation 5.638 + non-torch 0.94
 #     + KV for one 1048576-token request 14.414) GiB / 0.90) = 948
@@ -21,7 +21,7 @@ name: "DeepSeek V4 Pro (0813)"
 description: The official DeepSeek-V4-Pro release, with FP4 expert weights and FP8 for the rest, stronger agentic capabilities, a DSpark speculative decoding module and a 1,048,576-token context window.
 type: text-generation
 version: 1.0.0
-tags: ["reasoning", "moe", "staff-pick", "text", "chat"]
+tags: ["tool-calling", "reasoning", "moe", "staff-pick", "text", "chat"]
 logoUrl: ""
 repoUrl: "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813"
 provider: huggingface
@@ -42,6 +42,7 @@ resourceRequirements:
 dType: ["auto"]
 config:
   maxPositionEmbeddings: 1048576
+  toolCallParser: deepseek_v4
   reasoningParser: deepseek_v4
 
 metadata:

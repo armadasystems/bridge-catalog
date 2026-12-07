@@ -1,3 +1,5 @@
+# Parsers (added Dec 2026):
+#   reasoningParser: openai_gptoss is registered in vLLM v0.34.0 (vllm/reasoning/__init__.py L71); the in-tree v0.34.0 recipe names only the openai tool parser
 # Tags (added Dec 2026):
 #   revision: pinned 7 Dec 2026 to the commit main pointed to (was main)
 #   tags: config.json has no vision or audio sub-config; moe: config.json lists 128 experts; tool-calling only where toolCallParser is set below; reasoning: the model card offers low, medium and high reasoning effort
@@ -28,6 +30,7 @@ dType: ["auto", "bfloat16", "float", "float16", "float32", "half"]
 config:
   maxPositionEmbeddings: 131072
   toolCallParser: openai
+  reasoningParser: openai_gptoss
 
 metadata:
   vllmRecipe:
