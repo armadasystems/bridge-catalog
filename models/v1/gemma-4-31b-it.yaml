@@ -1,5 +1,6 @@
 # Evidence (read 6 Dec 2026):
 #   weights and config: https://huggingface.co/google/gemma-4-31B-it/tree/842da3794eaa0b77d5f08bae87a17459d91ff475
+#   tags: config.json sets vision_config and video_token_id (audio_config is null); dense: config.json lists no experts; tool-calling only where toolCallParser is set below
 #   reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/Google/gemma-4-31B-it.yaml
 #   toolCallParser gemma4: launch-tested on vllm/vllm-openai:v0.34.0, Dec 2026: tool call parsed with the gemma4 parser and no --chat-template flag
 #     (the v0.34.0 recipe adds --chat-template examples/tool_chat_template_gemma4.jinja; not needed in our test)
@@ -10,11 +11,11 @@
 #     more than one 80 GB card: overhead per card is extrapolated, check on a multi-GPU node
 #   requiredDiscSizeInGb = ceil(shard GiB 58.251 x 1.1)
 modelId: google/gemma-4-31B-it
-name: gemma-4-31B-it
+name: "Gemma 4 31B IT"
 description: A 30.7B parameter dense Gemma 4 model for text generation, coding and reasoning over text and image input, with a 262,144-token context window.
 type: text-generation
 version: 1.0.0
-tags: ["text", "chat", "reasoning"]
+tags: ["vision", "video", "tool-calling", "reasoning", "dense", "staff-pick", "text", "chat"]
 logoUrl: ""
 repoUrl: "https://huggingface.co/google/gemma-4-31B-it"
 provider: huggingface

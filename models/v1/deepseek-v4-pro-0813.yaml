@@ -1,5 +1,6 @@
 # Evidence (read 6 Dec 2026):
 #   weights and config: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813/tree/72e1d3230f6c080a530b0a1d46f8eb4602340597
+#   tags: config.json has no vision or audio sub-config; moe: config.json lists 384 experts; tool-calling only where toolCallParser is set below
 #   reasoningParser: vLLM v0.34.0 recipe DeepSeek-V4-Pro.yaml, variant default, which serves deepseek-ai/DeepSeek-V4-Pro-0813: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/deepseek-ai/DeepSeek-V4-Pro.yaml
 #   not launched by us: no GPU setup we had is large enough
 #   tokenizer: config.json architectures is DeepseekV4ForCausalLM, so when vLLM uses auto tokenizer mode (its default)
@@ -16,11 +17,11 @@
 #     GB300 and MI355X as verified
 #   requiredDiscSizeInGb = ceil(shard GiB 831.433 x 1.1)
 modelId: deepseek-ai/DeepSeek-V4-Pro-0813
-name: DeepSeek-V4-Pro-0813
+name: "DeepSeek V4 Pro (0813)"
 description: The official DeepSeek-V4-Pro release, with FP4 expert weights and FP8 for the rest, stronger agentic capabilities, a DSpark speculative decoding module and a 1,048,576-token context window.
 type: text-generation
 version: 1.0.0
-tags: ["text", "chat", "reasoning"]
+tags: ["reasoning", "moe", "staff-pick", "text", "chat"]
 logoUrl: ""
 repoUrl: "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813"
 provider: huggingface

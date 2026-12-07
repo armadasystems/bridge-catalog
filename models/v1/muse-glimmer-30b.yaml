@@ -1,5 +1,6 @@
 # Evidence (read 6 Dec 2026):
 #   weights and config: https://huggingface.co/meta-models/Muse-Glimmer-30B/tree/1297fd7dfeac4598948a5d15886968435c81c2b7
+#   tags: config.json sets vision_config and video_token_id; dense: config.json lists no experts; tool-calling only where toolCallParser is set below
 #   toolCallParser / reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/meta-models/Muse-Glimmer-30B.yaml
 #   launch-tested on vLLM 0.34.0, Dec 2026: starts on vllm/vllm-openai:v0.34.0, clean chat answer, tool call parsed
 #     launch setup: 2 x H100 80 GB (tensor parallel 2), --max-model-len 32768, --gpu-memory-utilization 0.81, --max-num-seqs 256, other flags as Bridge renders them; one short chat and one tool call
@@ -8,11 +9,11 @@
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #   requiredDiscSizeInGb = ceil(shard GiB 55.463 x 1.1)
 modelId: meta-models/Muse-Glimmer-30B
-name: Muse-Glimmer-30B
+name: "Muse Glimmer 30B"
 description: A 29.6B parameter dense model with an image encoder, distilled from Muse Spark for agentic tasks with tool use and multi-step reasoning, with a 131,072-token context window.
 type: text-generation
 version: 1.0.0
-tags: ["text", "chat", "reasoning"]
+tags: ["vision", "video", "tool-calling", "reasoning", "dense", "staff-pick", "text", "chat"]
 logoUrl: ""
 repoUrl: "https://huggingface.co/meta-models/Muse-Glimmer-30B"
 provider: huggingface

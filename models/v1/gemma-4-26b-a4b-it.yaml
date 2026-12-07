@@ -1,5 +1,6 @@
 # Evidence (read 6 Dec 2026):
 #   weights and config: https://huggingface.co/google/gemma-4-26B-A4B-it/tree/4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+#   tags: config.json sets vision_config and video_token_id (audio_config is null); moe: config.json lists 128 experts; tool-calling only where toolCallParser is set below
 #   reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/Google/gemma-4-26B-A4B-it.yaml
 #   toolCallParser gemma4: launch-tested on vllm/vllm-openai:v0.34.0, Dec 2026: tool call parsed with the gemma4 parser and no --chat-template flag
 #     (the v0.34.0 recipe adds --chat-template examples/tool_chat_template_gemma4.jinja; not needed in our test)
@@ -9,11 +10,11 @@
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #   requiredDiscSizeInGb = ceil(shard GiB 48.067 x 1.1)
 modelId: google/gemma-4-26B-A4B-it
-name: gemma-4-26B-A4B-it
+name: "Gemma 4 26B A4B IT"
 description: A 25.2B parameter Gemma 4 Mixture-of-Experts model with 3.8B active parameters, for fast text generation, coding and reasoning over text and image input, with a 262,144-token context window.
 type: text-generation
 version: 1.0.0
-tags: ["text", "chat", "reasoning"]
+tags: ["vision", "video", "tool-calling", "reasoning", "moe", "staff-pick", "text", "chat"]
 logoUrl: ""
 repoUrl: "https://huggingface.co/google/gemma-4-26B-A4B-it"
 provider: huggingface
