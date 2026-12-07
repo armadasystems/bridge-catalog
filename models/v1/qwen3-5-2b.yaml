@@ -2,6 +2,7 @@
 #   weights and config: https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc
 #   toolCallParser / reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/Qwen/Qwen3.5-2B.yaml
 #   launch-tested on vLLM 0.34.0, Dec 2026: starts on vllm/vllm-openai:v0.34.0, clean chat answer, tool call parsed
+#     launch setup: 1 x H100 80 GB, --max-model-len 32768, --gpu-memory-utilization 0.81, --max-num-seqs 256, other flags as Bridge renders them; one short chat and one tool call
 #   minRequiredVramInGb = ceil((weights 4.236 + RoPE 0.0 + activation 2.181 + non-torch 0.47
 #     + KV for one 262144-token request 3.065) GiB / 0.90) = 12
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100

@@ -3,6 +3,7 @@
 #   reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/Google/gemma-4-E4B-it.yaml
 #   toolCallParser gemma4: launch-tested on vllm/vllm-openai:v0.34.0, Dec 2026: tool call parsed with the gemma4 parser and no --chat-template flag
 #     (the v0.34.0 recipe adds --chat-template examples/tool_chat_template_gemma4.jinja; not needed in our test)
+#     launch setup: 1 x H100 80 GB, --max-model-len 32768, --gpu-memory-utilization 0.81, --max-num-seqs 256, other flags as Bridge renders them; one short chat and one tool call
 #   minRequiredVramInGb = ceil((weights 14.894 + RoPE 0.188 + activation 2.238 + non-torch 0.51
 #     + KV for one 131072-token request 2.646) GiB / 0.90) = 23
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100

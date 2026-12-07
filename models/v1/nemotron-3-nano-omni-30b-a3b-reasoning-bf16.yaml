@@ -2,6 +2,7 @@
 #   weights and config: https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/tree/e5e9932441de940c9a62185c870ea5bcd4cd24e2
 #   toolCallParser / reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16.yaml
 #   launch-tested on vLLM 0.34.0, Dec 2026: starts on vllm/vllm-openai:v0.34.0, clean chat answer, tool call parsed
+#     launch setup: 2 x H100 80 GB (tensor parallel 2), --max-model-len 32768, --gpu-memory-utilization 0.81, --max-num-seqs 256, other flags as Bridge renders them; one short chat and one tool call
 #   maxPositionEmbeddings 131072: the vLLM v0.34.0 recipe value (base_args --max-model-len 131072, L32-33) and config.json
 #     max_sequence_length (L10); the card gives 256K (card L23, and suggests starting at 131072, L306) and
 #     llm_config.max_position_embeddings is 262144; 262144 was not tested by us
