@@ -6,13 +6,14 @@
 #   minRequiredVramInGb = ceil((weights 51.747 + RoPE 0.0 + activation 3.437 + non-torch 0.47
 #     + KV for one 32768-token request 13.0) GiB / 0.90) = 77
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
-#     the same model as qwen3-8-27b.yaml, offered with a 32,768-token context so it fits one 80 GB card
+#     the same model as qwen3-8-27b.yaml, offered with a 32,768-token context so it fits one 80 GB card at
+#     --gpu-memory-utilization 0.9 (our run); at Bridge's fallback 0.81 vLLM gets about 64 GiB, below the 68.7 GiB estimate
 #   id: a distinct id keeps this entry as its own catalogue row; modelId stays the same, so the download is unchanged
 #   requiredDiscSizeInGb = ceil(shard GiB 51.747 x 1.1)
 id: qwen3-8-27b-32k
 modelId: Qwen/Qwen3.8-27B
 name: Qwen3.8-27B (32K context)
-description: A 27B parameter dense vision-language model built for coding, research and long-horizon agentic tasks, offered here with a 32,768-token context window so it fits one 80 GB GPU.
+description: A 27B parameter dense vision-language model built for coding, research and long-horizon agentic tasks, offered here with a 32,768-token context window to fit one 80 GB GPU at 0.9 memory utilization.
 type: text-generation
 version: 1.0.0
 tags: ["text", "chat", "reasoning"]
