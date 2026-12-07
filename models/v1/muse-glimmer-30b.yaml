@@ -1,0 +1,39 @@
+# Evidence (read 6 Dec 2026):
+#   weights and config: https://huggingface.co/meta-models/Muse-Glimmer-30B/tree/1297fd7dfeac4598948a5d15886968435c81c2b7
+#   toolCallParser / reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/meta-models/Muse-Glimmer-30B.yaml
+#   launch-tested on vLLM 0.34.0, Dec 2026: starts on vllm/vllm-openai:v0.34.0, clean chat answer, tool call parsed
+#   minRequiredVramInGb = ceil((weights 55.463 + RoPE 0.031 + activation 3.321 + non-torch 0.552
+#     + KV for one 131072-token request 2.311) GiB / 0.90) = 69
+#     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
+#   requiredDiscSizeInGb = ceil(shard GiB 55.463 x 1.1)
+modelId: meta-models/Muse-Glimmer-30B
+name: Muse-Glimmer-30B
+description: A 29.6B parameter dense model with an image encoder, distilled from Muse Spark for agentic tasks with tool use and multi-step reasoning, with a 131,072-token context window.
+type: text-generation
+version: 1.0.0
+tags: ["text", "chat", "reasoning"]
+logoUrl: ""
+repoUrl: "https://huggingface.co/meta-models/Muse-Glimmer-30B"
+provider: huggingface
+modelProvider: Meta
+source:
+  type: huggingface
+  revision: "1297fd7dfeac4598948a5d15886968435c81c2b7"
+  version: ""
+  repository: "https://huggingface.co/meta-models/Muse-Glimmer-30B"
+  requiresAuth: false
+  license: "apache-2.0"
+  containerImage: ""
+  apiEndpoint: ""
+resourceRequirements:
+  minRequiredRamInGb: 16
+  minRequiredVramInGb: 69
+  requiredDiscSizeInGb: 62
+dType: ["auto"]
+config:
+  maxPositionEmbeddings: 131072
+  toolCallParser: muse_glimmer
+  reasoningParser: muse_glimmer
+
+tracking:
+  status: in-progress
