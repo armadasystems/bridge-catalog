@@ -15,7 +15,7 @@
 #   requiredDiscSizeInGb = ceil(shard GiB 112.622 x 1.1): the 7 consolidated*.safetensors file(s); vLLM skips the duplicate model-*.safetensors set
 modelId: mistralai/Mistral-Small-4-119B-2603
 name: "Mistral Small 4 119B (FP8)"
-description: Mistral's 119B sparse MoE model (128 routed experts, 4 active per token) with vision input and a 1M-token context window, shipped FP8-quantized.
+description: Mistral's 119B sparse MoE model (128 routed experts, 4 active per token) with vision input, shipped FP8-quantized, offered here with a 262,144-token context window (the model supports 1M).
 type: text-generation
 version: 1.0.0
 tags: ["vision", "tool-calling", "reasoning", "moe", "staff-pick", "text", "chat", "conversational", "instruction-following"]
