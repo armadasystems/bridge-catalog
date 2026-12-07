@@ -16,6 +16,8 @@
 #     or 8 x B200 should pass and 8 x H100 80 GB (about 637 GiB) should not; the recipe lists H200, B200, GB200, B300,
 #     GB300 and MI355X as verified
 #   requiredDiscSizeInGb = ceil(shard GiB 831.433 x 1.1)
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: deepseek-ai/DeepSeek-V4-Pro-0813
 name: "DeepSeek V4 Pro (0813)"
 description: The official DeepSeek-V4-Pro release, with FP4 expert weights and FP8 for the rest, stronger agentic capabilities, a DSpark speculative decoding module and a 1,048,576-token context window.
@@ -46,6 +48,10 @@ config:
   reasoningParser: deepseek_v4
 
 metadata:
+  makerCountry: "China"
+  makerRegion: "Asia"
+  sovereignAligned: false
+  sovereignReason: "DeepSeek is based in China, outside North America and Europe. Provisional check, not a sovereignty certification."
   hfConfig:
     source: huggingface
     repo: deepseek-ai/DeepSeek-V4-Pro-0813

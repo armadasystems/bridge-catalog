@@ -11,6 +11,8 @@
 #     + KV for one 262144-token request 3.07) GiB / 0.90) = 74
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #   requiredDiscSizeInGb = ceil(shard GiB 61.307 x 1.1)
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
 name: "NVIDIA Nemotron 3.5 Lightning 30B A3B (BF16)"
 description: A 30B parameter Mixture-of-Experts model with 3B active parameters, for building specialized AI agents and for fine-tuning, with its default 262,144-token context window.
@@ -41,6 +43,10 @@ config:
   reasoningParser: nemotron_v3
 
 metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "NVIDIA is based in the United States, and the weights use OpenMDW 1.1, an open licence. Provisional check, not a sovereignty certification."
   hfConfig:
     source: huggingface
     repo: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16

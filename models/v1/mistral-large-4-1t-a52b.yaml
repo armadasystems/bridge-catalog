@@ -17,6 +17,8 @@
 #     + KV for one 262144-token request 21.668) GiB / 0.90) = 1128
 #     weights = consolidated*.safetensors bytes at the pinned commit (the set vLLM loads); overhead and KV from a vLLM 0.33 reference calibrated on H100
 #   requiredDiscSizeInGb = ceil(shard GiB 987.718 x 1.1): the 54 consolidated*.safetensors files
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: mistralai/Mistral-Large-4-1T-A52B
 name: "Mistral Large 4 1T A52B"
 description: Mistral AI's 1T-parameter mixture-of-experts model with image input, tool calling and reasoning, in FP8.
@@ -47,6 +49,10 @@ config:
   reasoningParser: mistral
 
 metadata:
+  makerCountry: "France"
+  makerRegion: "Europe"
+  sovereignAligned: true
+  sovereignReason: "Mistral is based in France, and the weights use the Mistral Ecosystem Open-Weight License, which requires a separate commercial licence for a Model as a Service business. Provisional check, not a sovereignty certification."
   hfConfig:
     source: huggingface
     repo: mistralai/Mistral-Large-4-1T-A52B

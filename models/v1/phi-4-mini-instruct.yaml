@@ -8,6 +8,8 @@
 #     + KV for one 131072-token request 16.002) GiB / 0.90) = 29
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #   requiredDiscSizeInGb = ceil(shard GiB 7.145 x 1.1)
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: microsoft/Phi-4-mini-instruct
 name: "Phi-4 Mini Instruct"
 description: Microsoft's 3.8B parameter dense instruction-tuned model with a 131,072-token context window.
@@ -36,6 +38,10 @@ config:
   maxPositionEmbeddings: 131072
 
 metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "Microsoft is based in the United States, and the weights use MIT, an open licence. Provisional check, not a sovereignty certification."
   hfConfig:
     source: huggingface
     repo: microsoft/Phi-4-mini-instruct

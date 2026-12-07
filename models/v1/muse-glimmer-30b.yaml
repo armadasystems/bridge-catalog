@@ -8,6 +8,8 @@
 #     + KV for one 131072-token request 2.311) GiB / 0.90) = 69
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #   requiredDiscSizeInGb = ceil(shard GiB 55.463 x 1.1)
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: meta-models/Muse-Glimmer-30B
 name: "Muse Glimmer 30B"
 description: A 29.6B parameter dense model with an image encoder, distilled from Muse Spark for agentic tasks with tool use and multi-step reasoning, with a 131,072-token context window.
@@ -38,6 +40,10 @@ config:
   reasoningParser: muse_glimmer
 
 metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "Meta is based in the United States, and the weights use Apache 2.0, an open licence. Provisional check, not a sovereignty certification."
   hfConfig:
     source: huggingface
     repo: meta-models/Muse-Glimmer-30B

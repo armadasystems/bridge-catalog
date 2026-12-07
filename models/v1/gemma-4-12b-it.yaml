@@ -12,6 +12,8 @@
 #     + KV for one 131072-token request 7.317) GiB / 0.90) = 37
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #   requiredDiscSizeInGb = ceil(shard GiB 22.277 x 1.1)
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: google/gemma-4-12B-it
 name: "Gemma 4 12B IT"
 description: A 12B parameter encoder-free Gemma 4 model that takes text, image, audio and video input, offered here with a 131,072-token context window.
@@ -42,6 +44,10 @@ config:
   reasoningParser: gemma4
 
 metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "Google is based in the United States, and the weights use Apache 2.0, an open licence. Provisional check, not a sovereignty certification."
   hfConfig:
     source: huggingface
     repo: google/gemma-4-12B-it

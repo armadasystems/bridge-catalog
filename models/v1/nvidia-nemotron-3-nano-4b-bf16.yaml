@@ -5,6 +5,8 @@
 #   toolCallParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16.yaml
 #   reasoningParser: nemotron_v3 is built into vLLM 0.34.0; the recipe's nano_v3 parser is a plugin file from the checkpoint, which Bridge cannot load today
 #   launch-tested on vLLM 0.34.0, Dec 2026: starts on vllm/vllm-openai:v0.34.0, tool call parsed, reasoning split from the answer
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16
 name: NVIDIA Nemotron 3 Nano 4B (BF16)
 description: NVIDIA's 4B dense hybrid Mamba-Transformer model tuned for reasoning and conversational use, with a 256K context window.
@@ -35,6 +37,10 @@ config:
   reasoningParser: nemotron_v3
 
 metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "NVIDIA is based in the United States, and the weights use NVIDIA Nemotron Open Model License, an open licence. Provisional check, not a sovereignty certification."
   hfConfig:
     source: huggingface
     repo: nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16

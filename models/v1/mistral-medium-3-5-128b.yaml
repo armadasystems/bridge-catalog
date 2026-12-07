@@ -12,6 +12,8 @@
 #     + KV for one 262144-token request 88.0) GiB / 0.90) = 243
 #     weights = consolidated*.safetensors bytes at the pinned commit (the set vLLM loads); overhead and KV from a vLLM 0.33 reference calibrated on H100
 #   requiredDiscSizeInGb = ceil(shard GiB 124.43 x 1.1): the 3 consolidated*.safetensors file(s); vLLM skips the duplicate model-*.safetensors set
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: mistralai/Mistral-Medium-3.5-128B
 name: "Mistral Medium 3.5 128B"
 description: Mistral AI's 128B dense model with image input, tool calling and reasoning, in native FP8 with a 262,144-token context window.
@@ -42,6 +44,10 @@ config:
   reasoningParser: mistral
 
 metadata:
+  makerCountry: "France"
+  makerRegion: "Europe"
+  sovereignAligned: true
+  sovereignReason: "Mistral is based in France, and the weights use a modified MIT licence that gives no rights to a company with more than 20 million in monthly revenue. Provisional check, not a sovereignty certification."
   hfConfig:
     source: huggingface
     repo: mistralai/Mistral-Medium-3.5-128B

@@ -10,6 +10,8 @@
 #     same rule as every other file: KV for one request at the full maxPositionEmbeddings; 81 is above one
 #     80 GB card at 262,144 tokens, while a deploy with --max-model-len 32768 runs on one H100 (tested above)
 #   requiredDiscSizeInGb = ceil(shard GiB 51.747 x 1.1)
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: Qwen/Qwen3.8-27B
 name: "Qwen3.8 27B"
 description: A 27B parameter dense vision-language model built for coding, research and long-horizon agentic tasks, with a 262,144-token context window.
@@ -40,6 +42,10 @@ config:
   reasoningParser: qwen3
 
 metadata:
+  makerCountry: "China"
+  makerRegion: "Asia"
+  sovereignAligned: false
+  sovereignReason: "Qwen is based in China, outside North America and Europe. Provisional check, not a sovereignty certification."
   hfConfig:
     source: huggingface
     repo: Qwen/Qwen3.8-27B

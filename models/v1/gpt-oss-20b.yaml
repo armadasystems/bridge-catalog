@@ -3,6 +3,8 @@
 # Tags (added Dec 2026):
 #   revision: pinned 7 Dec 2026 to the commit main pointed to (was main)
 #   tags: config.json has no vision or audio sub-config; moe: config.json lists 32 experts; tool-calling only where toolCallParser is set below
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: openai/gpt-oss-20b
 name: GPT-OSS 20B
 description: OpenAI's 20B open-weight reasoning model (MXFP4-quantized), designed to run on a single 16GB GPU.
@@ -32,6 +34,10 @@ config:
   toolCallParser: openai
   reasoningParser: openai_gptoss
 metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "OpenAI is based in the United States, and the weights use Apache 2.0, an open licence. Provisional check, not a sovereignty certification."
   hfConfig:
     source: huggingface
     repo: openai/gpt-oss-20b

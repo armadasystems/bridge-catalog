@@ -8,6 +8,8 @@
 #     + KV for one 262144-token request 8.174) GiB / 0.90) = 22
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #   requiredDiscSizeInGb = ceil(shard GiB 8.68 x 1.1)
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: Qwen/Qwen3.5-4B
 name: "Qwen3.5 4B"
 description: A 4B parameter vision-language model for reasoning, coding, agent and visual understanding tasks, with a 262,144-token context window.
@@ -38,6 +40,10 @@ config:
   reasoningParser: qwen3
 
 metadata:
+  makerCountry: "China"
+  makerRegion: "Asia"
+  sovereignAligned: false
+  sovereignReason: "Qwen is based in China, outside North America and Europe. Provisional check, not a sovereignty certification."
   hfConfig:
     source: huggingface
     repo: Qwen/Qwen3.5-4B

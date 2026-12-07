@@ -11,6 +11,8 @@
 #     + KV for one 131072-token request 0.826) GiB / 0.90) = 73
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #   requiredDiscSizeInGb = ceil(shard GiB 61.497 x 1.1)
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16
 name: "NVIDIA Nemotron 3 Nano Omni 30B A3B Reasoning (BF16)"
 description: A 31B parameter Mixture-of-Experts model with about 3B active parameters for video, audio, image and document understanding and GUI agent workflows, offered here with a 131,072-token context window.
@@ -41,6 +43,10 @@ config:
   reasoningParser: nemotron_v3
 
 metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "NVIDIA is based in the United States, and the weights use NVIDIA Open Model Agreement, an open licence. Provisional check, not a sovereignty certification."
   hfConfig:
     source: huggingface
     repo: nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16

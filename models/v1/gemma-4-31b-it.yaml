@@ -10,6 +10,8 @@
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #     more than one 80 GB card: overhead per card is extrapolated, check on a multi-GPU node
 #   requiredDiscSizeInGb = ceil(shard GiB 58.251 x 1.1)
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: google/gemma-4-31B-it
 name: "Gemma 4 31B IT"
 description: A 30.7B parameter dense Gemma 4 model for text generation, coding and reasoning over text and image input, with a 262,144-token context window.
@@ -40,6 +42,10 @@ config:
   reasoningParser: gemma4
 
 metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "Google is based in the United States, and the weights use Apache 2.0, an open licence. Provisional check, not a sovereignty certification."
   hfConfig:
     source: huggingface
     repo: google/gemma-4-31B-it

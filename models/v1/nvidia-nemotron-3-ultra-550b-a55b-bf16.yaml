@@ -3,6 +3,8 @@
 # Tags (added Dec 2026):
 #   revision: pinned 7 Dec 2026 to the commit main pointed to (was main)
 #   tags: config.json has no vision or audio sub-config; moe: config.json lists 512 experts; tool-calling only where toolCallParser is set below
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16
 name: NVIDIA Nemotron 3 Ultra 550B A55B (BF16)
 description: NVIDIA's flagship 561B hybrid Mamba-Transformer MoE model (55B active params) for enterprise reasoning and chat, with a 256K context window.
@@ -33,6 +35,10 @@ config:
   reasoningParser: nemotron_v3
 
 metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "NVIDIA is based in the United States, and the weights use NVIDIA Nemotron Open Model License, an open licence. Provisional check, not a sovereignty certification."
   hfConfig:
     source: huggingface
     repo: nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16

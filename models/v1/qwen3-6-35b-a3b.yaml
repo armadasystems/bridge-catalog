@@ -9,6 +9,8 @@
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #     more than one 80 GB card: overhead per card is extrapolated, check on a multi-GPU node
 #   requiredDiscSizeInGb = ceil(shard GiB 66.966 x 1.1)
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: Qwen/Qwen3.6-35B-A3B
 name: "Qwen3.6 35B A3B"
 description: A 35B parameter Mixture-of-Experts vision-language model with 3B active parameters, built for agentic coding, with a 262,144-token context window.
@@ -39,6 +41,10 @@ config:
   reasoningParser: qwen3
 
 metadata:
+  makerCountry: "China"
+  makerRegion: "Asia"
+  sovereignAligned: false
+  sovereignReason: "Qwen is based in China, outside North America and Europe. Provisional check, not a sovereignty certification."
   hfConfig:
     source: huggingface
     repo: Qwen/Qwen3.6-35B-A3B
