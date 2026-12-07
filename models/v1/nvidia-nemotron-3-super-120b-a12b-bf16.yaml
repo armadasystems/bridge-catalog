@@ -1,9 +1,11 @@
+# Tags (added Dec 2026):
+#   tags: config.json has no vision or audio sub-config; moe: config.json lists 512 experts; tool-calling only where toolCallParser is set below
 modelId: nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16
 name: NVIDIA Nemotron 3 Super 120B A12B (BF16)
 description: A 124B hybrid Mamba-Transformer MoE model (12B active params) tuned for reasoning and conversational use, with a 256K context window.
 type: text-generation
 version: 1.0.0
-tags: ["text", "chat", "conversational", "reasoning"]
+tags: ["reasoning", "moe", "staff-pick", "text", "chat", "conversational"]
 logoUrl: ""
 repoUrl: "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16"
 provider: huggingface

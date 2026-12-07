@@ -1,3 +1,5 @@
+# Tags (added Dec 2026):
+#   tags: config.json has no vision or audio sub-config; dense: config.json lists no experts; tool-calling only where toolCallParser is set below
 # Parsers (added Dec 2026):
 #   toolCallParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16.yaml
 #   reasoningParser: nemotron_v3 is built into vLLM 0.34.0; the recipe's nano_v3 parser is a plugin file from the checkpoint, which Bridge cannot load today
@@ -7,7 +9,7 @@ name: NVIDIA Nemotron 3 Nano 4B (BF16)
 description: NVIDIA's 4B dense hybrid Mamba-Transformer model tuned for reasoning and conversational use, with a 256K context window.
 type: text-generation
 version: 1.0.0
-tags: ["text", "chat", "conversational", "reasoning"]
+tags: ["tool-calling", "reasoning", "dense", "staff-pick", "text", "chat", "conversational"]
 logoUrl: ""
 repoUrl: "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16"
 provider: huggingface

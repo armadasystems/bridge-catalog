@@ -1,9 +1,11 @@
+# Tags (added Dec 2026):
+#   tags: config.json has no vision or audio sub-config; dense: config.json lists no experts; tool-calling only where toolCallParser is set below
 modelId: microsoft/phi-4
 name: Phi-4
 description: Microsoft's 14B parameter open model optimized for complex reasoning, math, and code.
 type: text-generation
 version: 1.0.0
-tags: ["text", "chat", "reasoning", "math"]
+tags: ["reasoning", "dense", "staff-pick", "text", "chat", "math"]
 logoUrl: "https://cdn-avatars.huggingface.co/v1/production/uploads/1583646260758-5e64858c87403103f9f1055d.png"
 repoUrl: "https://huggingface.co/microsoft/phi-4"
 provider: huggingface

@@ -1,9 +1,11 @@
+# Tags (added Dec 2026):
+#   tags: config.json has no vision or audio sub-config; moe: config.json lists 128 experts; tool-calling only where toolCallParser is set below; reasoning: the model card offers low, medium and high reasoning effort
 modelId: openai/gpt-oss-120b
 name: OpenAI gpt-oss 120B
 description: OpenAI gpt-oss 120 billion parameters model is designed for powerful reasoning, agentic tasks, and versatile developer use cases.
 type: text-generation
 version: 1.0.0
-tags: ["text", "chat", "conversational"]
+tags: ["tool-calling", "reasoning", "moe", "staff-pick", "text", "chat", "conversational"]
 logoUrl: "https://cdn-avatars.huggingface.co/v1/production/uploads/68783facef79a05727260de3/UPX5RQxiPGA-ZbBmArIKq.png"
 repoUrl: "https://huggingface.co/openai/gpt-oss-120b"
 provider: huggingface
