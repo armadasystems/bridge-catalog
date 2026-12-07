@@ -3,6 +3,10 @@
 #   replaces microsoft/phi-4 (14B), which has no vLLM v0.34.0 recipe
 #   tags: config.json has no vision or audio sub-config; dense: config.json lists no experts; tool-calling only where toolCallParser is set below
 #   parsers: none set; the vLLM v0.34.0 recipe names no tool or reasoning parser: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/microsoft/Phi-4-mini-instruct.yaml
+#   phi4_mini_json (vllm/tool_parsers/__init__.py L202) needs vLLM's examples/tool_chat_template_phi4_mini.jinja: the model's own chat
+#     template only reads tools from a system message, not the request's tools list. Tested 7 Dec 2026 on vllm/vllm-openai:v0.34.0, 1 x A100,
+#     --tool-call-parser phi4_mini_json --enable-auto-tool-choice: 0 of 3 tool calls with the model's template, 3 of 3 with vLLM's.
+#     Bridge's catalog has no chat template field, so no parser is set here.
 #   vLLM verified (recipe meta.hardware): h100
 #   minRequiredVramInGb = ceil((weights 7.145 + RoPE 0.0 + activation 2.348 + non-torch 0.309
 #     + KV for one 131072-token request 16.002) GiB / 0.90) = 29
