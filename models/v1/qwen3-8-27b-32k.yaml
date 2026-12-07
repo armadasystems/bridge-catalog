@@ -7,7 +7,7 @@
 #     + KV for one 32768-token request 13.0) GiB / 0.90) = 77
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #     the same model as qwen3-8-27b.yaml, offered with a 32,768-token context so it fits one 80 GB card at
-#     --gpu-memory-utilization 0.9 (our run); at Bridge's fallback 0.81 vLLM gets about 64 GiB, below the 68.7 GiB estimate
+#     --gpu-memory-utilization 0.9 (our run); at Bridge's fallback 0.81 vLLM gets about 64.5 GiB (0.81 x 79.6), below the 68.7 GiB estimate
 #   id: a distinct id keeps this entry as its own catalogue row; modelId stays the same, so the download is unchanged
 #   requiredDiscSizeInGb = ceil(shard GiB 51.747 x 1.1)
 id: qwen3-8-27b-32k

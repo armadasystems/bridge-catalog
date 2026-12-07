@@ -2,18 +2,18 @@
 #   weights and config: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813/tree/72e1d3230f6c080a530b0a1d46f8eb4602340597
 #   reasoningParser: vLLM v0.34.0 recipe DeepSeek-V4-Pro.yaml, variant default, which serves deepseek-ai/DeepSeek-V4-Pro-0813: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/deepseek-ai/DeepSeek-V4-Pro.yaml
 #   not launched by us: no GPU setup we had is large enough
-#   tokenizer: config.json architectures is DeepseekV4ForCausalLM, so vLLM selects tokenizer mode deepseek_v4 on its own
-#     (auto mode; v0.34.0 vllm/config/model.py L778-782, v0.24.0 L610-611); no flag is needed
+#   tokenizer: config.json architectures is DeepseekV4ForCausalLM, so when vLLM uses auto tokenizer mode (its default)
+#     it selects deepseek_v4 (v0.34.0 vllm/config/model.py L778-782, v0.24.0 L610-611); check the rendered mode on Bridge
 #   toolCallParser left unset because we have not launched it; the v0.34.0 recipe uses deepseek_v4
 #   precision: mixed, routed experts in FP4 (config.json expert_dtype fp4) and the other weights in FP8 (quantization_config)
 #   minRequiredVramInGb = ceil((weights 831.433 + RoPE 0.0 + activation 5.638 + non-torch 0.94
 #     + KV for one 1048576-token request 14.414) GiB / 0.90) = 948
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #     more than one 80 GB card: overhead per card is extrapolated, check on a multi-GPU node
-#     948 GiB is about 1,018 GB; the recipe's vram_minimum_gb 960 is in decimal GB (about 894 GiB) and covers
-#     the weights (about 893 GB) with little room for KV cache
-#     Bridge admits a deploy when GPU memory x GPU count >= 948 GiB: 8 x H200 141 GB or 8 x B200 pass,
-#     8 x H100 80 GB (about 637 GiB) does not; the recipe lists H200, B200, GB200, B300, GB300 and MI355X as verified
+#     this file: 948 GiB (about 1,018 GB); the v0.34.0 recipe's 0813 variant: vram_minimum_gb 960 (GB, about 894 GiB)
+#     admission estimates, not tested: Bridge admits a deploy when GPU memory x GPU count >= 948 GiB, so 8 x H200 141 GB
+#     or 8 x B200 should pass and 8 x H100 80 GB (about 637 GiB) should not; the recipe lists H200, B200, GB200, B300,
+#     GB300 and MI355X as verified
 #   requiredDiscSizeInGb = ceil(shard GiB 831.433 x 1.1)
 modelId: deepseek-ai/DeepSeek-V4-Pro-0813
 name: DeepSeek-V4-Pro-0813
