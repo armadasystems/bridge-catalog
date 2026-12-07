@@ -3,13 +3,16 @@
 #   reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/Google/gemma-4-12B-it.yaml
 #   toolCallParser gemma4: launch-tested on vllm/vllm-openai:v0.34.0, Dec 2026: tool call parsed with the gemma4 parser and no --chat-template flag
 #     (the v0.34.0 recipe adds --chat-template examples/tool_chat_template_gemma4.jinja; not needed in our test)
+#   maxPositionEmbeddings 131072: the vLLM v0.34.0 recipe value (recipe context_length, L31; see its L139 note).
+#     config.json text_config.max_position_embeddings is 262144; on vllm/vllm-openai:v0.34.0 it also started at 262144
+#     on 1 x H100 80 GB at utilization 0.9 with the recipe flags (no long request sent), so the cap can be raised after a Bridge test
 #   minRequiredVramInGb = ceil((weights 22.277 + RoPE 0.375 + activation 2.408 + non-torch 0.48
-#     + KV for one 262144-token request 9.317) GiB / 0.90) = 39
+#     + KV for one 131072-token request 7.317) GiB / 0.90) = 37
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #   requiredDiscSizeInGb = ceil(shard GiB 22.277 x 1.1)
 modelId: google/gemma-4-12B-it
 name: gemma-4-12B-it
-description: A 12B parameter encoder-free Gemma 4 model that takes text, image, audio and video input, with a 262,144-token context window.
+description: A 12B parameter encoder-free Gemma 4 model that takes text, image, audio and video input, offered here with a 131,072-token context window.
 type: text-generation
 version: 1.0.0
 tags: ["text", "chat", "reasoning"]
@@ -28,11 +31,11 @@ source:
   apiEndpoint: ""
 resourceRequirements:
   minRequiredRamInGb: 16
-  minRequiredVramInGb: 39
+  minRequiredVramInGb: 37
   requiredDiscSizeInGb: 25
 dType: ["auto"]
 config:
-  maxPositionEmbeddings: 262144
+  maxPositionEmbeddings: 131072
   toolCallParser: gemma4
   reasoningParser: gemma4
 

@@ -2,13 +2,16 @@
 #   weights and config: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/tree/a9904d24bcc1d289a1950fa9d2b978c47cf903b9
 #   toolCallParser / reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.yaml
 #   launch-tested on vLLM 0.34.0, Dec 2026: starts on vllm/vllm-openai:v0.34.0, clean chat answer, tool call parsed
+#   maxPositionEmbeddings 262144: the checkpoint default (config.json max_position_embeddings) and the v0.34.0 recipe
+#     context_length (L25); the card says up to 1M tokens and 256K for a single H100 (card L53); 1M (recipe long_context,
+#     L98-104) is not offered here
 #   minRequiredVramInGb = ceil((weights 61.307 + RoPE 0.0 + activation 1.957 + non-torch 0.25
 #     + KV for one 262144-token request 3.07) GiB / 0.90) = 74
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #   requiredDiscSizeInGb = ceil(shard GiB 61.307 x 1.1)
 modelId: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
 name: NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
-description: A 30B parameter Mixture-of-Experts model with 3B active parameters, for building specialized AI agents and for fine-tuning, with a 262,144-token context window.
+description: A 30B parameter Mixture-of-Experts model with 3B active parameters, for building specialized AI agents and for fine-tuning, with its default 262,144-token context window.
 type: text-generation
 version: 1.0.0
 tags: ["text", "chat", "reasoning"]

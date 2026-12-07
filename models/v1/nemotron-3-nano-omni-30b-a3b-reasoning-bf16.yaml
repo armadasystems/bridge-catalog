@@ -2,13 +2,16 @@
 #   weights and config: https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/tree/e5e9932441de940c9a62185c870ea5bcd4cd24e2
 #   toolCallParser / reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16.yaml
 #   launch-tested on vLLM 0.34.0, Dec 2026: starts on vllm/vllm-openai:v0.34.0, clean chat answer, tool call parsed
+#   maxPositionEmbeddings 131072: the vLLM v0.34.0 recipe value (base_args --max-model-len 131072, L32-33) and config.json
+#     max_sequence_length (L10); the card gives 256K (card L23, and suggests starting at 131072, L306) and
+#     llm_config.max_position_embeddings is 262144; 262144 was not tested by us
 #   minRequiredVramInGb = ceil((weights 61.497 + RoPE 0.0 + activation 2.817 + non-torch 0.495
-#     + KV for one 262144-token request 1.576) GiB / 0.90) = 74
+#     + KV for one 131072-token request 1.57) GiB / 0.90) = 74
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #   requiredDiscSizeInGb = ceil(shard GiB 61.497 x 1.1)
 modelId: nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16
 name: Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16
-description: A 31B parameter Mixture-of-Experts model with about 3B active parameters for video, audio, image and document understanding and GUI agent workflows, with a 262,144-token context window.
+description: A 31B parameter Mixture-of-Experts model with about 3B active parameters for video, audio, image and document understanding and GUI agent workflows, offered here with a 131,072-token context window.
 type: text-generation
 version: 1.0.0
 tags: ["text", "chat", "reasoning"]
@@ -31,7 +34,7 @@ resourceRequirements:
   requiredDiscSizeInGb: 68
 dType: ["auto"]
 config:
-  maxPositionEmbeddings: 262144
+  maxPositionEmbeddings: 131072
   toolCallParser: qwen3_coder
   reasoningParser: nemotron_v3
 
