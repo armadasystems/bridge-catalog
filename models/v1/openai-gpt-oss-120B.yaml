@@ -1,4 +1,5 @@
 # Tags (added Dec 2026):
+#   revision: pinned 7 Dec 2026 to the commit main pointed to (was main)
 #   tags: config.json has no vision or audio sub-config; moe: config.json lists 128 experts; tool-calling only where toolCallParser is set below; reasoning: the model card offers low, medium and high reasoning effort
 modelId: openai/gpt-oss-120b
 name: OpenAI gpt-oss 120B
@@ -12,7 +13,7 @@ provider: huggingface
 modelProvider: OpenAI
 source:
   type: huggingface
-  revision: "main"
+  revision: "b5c939de8f754692c1647ca79fbf85e8c1e70f8a"
   version: ""
   repository: "https://huggingface.co/openai/gpt-oss-120b"
   requiresAuth: false

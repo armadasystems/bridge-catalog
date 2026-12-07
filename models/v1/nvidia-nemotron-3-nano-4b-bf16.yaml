@@ -1,4 +1,5 @@
 # Tags (added Dec 2026):
+#   revision: pinned 7 Dec 2026 to the commit main pointed to (was main)
 #   tags: config.json has no vision or audio sub-config; dense: config.json lists no experts; tool-calling only where toolCallParser is set below
 # Parsers (added Dec 2026):
 #   toolCallParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16.yaml
@@ -16,7 +17,7 @@ provider: huggingface
 modelProvider: NVIDIA
 source:
   type: huggingface
-  revision: "main"
+  revision: "dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
   version: ""
   repository: "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16"
   requiresAuth: false
