@@ -22,7 +22,7 @@ source:
   version: ""
   repository: "https://huggingface.co/openai/gpt-oss-120b"
   requiresAuth: false
-  license: "custom"
+  license: "apache-2.0"
   containerImage: ""
   apiEndpoint: ""
 resourceRequirements:
