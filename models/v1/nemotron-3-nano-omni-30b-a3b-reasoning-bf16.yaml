@@ -7,7 +7,7 @@
 #     max_sequence_length (L10); the card gives 256K (card L23, and suggests starting at 131072, L306) and
 #     llm_config.max_position_embeddings is 262144; 262144 was not tested by us
 #   minRequiredVramInGb = ceil((weights 61.497 + RoPE 0.0 + activation 2.817 + non-torch 0.495
-#     + KV for one 131072-token request 1.57) GiB / 0.90) = 74
+#     + KV for one 131072-token request 0.826) GiB / 0.90) = 73
 #     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
 #   requiredDiscSizeInGb = ceil(shard GiB 61.497 x 1.1)
 modelId: nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16
@@ -31,7 +31,7 @@ source:
   apiEndpoint: ""
 resourceRequirements:
   minRequiredRamInGb: 16
-  minRequiredVramInGb: 74
+  minRequiredVramInGb: 73
   requiredDiscSizeInGb: 68
 dType: ["auto"]
 config:
