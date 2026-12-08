@@ -1,0 +1,32 @@
+# NVIDIA catalog, checked 7 Dec 2026: https://catalog.ngc.nvidia.com/orgs/nim/google/containers/gemma-4-31b-it/2.1.7
+# NGC tag date (UTC): 17 Nov 2026.
+# Linux/amd64 and public NGC access checked. Tag manifests: https://catalog.ngc.nvidia.com/orgs/nim/google/containers/gemma-4-31b-it/-/tags
+# NVIDIA lists a single-B200 NVFP4 profile and a two-H200 BF16 profile.
+# NVIDIA GPU profiles: https://catalog.ngc.nvidia.com/orgs/nim/google/containers/gemma-4-31b-it/2.1.7/nim-metadata
+# Cache size estimate and host RAM are based on gemma-4-31b-it.yaml.
+modelId: "google/gemma-4-31B-it-nim"
+name: "Gemma 4 31B IT"
+description: "A 30.7B parameter dense Gemma 4 model for text generation, coding and reasoning over text and image input, with a 262,144-token context window."
+type: "text-generation"
+version: "1.0.0"
+modelProvider: "Google"
+tags: ["vision", "video", "tool-calling", "reasoning", "dense", "text", "chat"]
+repoUrl: "https://catalog.ngc.nvidia.com/orgs/nim/google/containers/gemma-4-31b-it/2.1.7"
+provider: nim
+source:
+  type: "nim"
+  version: "2.1.7"
+  license: "apache-2.0"
+  containerImage: "nvcr.io/nim/google/gemma-4-31b-it"
+resourceRequirements:
+  minRequiredRamInGb: 16
+  minRequiredVramInGb: 103
+  requiredDiscSizeInGb: 65
+metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "Google is based in the United States, and the weights use Apache 2.0, an open licence. Provisional check, not a sovereignty certification."
+tracking:
+  status: in-progress
+  note: "Not verified by Armada. NVIDIA documents 1 × B200 with the NVFP4 profile. NIM selects the profile automatically."

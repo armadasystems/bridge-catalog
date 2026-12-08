@@ -1,0 +1,32 @@
+# NVIDIA catalog, checked 7 Dec 2026: https://catalog.ngc.nvidia.com/orgs/nim/meta/containers/muse-glimmer/2.1.7
+# NGC tag date (UTC): 23 Nov 2026.
+# Linux/amd64 and public NGC access checked. Tag manifests: https://catalog.ngc.nvidia.com/orgs/nim/meta/containers/muse-glimmer/-/tags
+# NVIDIA lists a single-H200 BF16 profile. The 80 GB catalog floor is an estimate.
+# NVIDIA GPU profiles: https://catalog.ngc.nvidia.com/orgs/nim/meta/containers/muse-glimmer/2.1.7/nim-metadata
+# Cache size estimate and host RAM are based on muse-glimmer-30b.yaml.
+modelId: "meta-models/Muse-Glimmer-30B-nim"
+name: "Muse Glimmer 30B"
+description: "A 29.6B parameter dense model with an image encoder, distilled from Muse Spark for agentic tasks with tool use and multi-step reasoning, with a 131,072-token context window."
+type: "text-generation"
+version: "1.0.0"
+modelProvider: "Meta"
+tags: ["vision", "video", "tool-calling", "reasoning", "dense", "text", "chat"]
+repoUrl: "https://catalog.ngc.nvidia.com/orgs/nim/meta/containers/muse-glimmer/2.1.7"
+provider: nim
+source:
+  type: "nim"
+  version: "2.1.7"
+  license: "apache-2.0"
+  containerImage: "nvcr.io/nim/meta/muse-glimmer"
+resourceRequirements:
+  minRequiredRamInGb: 16
+  minRequiredVramInGb: 80
+  requiredDiscSizeInGb: 62
+metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "Meta is based in the United States, and the weights use Apache 2.0, an open licence. Provisional check, not a sovereignty certification."
+tracking:
+  status: in-progress
+  note: "Not verified by Armada. NVIDIA documents 1 × H200 with the BF16 profile. NIM selects the profile automatically."

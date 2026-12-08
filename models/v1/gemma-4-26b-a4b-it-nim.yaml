@@ -1,0 +1,32 @@
+# NVIDIA catalog, checked 7 Dec 2026: https://catalog.ngc.nvidia.com/orgs/nim/google/containers/gemma-4-26b-a4b-it/2.1.7
+# NGC tag date (UTC): 17 Nov 2026.
+# Linux/amd64 and public NGC access checked. Tag manifests: https://catalog.ngc.nvidia.com/orgs/nim/google/containers/gemma-4-26b-a4b-it/-/tags
+# The single-H200 BF16 profile lists 80 GB of VRAM.
+# NVIDIA GPU profiles: https://catalog.ngc.nvidia.com/orgs/nim/google/containers/gemma-4-26b-a4b-it/2.1.7/nim-metadata
+# Cache size estimate and host RAM are based on gemma-4-26b-a4b-it.yaml.
+modelId: "google/gemma-4-26B-A4B-it-nim"
+name: "Gemma 4 26B A4B IT"
+description: "A 25.2B parameter Gemma 4 Mixture-of-Experts model with 3.8B active parameters, for fast text generation, coding and reasoning over text and image input, with a 262,144-token context window."
+type: "text-generation"
+version: "1.0.0"
+modelProvider: "Google"
+tags: ["vision", "video", "tool-calling", "reasoning", "moe", "text", "chat"]
+repoUrl: "https://catalog.ngc.nvidia.com/orgs/nim/google/containers/gemma-4-26b-a4b-it/2.1.7"
+provider: nim
+source:
+  type: "nim"
+  version: "2.1.7"
+  license: "apache-2.0"
+  containerImage: "nvcr.io/nim/google/gemma-4-26b-a4b-it"
+resourceRequirements:
+  minRequiredRamInGb: 16
+  minRequiredVramInGb: 80
+  requiredDiscSizeInGb: 53
+metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "Google is based in the United States, and the weights use Apache 2.0, an open licence. Provisional check, not a sovereignty certification."
+tracking:
+  status: in-progress
+  note: "Not verified by Armada. NVIDIA documents 1 × H200 with the BF16 profile. NIM selects the profile automatically."

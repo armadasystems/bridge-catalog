@@ -1,0 +1,33 @@
+# NVIDIA catalog, checked 7 Dec 2026: https://catalog.ngc.nvidia.com/orgs/nim/qwen/containers/qwen3.6-35b-a3b/1.7.0-variant
+# NGC tag date (UTC): 17 Apr 2026.
+# Linux/amd64 and public NGC access checked. Tag manifests: https://catalog.ngc.nvidia.com/orgs/nim/qwen/containers/qwen3.6-35b-a3b/-/tags
+# The 1.7.0 release ships as 1.7.0-variant. The 1.7.1-variant tag is arm64-only.
+# Use one full H200. NVIDIA lists single-GPU BF16 and FP8 and excludes vGPU for this release.
+# NVIDIA GPU profiles: https://docs.nvidia.com/nim/vision-language-models/1.7.0/support-matrix.html#qwen3-6-35b-a3b
+# Cache size estimate and host RAM are based on qwen3-6-35b-a3b.yaml.
+modelId: "Qwen/Qwen3.6-35B-A3B-nim"
+name: "Qwen3.6 35B A3B"
+description: "A 35B parameter Mixture-of-Experts vision-language model with 3B active parameters, built for agentic coding, with a 262,144-token context window."
+type: "text-generation"
+version: "1.0.0"
+modelProvider: "Qwen"
+tags: ["vision", "video", "tool-calling", "reasoning", "moe", "text", "chat"]
+repoUrl: "https://catalog.ngc.nvidia.com/orgs/nim/qwen/containers/qwen3.6-35b-a3b/1.7.0-variant"
+provider: nim
+source:
+  type: "nim"
+  version: "1.7.0-variant"
+  license: "apache-2.0"
+  containerImage: "nvcr.io/nim/qwen/qwen3.6-35b-a3b"
+resourceRequirements:
+  minRequiredRamInGb: 16
+  minRequiredVramInGb: 80
+  requiredDiscSizeInGb: 74
+metadata:
+  makerCountry: "China"
+  makerRegion: "Asia"
+  sovereignAligned: false
+  sovereignReason: "Qwen is based in China, outside North America and Europe. Provisional check, not a sovereignty certification."
+tracking:
+  status: in-progress
+  note: "Not verified by Armada. NVIDIA documents 1 × H200 with a BF16 or FP8 profile. NIM selects the profile automatically."

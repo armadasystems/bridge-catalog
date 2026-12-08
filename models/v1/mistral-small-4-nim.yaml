@@ -1,0 +1,32 @@
+# NVIDIA catalog, checked 7 Dec 2026: https://catalog.ngc.nvidia.com/orgs/nim/mistralai/containers/mistral-small-4-119b-2603/2.1.7
+# NGC tag date (UTC): 17 Nov 2026.
+# Linux/amd64 and public NGC access checked. Tag manifests: https://catalog.ngc.nvidia.com/orgs/nim/mistralai/containers/mistral-small-4-119b-2603/-/tags
+# The single-B200 FP8 profile lists 145 GB of VRAM.
+# NVIDIA GPU profiles: https://catalog.ngc.nvidia.com/orgs/nim/mistralai/containers/mistral-small-4-119b-2603/2.1.7/nim-metadata
+# Cache size estimate and host RAM are based on mistral-small-4.yaml.
+modelId: "mistralai/Mistral-Small-4-119B-2603-nim"
+name: "Mistral Small 4 119B"
+description: "Mistral's 119B sparse MoE model (128 routed experts, 4 active per token) with vision input and FP8 and NVFP4 serving profiles."
+type: "text-generation"
+version: "1.0.0"
+modelProvider: "Mistral"
+tags: ["vision", "tool-calling", "reasoning", "moe", "text", "chat", "conversational", "instruction-following"]
+repoUrl: "https://catalog.ngc.nvidia.com/orgs/nim/mistralai/containers/mistral-small-4-119b-2603/2.1.7"
+provider: nim
+source:
+  type: "nim"
+  version: "2.1.7"
+  license: "apache-2.0"
+  containerImage: "nvcr.io/nim/mistralai/mistral-small-4-119b-2603"
+resourceRequirements:
+  minRequiredRamInGb: 16
+  minRequiredVramInGb: 145
+  requiredDiscSizeInGb: 124
+metadata:
+  makerCountry: "France"
+  makerRegion: "Europe"
+  sovereignAligned: true
+  sovereignReason: "Mistral is based in France, and the weights use Apache 2.0, an open licence. Provisional check, not a sovereignty certification."
+tracking:
+  status: in-progress
+  note: "Not verified by Armada. NVIDIA documents 1 × B200 with an FP8 profile. NIM selects the profile automatically."
