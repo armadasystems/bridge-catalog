@@ -59,6 +59,8 @@ metadata:
     file: config.json
     url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813/blob/72e1d3230f6c080a530b0a1d46f8eb4602340597/config.json
     copied: "2026-12-07"
+    # Hugging Face tree API at 72e1d3230f6c080a530b0a1d46f8eb4602340597, 66 selected safetensors files.
+    weightsBytes: 892744322880
     content:
       architectures: [DeepseekV4ForCausalLM]
       attention_bias: false

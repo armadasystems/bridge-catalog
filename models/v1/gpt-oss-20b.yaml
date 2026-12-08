@@ -45,6 +45,8 @@ metadata:
     file: config.json
     url: https://huggingface.co/openai/gpt-oss-20b/blob/6cee5e81ee83917806bbde320786a8fb61efebee/config.json
     copied: "2026-12-07"
+    # Hugging Face tree API at 6cee5e81ee83917806bbde320786a8fb61efebee, 3 selected safetensors files.
+    weightsBytes: 13761316904
     content:
       architectures: [GptOssForCausalLM]
       attention_bias: true
