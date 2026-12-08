@@ -1,0 +1,32 @@
+# NVIDIA catalog, checked 7 Dec 2026: https://catalog.ngc.nvidia.com/orgs/nim/nvidia/containers/nemotron-3-nano-omni-30b-a3b-reasoning/2.1.7
+# NGC tag date (UTC): 17 Nov 2026.
+# Linux/amd64 and public NGC access checked. Tag manifests: https://catalog.ngc.nvidia.com/orgs/nim/nvidia/containers/nemotron-3-nano-omni-30b-a3b-reasoning/-/tags
+# NVIDIA lists BF16 on two A100 80 GB cards on one node.
+# NVIDIA GPU profiles: https://catalog.ngc.nvidia.com/orgs/nim/nvidia/containers/nemotron-3-nano-omni-30b-a3b-reasoning/2.1.7/nim-metadata
+# Cache size estimate and host RAM are based on nemotron-3-nano-omni-30b-a3b-reasoning-bf16.yaml.
+modelId: "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16-nim"
+name: "NVIDIA Nemotron 3 Nano Omni 30B A3B Reasoning"
+description: "A 31B parameter Mixture-of-Experts model with about 3B active parameters for video, audio, image and document understanding and GUI agent workflows, offered here with a 131,072-token context window."
+type: "text-generation"
+version: "1.0.0"
+modelProvider: "NVIDIA"
+tags: ["vision", "audio", "video", "tool-calling", "reasoning", "moe", "text", "chat"]
+repoUrl: "https://catalog.ngc.nvidia.com/orgs/nim/nvidia/containers/nemotron-3-nano-omni-30b-a3b-reasoning/2.1.7"
+provider: nim
+source:
+  type: "nim"
+  version: "2.1.7"
+  license: "nvidia-open-model-agreement"
+  containerImage: "nvcr.io/nim/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+resourceRequirements:
+  minRequiredRamInGb: 16
+  minRequiredVramInGb: 80
+  requiredDiscSizeInGb: 68
+metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "NVIDIA is based in the United States, and the weights use NVIDIA Open Model Agreement, an open licence. Provisional check, not a sovereignty certification."
+tracking:
+  status: in-progress
+  note: "Not verified by Armada. NVIDIA documents 2 × A100 80 GB with a BF16 profile. NIM selects the profile automatically."

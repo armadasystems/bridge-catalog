@@ -1,0 +1,32 @@
+# NVIDIA catalog, checked 7 Dec 2026: https://catalog.ngc.nvidia.com/orgs/nim/openai/containers/gpt-oss-20b/2.1.8
+# NGC tag date (UTC): 4 Dec 2026.
+# Linux/amd64 and public NGC access checked. Tag manifests: https://catalog.ngc.nvidia.com/orgs/nim/openai/containers/gpt-oss-20b/-/tags
+# NVIDIA lists a single-H200 MXFP4 profile. The catalog keeps a 19 GB VRAM floor.
+# NVIDIA GPU profiles: https://catalog.ngc.nvidia.com/orgs/nim/openai/containers/gpt-oss-20b/2.1.8/nim-metadata
+# Cache size estimate and host RAM are based on gpt-oss-20b.yaml.
+modelId: "openai/gpt-oss-20b-nim"
+name: "GPT-OSS 20B"
+description: "OpenAI's 20B open-weight reasoning model with MXFP4 serving profiles."
+type: "text-generation"
+version: "1.0.0"
+modelProvider: "OpenAI"
+tags: ["tool-calling", "reasoning", "moe", "text", "chat", "open-weight"]
+repoUrl: "https://catalog.ngc.nvidia.com/orgs/nim/openai/containers/gpt-oss-20b/2.1.8"
+provider: nim
+source:
+  type: "nim"
+  version: "2.1.8"
+  license: "apache-2.0"
+  containerImage: "nvcr.io/nim/openai/gpt-oss-20b"
+resourceRequirements:
+  minRequiredRamInGb: 6
+  minRequiredVramInGb: 19
+  requiredDiscSizeInGb: 16
+metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "OpenAI is based in the United States, and the weights use Apache 2.0, an open licence. Provisional check, not a sovereignty certification."
+tracking:
+  status: in-progress
+  note: "Not verified by Armada. NVIDIA documents 1 × H200 with the MXFP4 profile. NIM selects the profile automatically."

@@ -1,0 +1,32 @@
+# NVIDIA catalog, checked 7 Dec 2026: https://catalog.ngc.nvidia.com/orgs/nim/nvidia/containers/nemotron-3-super-120b-a12b/2.1.7
+# NGC tag date (UTC): 17 Nov 2026.
+# Linux/amd64 and public NGC access checked. Tag manifests: https://catalog.ngc.nvidia.com/orgs/nim/nvidia/containers/nemotron-3-super-120b-a12b/-/tags
+# NVIDIA lists 63 GB per GPU for the four-A100 80 GB BF16 profile.
+# NVIDIA GPU profiles: https://catalog.ngc.nvidia.com/orgs/nim/nvidia/containers/nemotron-3-super-120b-a12b/2.1.7/nim-metadata
+# Cache size estimate and host RAM are based on nvidia-nemotron-3-super-120b-a12b-bf16.yaml.
+modelId: "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16-nim"
+name: "NVIDIA Nemotron 3 Super 120B A12B"
+description: "A 124B hybrid Mamba-Transformer MoE model (12B active params) tuned for reasoning and conversational use, with a 256K context window."
+type: "text-generation"
+version: "1.0.0"
+modelProvider: "NVIDIA"
+tags: ["tool-calling", "reasoning", "moe", "text", "chat", "conversational"]
+repoUrl: "https://catalog.ngc.nvidia.com/orgs/nim/nvidia/containers/nemotron-3-super-120b-a12b/2.1.7"
+provider: nim
+source:
+  type: "nim"
+  version: "2.1.7"
+  license: "nvidia-nemotron-open-model-license"
+  containerImage: "nvcr.io/nim/nvidia/nemotron-3-super-120b-a12b"
+resourceRequirements:
+  minRequiredRamInGb: 16
+  minRequiredVramInGb: 252
+  requiredDiscSizeInGb: 248
+metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "NVIDIA is based in the United States, and the weights use NVIDIA Nemotron Open Model License, an open licence. Provisional check, not a sovereignty certification."
+tracking:
+  status: in-progress
+  note: "Not verified by Armada. NVIDIA documents 4 × A100 80 GB with the BF16 profile. NIM selects the profile automatically."

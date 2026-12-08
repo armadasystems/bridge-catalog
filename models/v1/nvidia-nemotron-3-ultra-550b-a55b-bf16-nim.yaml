@@ -1,0 +1,33 @@
+# NVIDIA catalog, checked 7 Dec 2026: https://catalog.ngc.nvidia.com/orgs/nim/nvidia/containers/nemotron-3-ultra-550b-a55b/2.1.7
+# NGC tag date (UTC): 17 Nov 2026.
+# Linux/amd64 and public NGC access checked. Tag manifests: https://catalog.ngc.nvidia.com/orgs/nim/nvidia/containers/nemotron-3-ultra-550b-a55b/-/tags
+# Bridge supports B200 hardware: https://www.armada.ai/blog/bridge-marketplace-launch-new-partners
+# NVIDIA lists 139 GB per GPU for the eight-B200 BF16 profile. Use one node.
+# NVIDIA GPU profiles: https://catalog.ngc.nvidia.com/orgs/nim/nvidia/containers/nemotron-3-ultra-550b-a55b/2.1.7/nim-metadata
+# Cache size estimate and host RAM are based on nvidia-nemotron-3-ultra-550b-a55b-bf16.yaml.
+modelId: "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16-nim"
+name: "NVIDIA Nemotron 3 Ultra 550B A55B"
+description: "NVIDIA's flagship 561B hybrid Mamba-Transformer MoE model (55B active params) for enterprise reasoning and chat, with a 256K context window."
+type: "text-generation"
+version: "1.0.0"
+modelProvider: "NVIDIA"
+tags: ["tool-calling", "reasoning", "moe", "text", "chat", "conversational"]
+repoUrl: "https://catalog.ngc.nvidia.com/orgs/nim/nvidia/containers/nemotron-3-ultra-550b-a55b/2.1.7"
+provider: nim
+source:
+  type: "nim"
+  version: "2.1.7"
+  license: "nvidia-nemotron-open-model-license"
+  containerImage: "nvcr.io/nim/nvidia/nemotron-3-ultra-550b-a55b"
+resourceRequirements:
+  minRequiredRamInGb: 16
+  minRequiredVramInGb: 1112
+  requiredDiscSizeInGb: 1122
+metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "NVIDIA is based in the United States, and the weights use NVIDIA Nemotron Open Model License, an open licence. Provisional check, not a sovereignty certification."
+tracking:
+  status: in-progress
+  note: "Not verified by Armada. NVIDIA documents 8 × B200 on one node with a BF16 profile. NIM selects the profile automatically."
