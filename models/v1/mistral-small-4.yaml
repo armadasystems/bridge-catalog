@@ -1,16 +1,33 @@
+# Evidence (read 7 Dec 2026):
+#   weights and config: https://huggingface.co/mistralai/Mistral-Small-4-119B-2603/tree/7ecb947bde3885a67436a956c76681660eb32456
+#   updated in place at the captain's request (file and live entry kept; was revision main, 144 GB VRAM, 250 GB disk, 1048576 tokens)
+#   architecture in vLLM v0.34.0: the repo has consolidated*.safetensors and params.json, so vLLM loads the Mistral format
+#     (vllm/transformers_utils/config.py L934-943, model_loader/default_loader.py L170-178); params.json maps to PixtralForConditionalGeneration (vllm/transformers_utils/configs/mistral.py L104-115), registered at registry.py L599; config.json's Mistral3ForConditionalGeneration is registered at L555
+#   tags: config.json sets vision_config; moe: config.json lists 128 experts; tool-calling only where toolCallParser is set below
+#   parsers: toolCallParser mistral and reasoningParser mistral from the vLLM v0.34.0 recipe: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/mistralai/Mistral-Small-4-119B-2603.yaml
+#     both registered in vLLM v0.34.0 (vllm/tool_parsers/__init__.py L173, vllm/reasoning/__init__.py L139)
+#   vLLM verified (recipe meta.hardware): none listed; not launch-tested by us
+#   single node: the recipe sets TP 2 (strategy_overrides single_node_tp) and recommends 2 x B200 or H200, or MI300X (variant default, vram_minimum_gb 143)
+#   maxPositionEmbeddings 262144: the recipe context_length and --max-model-len (was 1048576, the config.json text_config.max_position_embeddings)
+#   minRequiredVramInGb = ceil((weights 112.622 + RoPE 0.0 + activation 2.142 + non-torch 0.335
+#     + KV for one 262144-token request 5.625) GiB / 0.90) = 135
+#     weights = consolidated*.safetensors bytes at the pinned commit (the set vLLM loads); overhead and KV from a vLLM 0.33 reference calibrated on H100
+#   requiredDiscSizeInGb = ceil(shard GiB 112.622 x 1.1): the 7 consolidated*.safetensors file(s); vLLM skips the duplicate model-*.safetensors set
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: mistralai/Mistral-Small-4-119B-2603
-name: Mistral Small 4 119B (FP8)
-description: Mistral's 119B sparse MoE model (128 routed experts, 4 active per token) with vision input and a 1M-token context window, shipped FP8-quantized.
+name: "Mistral Small 4 119B (FP8)"
+description: Mistral's 119B sparse MoE model (128 routed experts, 4 active per token) with vision input, shipped FP8-quantized, offered here with a 262,144-token context window (the model supports 1M).
 type: text-generation
 version: 1.0.0
-tags: ["text", "chat", "conversational", "instruction-following"]
+tags: ["vision", "tool-calling", "reasoning", "moe", "staff-pick", "text", "chat", "conversational", "instruction-following"]
 logoUrl: "https://cdn-avatars.huggingface.co/v1/production/uploads/634c17653d11eaedd88b314d/9OgyfKstSZtbmsmuG8MbU.png"
 repoUrl: "https://huggingface.co/mistralai/Mistral-Small-4-119B-2603"
 provider: huggingface
 modelProvider: Mistral
 source:
   type: huggingface
-  revision: "main"
+  revision: "7ecb947bde3885a67436a956c76681660eb32456"
   version: ""
   repository: "https://huggingface.co/mistralai/Mistral-Small-4-119B-2603"
   requiresAuth: false
@@ -19,13 +36,367 @@ source:
   apiEndpoint: ""
 resourceRequirements:
   minRequiredRamInGb: 16
-  minRequiredVramInGb: 144
-  requiredDiscSizeInGb: 250
+  minRequiredVramInGb: 135
+  requiredDiscSizeInGb: 124
 dType: ["auto"]
 config:
-  maxPositionEmbeddings: 1048576
+  maxPositionEmbeddings: 262144
+  toolCallParser: mistral
+  reasoningParser: mistral
+
 metadata:
+  makerCountry: "France"
+  makerRegion: "Europe"
+  sovereignAligned: true
+  sovereignReason: "Mistral is based in France, and the weights use Apache 2.0, an open licence. Provisional check, not a sovereignty certification."
   securityScan: true
+  hfConfig:
+    source: huggingface
+    repo: mistralai/Mistral-Small-4-119B-2603
+    revision: "7ecb947bde3885a67436a956c76681660eb32456"
+    file: config.json
+    url: https://huggingface.co/mistralai/Mistral-Small-4-119B-2603/blob/7ecb947bde3885a67436a956c76681660eb32456/config.json
+    copied: "2026-12-07"
+    # Hugging Face tree API at 7ecb947bde3885a67436a956c76681660eb32456, 7 selected safetensors files.
+    weightsBytes: 120927211096
+    content:
+      architectures: [Mistral3ForConditionalGeneration]
+      dtype: bfloat16
+      image_token_index: 10
+      model_type: mistral3
+      multimodal_projector_bias: false
+      projector_hidden_act: gelu
+      quantization_config:
+        activation_scheme: static
+        dequantize: false
+        modules_to_not_convert: [model.vision_tower, model.multi_modal_projector, lm_head]
+        quant_method: fp8
+        weight_block_size: null
+      spatial_merge_size: 2
+      text_config:
+        attention_bias: false
+        attention_dropout: 0.0
+        bos_token_id: 1
+        eos_token_id: 2
+        first_k_dense_replace: 0
+        head_dim: 128
+        hidden_act: silu
+        hidden_size: 4096
+        initializer_range: 0.02
+        intermediate_size: 12288
+        kv_lora_rank: 256
+        max_position_embeddings: 1048576
+        mlp_bias: false
+        model_type: mistral4
+        moe_intermediate_size: 2048
+        n_group: 1
+        n_routed_experts: 128
+        n_shared_experts: 1
+        norm_topk_prob: true
+        num_attention_heads: 32
+        num_experts_per_tok: 4
+        num_hidden_layers: 36
+        num_key_value_heads: 32
+        pad_token_id: 11
+        pretraining_tp: 1
+        q_lora_rank: 1024
+        qk_head_dim: 128
+        qk_nope_head_dim: 64
+        qk_rope_head_dim: 64
+        rms_norm_eps: 1.0e-06
+        rope_interleave: true
+        rope_parameters: {beta_fast: 32.0, beta_slow: 1.0, factor: 128.0, llama_4_scaling_beta: 0.1, mscale: 1.0, mscale_all_dim: 1.0, original_max_position_embeddings: 8192, rope_theta: 10000.0, rope_type: yarn, type: yarn}
+        routed_scaling_factor: 1.0
+        sliding_window: null
+        tie_word_embeddings: false
+        topk_group: 1
+        use_cache: true
+        v_head_dim: 128
+        vocab_size: 131072
+      tie_word_embeddings: false
+      transformers_version: 5.3.0.dev0
+      vision_config:
+        attention_dropout: 0.0
+        head_dim: 64
+        hidden_act: silu
+        hidden_size: 1024
+        image_size: 1540
+        initializer_range: 0.02
+        intermediate_size: 4096
+        model_type: pixtral
+        num_attention_heads: 16
+        num_channels: 3
+        num_hidden_layers: 24
+        patch_size: 14
+        rope_parameters: {rope_theta: 10000.0, rope_type: default}
+      vision_feature_layer: -1
+  vllmRecipe:
+    source: vllm-project/vllm
+    version: v0.34.0
+    path: recipes/models/mistralai/Mistral-Small-4-119B-2603.yaml
+    url: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/mistralai/Mistral-Small-4-119B-2603.yaml
+    copied: "2026-12-07"
+    recipe:
+      meta:
+        title: "Mistral-Small-4-119B"
+        slug: "mistral-small-4-119b"
+        provider: "Mistral AI"
+        description: "Mistral Small 4 (119B MoE, 6.5B active) — multimodal hybrid instruct + reasoning model with native FP8 weights and 256K context"
+        date_added: 2026-05-13
+        date_updated: 2026-05-13
+        tasks:
+          - multimodal
+        related_recipes:
+          - mistralai/Mistral-Medium-3.5-128B
+          - mistralai/Mistral-Large-3-675B-Instruct-2512
+
+      model:
+        model_id: "mistralai/Mistral-Small-4-119B-2603"
+        min_vllm_version: "0.20.0"
+        architecture: moe
+        parameter_count: "119B"
+        active_parameters: "6.5B"
+        context_length: 262144
+        base_args:
+          - "--max-model-len"
+          - "262144"
+        base_env: {}
+
+      dependencies:
+        - note: "Mistral tokenizer / chat-template runtime — Mistral Small 4 needs >= 1.11.0 (vLLM 0.20.1+ bundles it, pin explicitly if you hit an older cached wheel)"
+          command: 'uv pip install -U "mistral_common>=1.11.0"'
+        - note: "Transformers v5 silences YaRN warnings and is required for the latest Mistral 4 chat template"
+          command: "uv pip install -U transformers"
+
+      features:
+        tool_calling:
+          description: "Mistral tool-call parser with automatic tool choice — emits [TOOL_CALLS] / [ARGS] from the chat template"
+          args:
+            - "--enable-auto-tool-choice"
+            - "--tool-call-parser"
+            - "mistral"
+        reasoning:
+          description: "Mistral reasoning parser extracts [THINK]...[/THINK] into message.reasoning (emitted when reasoning_effort='high')"
+          args:
+            - "--reasoning-parser"
+            - "mistral"
+        spec_decoding:
+          description: "EAGLE speculative decoding via the mistralai/Mistral-Small-4-119B-2603-eagle 2-layer draft head"
+          default_mode: eagle
+          modes:
+            eagle:
+              label: "EAGLE"
+              description: "EAGLE speculative decoding."
+              args:
+                - "--speculative-config"
+                - '{"model":"mistralai/Mistral-Small-4-119B-2603-eagle","num_speculative_tokens":3,"method":"eagle","max_model_len":"65536"}'
+            dspark:
+              label: "DSpark"
+              description: "DSpark drafting with an externally trained draft model; the served checkpoint is unchanged."
+              variants:
+                - default
+              args:
+                - "--speculative-config"
+                - '{"model": "RedHatAI/Mistral-Small-4-119B-2603-speculator.dspark", "num_speculative_tokens": 7, "method": "dspark"}'
+            dflash:
+              label: "DFlash"
+              description: "DFlash speculative decoding with an externally trained draft model; the served checkpoint is unchanged."
+              variants:
+                - default
+              args:
+                - "--speculative-config"
+                - '{"model": "RedHatAI/Mistral-Small-4-119B-2603.dflash", "num_speculative_tokens": 7, "method": "dflash"}'
+      opt_in_features:
+        - spec_decoding
+
+      variants:
+        default:
+          precision: fp8
+          vram_minimum_gb: 143
+          description: "Native FP8 E4M3 weights (vision tower / projector / lm_head kept in BF16); recommended on 2xB200/H200 or MI300X"
+        nvfp4:
+          model_id: "mistralai/Mistral-Small-4-119B-2603-NVFP4"
+          precision: nvfp4
+          vram_minimum_gb: 72
+          description: "NVFP4 4-bit weights for B200-class GPUs (Marlin fallback on Hopper)"
+
+        redhat_nvfp4:
+          model_id: "RedHatAI/Mistral-Small-4-119B-2603-NVFP4"
+          precision: nvfp4
+          label: "NVFP4 (RedHat)"
+          vram_minimum_gb: 72
+          description: "RedHatAI NVFP4 quantization"
+
+      compatible_strategies:
+        - single_node_tp
+        - multi_node_tp
+        - pd_cluster
+
+      hardware_overrides:
+        amd:
+          extra_args:
+            - "--no-enable-prefix-caching"
+          extra_env:
+            VLLM_ROCM_USE_AITER: "1"
+            SAFETENSORS_FAST_GPU: "1"
+
+      strategy_overrides:
+        single_node_tp:
+          # Mistral recommends TP=2 for both FP8 and NVFP4; TEP/DEP not yet
+          # documented by the model authors. Override the default full-node TP.
+          tp: 2
+
+      guide: |
+        ## Overview
+
+        Mistral Small 4 119B is a hybrid Mixture-of-Experts model from Mistral AI:
+        **128 experts, 4 active per token** (plus 1 shared expert), 119B total
+        parameters with **6.5B activated per token**. It unifies the capabilities of
+        three earlier Mistral families — **Instruct**, **Reasoning** (formerly
+        Magistral), and **Devstral** — into a single checkpoint, with per-request
+        toggling between fast instant-reply and step-by-step reasoning via
+        `reasoning_effort`.
+
+        The weights ship pre-quantized to FP8 E4M3 (the vision tower, multimodal
+        projector, and `lm_head` are kept in BF16). Multimodal input accepts text
+        and image (Pixtral-style encoder, 1540x1540, patch size 14). Context length
+        is **256K** via YaRN scaling (factor 128x over the 8K base) — the config
+        advertises 1M positions but Mistral recommends serving at 256K.
+
+        Mistral Small 4 also ships two companion checkpoints:
+
+        - **NVFP4** ([`mistralai/Mistral-Small-4-119B-2603-NVFP4`](https://huggingface.co/mistralai/Mistral-Small-4-119B-2603-NVFP4)) —
+          4-bit `compressed-tensors` weights (~72 GB raw).
+        - **EAGLE draft head** ([`mistralai/Mistral-Small-4-119B-2603-eagle`](https://huggingface.co/mistralai/Mistral-Small-4-119B-2603-eagle)) —
+          a 2-layer Mistral-style draft trained on the 119B target; enable via the
+          `spec_decoding` feature.
+
+        ## Prerequisites
+
+        - Hardware: 2xB200 / 2xH200 / 2xMI300X (FP8 default) or 1xB200 with reduced
+          context (NVFP4).
+        - vLLM **>= 0.20.0** — earlier releases load the model but trip on the
+          Mistral tool-call / reasoning parsers fixed in PR #39217 (in 0.19.1+)
+          and the grammar factory landed in 0.20.0.
+
+        ### Install vLLM
+
+        ```bash
+        uv venv && source .venv/bin/activate
+        uv pip install -U vllm --torch-backend=auto
+        uv pip install -U "mistral_common>=1.11.0" transformers
+        ```
+
+        Verify with `python -c "import mistral_common; print(mistral_common.__version__)"`.
+
+        ## Launch command
+
+        FP8 default (2xB200 / 2xH200):
+
+        ```bash
+        vllm serve mistralai/Mistral-Small-4-119B-2603 \
+          --max-model-len 262144 \
+          --tensor-parallel-size 2 \
+          --tool-call-parser mistral --enable-auto-tool-choice \
+          --reasoning-parser mistral \
+          --max-num-batched-tokens 16384 --max-num-seqs 128
+        ```
+
+        NVFP4 variant (single B200, or 2xB200 for full 256K context):
+
+        ```bash
+        vllm serve mistralai/Mistral-Small-4-119B-2603-NVFP4 \
+          --max-model-len 262144 \
+          --tensor-parallel-size 2 \
+          --tool-call-parser mistral --enable-auto-tool-choice \
+          --reasoning-parser mistral \
+          --max-num-batched-tokens 16384 --max-num-seqs 128
+        ```
+
+        Mistral publishes a custom Docker image
+        [`mistralllm/vllm-ms4:latest`](https://hub.docker.com/r/mistralllm/vllm-ms4)
+        with patched tool-call / reasoning parsing — use it if you're pinned to a
+        vLLM version below 0.20.0 and hit either of those issues.
+
+        ## EAGLE speculative decoding
+
+        The EAGLE draft head is **not** included in the default config — toggle the
+        `spec_decoding` feature (or pass `--speculative-config` directly):
+
+        ```bash
+        vllm serve mistralai/Mistral-Small-4-119B-2603 \
+          --max-model-len 262144 \
+          --tensor-parallel-size 2 \
+          --tool-call-parser mistral --enable-auto-tool-choice \
+          --reasoning-parser mistral \
+          --max-num-batched-tokens 16384 --max-num-seqs 128 \
+          --speculative-config '{
+            "model": "mistralai/Mistral-Small-4-119B-2603-eagle",
+            "num_speculative_tokens": 3,
+            "method": "eagle",
+            "max_model_len": "65536"
+          }'
+        ```
+
+        ## Client usage
+
+        Reasoning is opt-in per request via `reasoning_effort`. Only `"none"` and
+        `"high"` are accepted — anything else raises an exception in the chat
+        template. Recommended sampling:
+
+        - `reasoning_effort="none"`: `temperature` 0.0–0.7 depending on task.
+        - `reasoning_effort="high"`: `temperature=0.7`.
+
+        ```python
+        from openai import OpenAI
+
+        client = OpenAI(api_key="EMPTY", base_url="http://localhost:8000/v1")
+        resp = client.chat.completions.create(
+            model="mistralai/Mistral-Small-4-119B-2603",
+            messages=[{"role": "user", "content": "Plan a 3-day Paris trip."}],
+            extra_body={"reasoning_effort": "high"},
+            temperature=0.7, max_tokens=4096,
+        )
+        msg = resp.choices[0].message
+        print("reasoning:", msg.reasoning)
+        print("answer:", msg.content)
+        ```
+
+        Image input (vision):
+
+        ```python
+        resp = client.chat.completions.create(
+            model="mistralai/Mistral-Small-4-119B-2603",
+            messages=[{
+                "role": "user",
+                "content": [
+                    {"type": "image_url", "image_url": {"url": "https://..."}},
+                    {"type": "text", "text": "Describe this image."},
+                ],
+            }],
+            max_tokens=512,
+        )
+        ```
+
+        Tool calling follows the standard OpenAI schema — the chat template emits
+        `[AVAILABLE_TOOLS]` / `[TOOL_CALLS]` tokens which the `mistral` tool-call
+        parser surfaces as `message.tool_calls`.
+
+        ## Troubleshooting
+
+        - **OOM at full 256K context** on 2xH200: drop `--max-model-len` to 131072
+          or 65536, or move to NVFP4.
+        - **`reasoning_effort` rejected**: the chat template only accepts `"none"`
+          and `"high"`.
+        - **NVFP4 weight-loader errors** on older wheels: try Mistral's
+          `mistralllm/vllm-ms4:latest` Docker image, which carries the parser /
+          weight-loader fixes Mistral ships ahead of the upstream merge.
+
+        ## References
+
+        - [Model card](https://huggingface.co/mistralai/Mistral-Small-4-119B-2603)
+        - [NVFP4 variant](https://huggingface.co/mistralai/Mistral-Small-4-119B-2603-NVFP4)
+        - [EAGLE draft head](https://huggingface.co/mistralai/Mistral-Small-4-119B-2603-eagle)
 
 tracking:
   status: live
