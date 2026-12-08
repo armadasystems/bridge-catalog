@@ -53,6 +53,8 @@ metadata:
     file: config.json
     url: https://huggingface.co/Qwen/Qwen3.8-27B/blob/37561816e66b5b9153b1b64c10968c18c1e6f4a0/config.json
     copied: "2026-12-07"
+    # Hugging Face tree API at 37561816e66b5b9153b1b64c10968c18c1e6f4a0, 18 selected safetensors files.
+    weightsBytes: 55563006776
     content:
       architectures: [Qwen3_5ForConditionalGeneration]
       image_token_id: 248056

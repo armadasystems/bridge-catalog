@@ -55,6 +55,8 @@ metadata:
     file: config.json
     url: https://huggingface.co/mistralai/Mistral-Medium-3.5-128B/blob/ff62230e1c990bdf05bbf6efa1c73fefe094ebf4/config.json
     copied: "2026-12-07"
+    # Hugging Face tree API at ff62230e1c990bdf05bbf6efa1c73fefe094ebf4, 3 selected safetensors files.
+    weightsBytes: 133606102824
     content:
       architectures: [Mistral3ForConditionalGeneration]
       dtype: bfloat16

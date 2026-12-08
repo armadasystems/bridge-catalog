@@ -54,6 +54,8 @@ metadata:
     file: config.json
     url: https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json
     copied: "2026-12-07"
+    # Hugging Face tree API at e5e9932441de940c9a62185c870ea5bcd4cd24e2, 17 selected safetensors files.
+    weightsBytes: 66032308536
     content:
       architectures: [NemotronH_Nano_Omni_Reasoning_V3]
       auto_map: {AutoConfig: configuration.NemotronH_Nano_Omni_Reasoning_V3_Config, AutoModel: modeling.NemotronH_Nano_Omni_Reasoning_V3, AutoModelForCausalLM: modeling.NemotronH_Nano_Omni_Reasoning_V3}

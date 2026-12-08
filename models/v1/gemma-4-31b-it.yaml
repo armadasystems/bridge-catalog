@@ -53,6 +53,8 @@ metadata:
     file: config.json
     url: https://huggingface.co/google/gemma-4-31B-it/blob/842da3794eaa0b77d5f08bae87a17459d91ff475/config.json
     copied: "2026-12-07"
+    # Hugging Face tree API at 842da3794eaa0b77d5f08bae87a17459d91ff475, 2 selected safetensors files.
+    weightsBytes: 62546338248
     content:
       architectures: [Gemma4ForConditionalGeneration]
       audio_config: null

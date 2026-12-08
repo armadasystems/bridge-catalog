@@ -53,6 +53,8 @@ metadata:
     file: config.json
     url: https://huggingface.co/microsoft/Phi-4-mini-instruct/blob/cfbefacb99257ffa30c83adab238a50856ac3083/config.json
     copied: "2026-12-07"
+    # Hugging Face tree API at cfbefacb99257ffa30c83adab238a50856ac3083, 2 selected safetensors files.
+    weightsBytes: 7672066216
     content:
       _name_or_path: Phi-4-mini-instruct
       architectures: [Phi3ForCausalLM]

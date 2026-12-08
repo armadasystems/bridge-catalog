@@ -50,6 +50,8 @@ metadata:
     file: config.json
     url: https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json
     copied: "2026-12-07"
+    # Hugging Face tree API at dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f, 1 selected safetensors file.
+    weightsBytes: 7947142640
     content:
       architectures: [NemotronHForCausalLM]
       attention_bias: false
