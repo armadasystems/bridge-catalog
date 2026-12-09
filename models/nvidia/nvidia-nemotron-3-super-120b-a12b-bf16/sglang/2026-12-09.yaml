@@ -1,0 +1,20 @@
+version: '2026-12-09'
+repo: sgl-project/sglang
+commit: 1b038d9e6295fff5a71423bfbaf1fa1316162617
+path: docs/cookbook/autoregressive/NVIDIA/Nemotron3-Super.mdx
+sha256: 0c98ec55b71bd80fa38c597342f3d43709010a2bd26f8e447a1147d6d41c6602
+sources:
+  command:
+    path: docs/cookbook/autoregressive/NVIDIA/Nemotron3-Super.mdx
+    sha256: 0c98ec55b71bd80fa38c597342f3d43709010a2bd26f8e447a1147d6d41c6602
+serve:
+  choices:
+    - modelId: nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16
+      tensorParallelSize: 4
+      toolCallParser: qwen3_coder
+      reasoningParser: nemotron_3
+      command: >-
+        python3 -m sglang.launch_server --model-path nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16 --host
+        0.0.0.0 --port 5000 --trust-remote-code --tp 4 --tool-call-parser qwen3_coder --reasoning-parser
+        nemotron_3
+      validation: from SGLang cookbook, not tested

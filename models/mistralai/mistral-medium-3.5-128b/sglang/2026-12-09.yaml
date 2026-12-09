@@ -1,0 +1,21 @@
+version: '2026-12-09'
+repo: sgl-project/sglang
+commit: 1b038d9e6295fff5a71423bfbaf1fa1316162617
+path: docs/cookbook/autoregressive/Mistral/Mistral-Medium-3.5.mdx
+sha256: 820b437cc52c2576a0d61a2bd3ad45f3d91241d049c5026aa49699b87387ea9f
+sources:
+  command:
+    path: docs/cookbook/autoregressive/Mistral/Mistral-Medium-3.5.mdx
+    sha256: 820b437cc52c2576a0d61a2bd3ad45f3d91241d049c5026aa49699b87387ea9f
+serve:
+  choices:
+    - modelId: mistralai/Mistral-Medium-3.5-128B
+      tensorParallelSize: 4
+      toolCallParser: mistral
+      reasoningParser: mistral
+      command: >-
+        python -m sglang.launch_server --model-path mistralai/Mistral-Medium-3.5-128B --tp 4 --dtype
+        bfloat16 --tool-call-parser mistral --reasoning-parser mistral --speculative-algorithm EAGLE
+        --speculative-draft-model-path mistralai/Mistral-Medium-3.5-128B-EAGLE --speculative-num-steps
+        3 --speculative-eagle-topk 1 --speculative-num-draft-tokens 4 --port 30000
+      validation: from SGLang cookbook, not tested

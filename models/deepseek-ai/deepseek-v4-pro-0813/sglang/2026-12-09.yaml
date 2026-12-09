@@ -1,0 +1,26 @@
+version: '2026-12-09'
+repo: sgl-project/sglang
+commit: 1b038d9e6295fff5a71423bfbaf1fa1316162617
+path: docs/cookbook/autoregressive/DeepSeek/DeepSeek-V4.mdx
+sha256: 107b94205cf5e4dcc295223548c7e4a2d38a557aed334f1ea5ae170e32b3033c
+sources:
+  command:
+    path: docs/cookbook/autoregressive/DeepSeek/DeepSeek-V4.mdx
+    sha256: 107b94205cf5e4dcc295223548c7e4a2d38a557aed334f1ea5ae170e32b3033c
+serve:
+  choices:
+    - modelId: deepseek-ai/DeepSeek-V4-Pro-0813
+      gpu: AMD-MI355X
+      tensorParallelSize: 8
+      toolCallParser: deepseekv4
+      reasoningParser: deepseek-v4
+      command: >-
+        SGLANG_OPT_UNIFIED_CACHE_FREE_OUT_OF_WINDOW_SLOTS=1 SGLANG_DSV4_UNIFIED_KV_FP8=1 SGLANG_USE_ROCM700A=0
+        TORCH_BLAS_PREFER_HIPBLASLT=1 SGLANG_HACK_FLASHMLA_BACKEND=unified_kv_triton AITER_BF16_FP8_MOE_BOUND=0
+        python3 -m sglang.launch_server --model-path deepseek-ai/DeepSeek-V4-Pro-0813 --trust-remote-code
+        --tp 8 --prefill-decode-interval 20 --attention-backend dsv4 --enable-deepseek-v4-fp4-indexer
+        --page-size 256 --swa-full-tokens-ratio 0.1 --kv-cache-dtype fp8_e4m3 --enforce-shared-experts-fusion
+        --mem-fraction-static 0.86 --chunked-prefill-size 16384 --tool-call-parser deepseekv4 --reasoning-parser
+        deepseek-v4 --speculative-algorithm DSPARK --speculative-dspark-block-size 6 --watchdog-timeout
+        3600
+      validation: from SGLang cookbook, not tested

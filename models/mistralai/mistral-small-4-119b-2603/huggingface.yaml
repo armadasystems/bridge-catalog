@@ -1,4 +1,7 @@
 repo: mistralai/Mistral-Small-4-119B-2603
+ids:
+  huggingface: mistralai/Mistral-Small-4-119B-2603
+  ngc_nim: nim/mistralai/mistral-small-4-119b-2603
 revision: 7ecb947bde3885a67436a956c76681660eb32456
 license: apache-2.0
 requiresAuth: false

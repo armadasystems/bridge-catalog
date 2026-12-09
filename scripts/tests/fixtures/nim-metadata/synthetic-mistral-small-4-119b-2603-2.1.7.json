@@ -1,0 +1,8 @@
+{
+  "_comment": "Synthetic NGC metadata fixture for mistral-small-4-119b-2603.",
+  "profiles": [
+    {
+      "inference_backend": "synthetic-backend"
+    }
+  ]
+}

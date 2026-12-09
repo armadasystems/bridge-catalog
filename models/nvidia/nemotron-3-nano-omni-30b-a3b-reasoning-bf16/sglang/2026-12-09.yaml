@@ -1,0 +1,20 @@
+version: '2026-12-09'
+repo: sgl-project/sglang
+commit: 1b038d9e6295fff5a71423bfbaf1fa1316162617
+path: docs/cookbook/autoregressive/NVIDIA/Nemotron3-Nano-Omni.mdx
+sha256: 1dd167ea25528f5676a59794e6c98516f8a827e9ca3ff109f3c030da3b10af23
+sources:
+  command:
+    path: docs/cookbook/autoregressive/NVIDIA/Nemotron3-Nano-Omni.mdx
+    sha256: 1dd167ea25528f5676a59794e6c98516f8a827e9ca3ff109f3c030da3b10af23
+serve:
+  choices:
+    - modelId: nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16
+      gpu: NVIDIA-H100
+      tensorParallelSize: 4
+      toolCallParser: qwen3_coder
+      reasoningParser: nemotron_3
+      command: >-
+        sglang serve --model-path nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16 --host 0.0.0.0 --port
+        30000 --tp 4 --trust-remote-code --tool-call-parser qwen3_coder --reasoning-parser nemotron_3
+      validation: from SGLang cookbook, not tested

@@ -1,0 +1,28 @@
+version: "1.7.1-variant"
+repo: nvcr.io/nim/qwen/qwen3.6-35b-a3b
+path: /v2/nim/qwen/qwen3.6-35b-a3b/1.7.1-variant/metadata
+sourceUrl: https://api.ngc.nvidia.com/v2/nim/qwen/qwen3.6-35b-a3b/1.7.1-variant/metadata
+sha256: 52556e6ea738f4af8677847a6d68e56cd88925d62099027b998b29648c06ba92
+serve:
+  validation: from NVIDIA NIM Metadata API, not tested
+  choices:
+    - profileId: 1ae86000371e96157c84d2861a57171432384b82676c880fc9a45fb4097e336e
+      inferenceBackend: vllm
+      gpu: gb10
+      precision: fp8
+      tensorParallelSize: 1
+    - profileId: 271fe9451edab1e935c63f7bc412a7b0f15418866b4e22bc4cea38c7bf35d03f
+      inferenceBackend: vllm
+      gpu: gb10
+      precision: nvfp4_fast
+      tensorParallelSize: 1
+    - profileId: 7022854280669ca712fea730801ef183b429797458f342bac885980b2cf83638
+      inferenceBackend: vllm
+      gpu: gb10
+      precision: fp8
+      tensorParallelSize: 1
+    - profileId: c319ccd89340885b8256c0b6cd0f3204e83e26e321fb4b5ebb27dbd84107df2e
+      inferenceBackend: vllm
+      gpu: gb10
+      precision: nvfp4
+      tensorParallelSize: 1

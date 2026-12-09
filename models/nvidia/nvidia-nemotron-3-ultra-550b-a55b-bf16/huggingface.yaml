@@ -1,4 +1,7 @@
 repo: nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16
+ids:
+  huggingface: nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16
+  ngc_nim: nim/nvidia/nemotron-3-ultra-550b-a55b
 revision: 77df655d5e9f8362164ed14dd8b48f8bce657498
 license: openmdw-1.1
 requiresAuth: false

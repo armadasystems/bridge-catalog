@@ -1,4 +1,6 @@
 repo: google/gemma-4-E2B-it
+ids:
+  huggingface: google/gemma-4-E2B-it
 revision: 4adf15748de9e1a0097b6274cee9c15836c41c37
 license: apache-2.0
 requiresAuth: false

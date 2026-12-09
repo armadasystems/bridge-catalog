@@ -1,0 +1,8 @@
+{
+  "_comment": "Synthetic NGC metadata fixture for deepseek-v4-pro-0813.",
+  "profiles": [
+    {
+      "inference_backend": "synthetic-backend"
+    }
+  ]
+}

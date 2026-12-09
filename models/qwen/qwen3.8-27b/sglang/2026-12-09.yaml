@@ -1,0 +1,21 @@
+version: '2026-12-09'
+repo: sgl-project/sglang
+commit: 1b038d9e6295fff5a71423bfbaf1fa1316162617
+path: docs/cookbook/autoregressive/Qwen/Qwen3.8-27B.mdx
+sha256: 65e13af1e79a3680062c48b34f0fdc75967d94b0755174ef1fcfde9d7f81bb2f
+sources:
+  command:
+    path: docs/src/snippets/configs/Qwen/qwen3.8-27b.jsx
+    sha256: 8482a85f3a3f9aec1756559e38bec1c075c2749a06fa5684d223af12abd6ef1f
+serve:
+  choices:
+    - modelId: Qwen/Qwen3.8-27B
+      gpu: NVIDIA-H200
+      tensorParallelSize: 1
+      toolCallParser: qwen3_coder
+      reasoningParser: qwen3
+      command: >-
+        sglang serve --trust-remote-code --model-path Qwen/Qwen3.8-27B --kv-cache-dtype fp8_e4m3 --mem-fraction-static
+        0.85 --attention-backend flashinfer --chunked-prefill-size 32768 --max-prefill-tokens 32768 --reasoning-parser
+        qwen3 --tool-call-parser qwen3_coder --host 127.0.0.1 --port 30000
+      validation: from SGLang cookbook, not tested

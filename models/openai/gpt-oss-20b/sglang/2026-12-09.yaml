@@ -1,0 +1,20 @@
+version: '2026-12-09'
+repo: sgl-project/sglang
+commit: 1b038d9e6295fff5a71423bfbaf1fa1316162617
+path: docs/cookbook/autoregressive/OpenAI/GPT-OSS.mdx
+sha256: 884d8e3f16fbb4c9cbc65cb07faa66cc16739dd0ab65904d84d2b4a2627c0bab
+sources:
+  command:
+    path: docs/src/snippets/autoregressive/gpt-oss-deployment.jsx
+    sha256: 229b5a1a84385fd3b644ce18c7016954ffaa68e235616ce44d8768d3d6667248
+serve:
+  choices:
+    - modelId: openai/gpt-oss-20b
+      gpu: NVIDIA-H200
+      tensorParallelSize: 1
+      toolCallParser: gpt-oss
+      reasoningParser: gpt-oss
+      command: >-
+        python -m sglang.launch_server --model openai/gpt-oss-20b --reasoning-parser gpt-oss --tool-call-parser
+        gpt-oss
+      validation: from SGLang cookbook, not tested

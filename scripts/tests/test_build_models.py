@@ -9,13 +9,23 @@ from urllib.error import URLError
 import pytest
 import yaml
 
-from build_models import ORGANIZATIONS, RECIPE_CACHE, RESERVED_ORGS, ROOT, VLLM_VERSION, main
+from build_models import NIM_CACHE, ORGANIZATIONS, RECIPE_CACHE, RESERVED_ORGS, ROOT, SGLANG_CACHE, VLLM_VERSION, main
 
 MODELS = Path("models")
 GEMMA = MODELS / "google/gemma-4-26b-a4b-it"
 PHI = MODELS / "microsoft/phi-4-mini-instruct"
 QWEN = MODELS / "qwen/qwen3.8-27b"
 RELEASE_PIN = Path("vllm") / f"{VLLM_VERSION}.yaml"
+SGLANG_PIN = Path("sglang/2026-12-09.yaml")
+NIM_PIN = Path("nim/2.1.7.yaml")
+
+
+def seed_runtime_fixture(source, raw, cache, extension=""):
+    # Only the temporary manifest uses the fixture digest. The checked-in pin keeps the upstream SHA-256.
+    digest = sha256(raw).hexdigest()
+    source["sha256"] = digest
+    cache.mkdir(parents=True, exist_ok=True)
+    (cache / f"{digest}{extension}").write_bytes(raw)
 
 
 @pytest.fixture
@@ -27,6 +37,19 @@ def catalog(tmp_path, monkeypatch):
     shutil.copytree(ROOT / MODELS, tmp_path / MODELS, ignore=shutil.ignore_patterns(*RESERVED_ORGS, "provenance"))
     (tmp_path / ORGANIZATIONS).parent.mkdir(exist_ok=True)
     shutil.copyfile(ROOT / ORGANIZATIONS, tmp_path / ORGANIZATIONS)
+    fixtures = ROOT / "scripts/tests/fixtures/nim-metadata"
+    for manifest in (tmp_path / MODELS).glob("*/*/sglang/*.yaml"):
+        pin = yaml.safe_load(manifest.read_text())
+        for source in (pin, pin["sources"]["command"]):
+            raw = f"Synthetic SGLang source for {source['path']}\n".encode()
+            seed_runtime_fixture(source, raw, tmp_path / SGLANG_CACHE)
+        manifest.write_text(yaml.safe_dump(pin))
+    for manifest in (tmp_path / MODELS).glob("*/*/nim/*.yaml"):
+        pin = yaml.safe_load(manifest.read_text())
+        model = manifest.parent.parent.name
+        raw = (fixtures / f"synthetic-{model}-{manifest.stem}.json").read_bytes()
+        seed_runtime_fixture(pin, raw, tmp_path / NIM_CACHE, ".json")
+        manifest.write_text(yaml.safe_dump(pin))
     cache = tmp_path / RECIPE_CACHE
     cache.mkdir(parents=True)
     for manifest in sorted((tmp_path / MODELS).glob(f"*/*/{RELEASE_PIN}")):
@@ -113,6 +136,89 @@ def test_build_flags_an_unmapped_checkpoint_organization(catalog):
     result = run_build(catalog, check=False)
     assert result.returncode != 0
     assert "organization 'Qwen' is missing. Add it to models/knowledge/organizations.yaml." in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("runtime", "cache", "extension"),
+    [(SGLANG_PIN, SGLANG_CACHE, ""), (NIM_PIN, NIM_CACHE, ".json")],
+)
+def test_runtime_build_verifies_cached_source(catalog, runtime, cache, extension):
+    manifest = catalog / GEMMA / runtime
+    pin = yaml.safe_load(manifest.read_text())
+    digest = pin["sources"]["command"]["sha256"] if runtime == SGLANG_PIN else pin["sha256"]
+    (catalog / cache / f"{digest}{extension}").write_bytes(b"wrong upstream content")
+
+    result = run_build(catalog, check=False)
+    assert result.returncode == 1
+    assert str(runtime) in result.stderr
+    assert digest in result.stderr
+    assert "SHA-256 mismatch" in result.stderr
+    assert not (catalog / MODELS / "v1").exists()
+
+
+@pytest.mark.parametrize(
+    ("runtime", "change", "message"),
+    [
+        (SGLANG_PIN, {"repo": "another-owner/sglang"}, "expected SGLang repository"),
+        (SGLANG_PIN, {"path": "docs/cookbook/../example.mdx"}, "invalid SGLang cookbook or command source path"),
+        (NIM_PIN, {"sourceUrl": "https://example.invalid/metadata"}, "expected the allowlisted NGC metadata URL"),
+    ],
+)
+def test_runtime_build_rejects_invalid_source_locations(catalog, runtime, change, message):
+    manifest = catalog / GEMMA / runtime
+    pin = yaml.safe_load(manifest.read_text())
+    manifest.write_text(yaml.safe_dump(pin | change))
+
+    result = run_build(catalog, check=False)
+    assert result.returncode == 1
+    assert message in result.stderr
+
+
+def test_runtime_coverage_lists_per_model_pins_without_fetching(catalog):
+    for cache in (RECIPE_CACHE, SGLANG_CACHE, NIM_CACHE):
+        shutil.rmtree(catalog / cache)
+
+    result = run_build(catalog, "--coverage")
+
+    assert "| Model | vllm | sglang | nim |" in result.stdout
+    assert "| google/gemma-4-26b-a4b-it | configured | 2026-12-09 | 2.1.7 (vllm) |" in result.stdout
+    assert "| meta-models/muse-glimmer-30b | configured | 2026-12-09 | 2.1.7 (sglang) |" in result.stdout
+    assert "| microsoft/phi-4-mini-instruct | configured | missing | 1.12 (vllm) |" in result.stdout
+    assert "2.1.5-mistral-large-4 (shared experimental) (backend absent)" in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("backend", "message"),
+    [
+        pytest.param(None, "missing fields ['inferenceBackend']", id="missing-field"),
+        pytest.param(42, "inferenceBackend must be a nonempty string", id="non-text-value"),
+    ],
+)
+def test_nim_requires_a_backend_value_or_explicit_null(catalog, backend, message):
+    manifest = catalog / GEMMA / NIM_PIN
+    pin = yaml.safe_load(manifest.read_text())
+    profile = pin["serve"]["choices"][0]
+    if backend is None:
+        del profile["inferenceBackend"]
+    else:
+        profile["inferenceBackend"] = backend
+    manifest.write_text(yaml.safe_dump(pin))
+
+    result = run_build(catalog, "--coverage", check=False)
+
+    assert result.returncode == 1
+    assert message in result.stderr
+
+
+def test_runtime_id_must_match_nim_repository(catalog):
+    checkpoint = catalog / GEMMA / "huggingface.yaml"
+    checkpoint.write_text(checkpoint.read_text().replace(
+        "ngc_nim: nim/google/gemma-4-26b-a4b-it", "ngc_nim: nim/google/gemma-4-31b-it",
+    ))
+
+    result = run_build(catalog, check=False)
+    assert result.returncode == 1
+    assert "NIM repo must match ids.ngc_nim" in result.stderr
 
 
 @pytest.mark.parametrize("org", RESERVED_ORGS)
@@ -445,9 +551,16 @@ def test_quantized_variant_requires_a_base_entry(catalog):
     )
     metadata.write_text(content + "\nbase_model: google/gemma-4-26B-A4B-it\n")
     repo = "RedHatAI/gemma-4-26B-A4B-it-fp8"
+    for runtime in ("sglang", "nim"):
+        shutil.rmtree(variant / runtime)
     checkpoint = variant / "huggingface.yaml"
     checkpoint.write_text(
         checkpoint.read_text().replace("repo: google/gemma-4-26B-A4B-it", f"repo: {repo}", 1)
+        .replace(
+            "  huggingface: google/gemma-4-26B-A4B-it\n  ngc_nim: nim/google/gemma-4-26b-a4b-it",
+            f"  huggingface: {repo}",
+            1,
+        )
         + "  quantization_config:\n    quant_method: fp8\n"
     )
     manifest = variant / RELEASE_PIN

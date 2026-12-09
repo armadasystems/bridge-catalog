@@ -1,0 +1,259 @@
+version: "2.1.7"
+repo: nvcr.io/nim/qwen/qwen3.8-27b
+path: /v2/nim/qwen/qwen3.8-27b/2.1.7/metadata
+sourceUrl: https://api.ngc.nvidia.com/v2/nim/qwen/qwen3.8-27b/2.1.7/metadata
+sha256: 51b194f265ee5ed6befcdcd7a56271fa414f48dfcb17b575cc14ae8f0e1be44a
+serve:
+  validation: from NVIDIA NIM Metadata API, not tested
+  choices:
+    - profileId: 02100ea5f8ce59915e75cfba58b2add917e5600ba80b26761282e0101f6afac1
+      inferenceBackend: vllm
+      gpu: NVIDIA-RTX-PRO-4500-Blackwell-Server-Edition
+      precision: nvfp4
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: 10d8fedb00a968bab01d4974e8d7a22c8069aa4165d73dc6f94e64a75c640861
+      inferenceBackend: vllm
+      gpu: NVIDIA-H200
+      precision: fp8
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: 14788d8dee09fc0e70717f8fe126008621e346c767d8200380cadf205d8f8661
+      inferenceBackend: vllm
+      gpu: NVIDIA-B300-SXM6-AC
+      precision: bf16
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 156d81239cba86447af7298f160f3451fd3ff0527179fc437c034648cd8620a7
+      inferenceBackend: vllm
+      gpu: NVIDIA-H100-80GB-HBM3
+      precision: nvfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 17e81574cb3be3731a4de63e69a7be720f7896b3fd8697d1d8e1cc89bed4e9df
+      inferenceBackend: vllm
+      gpu: NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition
+      precision: fp8
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 20e244553ef6b3cab37b7e2b48559970745c70a37127b0836fef1c7b87007e7e
+      inferenceBackend: vllm
+      gpu: NVIDIA-A100-SXM4-40GB
+      precision: bf16
+      tensorParallelSize: 4
+      pipelineParallelSize: 1
+    - profileId: 228f3cab54154ca85dd291d0ec67cd0ebe2522f2a0ccdfa3e7c7b76fc9a8329f
+      inferenceBackend: vllm
+      gpu: NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition
+      precision: bf16
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 253b217770976f7be094c3279954817f1509d5b0b29dbf5fdbe28e869d7d91a1
+      inferenceBackend: vllm
+      gpu: NVIDIA-H100-NVL
+      precision: fp8
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 284ac649b9186a4ceef13ac152985b91976348dd0fa861dc38def5d28a9c2ded
+      inferenceBackend: vllm
+      gpu: NVIDIA-B300-SXM6-AC
+      precision: fp8
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 2c4ac442b2c2e7d08d181f539b149bfbf3a7dd08e37b029bb616206b0be2ad6b
+      inferenceBackend: vllm
+      gpu: NVIDIA-B200
+      precision: fp8
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: 2fea60c1917c259e031ddbc81ec224958a0bbcfd26a873593c681a9400d9fb9a
+      inferenceBackend: vllm
+      gpu: NVIDIA-H200-NVL
+      precision: fp8
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 324d3669a879b87e592ebf2325007071ac9f1ccb1e6eada836e90c04aa409773
+      inferenceBackend: vllm
+      gpu: NVIDIA-H200-NVL
+      precision: bf16
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 3385c0aff65ee218ca8bf9e972c4295bff35047961f8be02a47dc886da5df852
+      inferenceBackend: vllm
+      gpu: NVIDIA-H200-NVL
+      precision: nvfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 4db7b2110b07682d75b3e585f595d0824f651d7ea8129c155424d82204e306ae
+      inferenceBackend: vllm
+      gpu: NVIDIA-H200
+      precision: bf16
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: 565dbe4d1ac756afaa5ab4bcf658cac56248f27b327d45ed0d938fb57b4a2371
+      inferenceBackend: vllm
+      gpu: NVIDIA-GH200-480GB
+      precision: bf16
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 5b2f72b5f5796d60ff0741c35f3f070cbbfe07e0766e9a98c94c0edca281e525
+      inferenceBackend: vllm
+      gpu: NVIDIA-B300-SXM6-AC
+      precision: nvfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 61b19c34a31ab2002566d45689f1bda87dac7342b239b7cb7b534d821c5939ec
+      inferenceBackend: vllm
+      gpu: NVIDIA-B200
+      precision: fp8
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 751c271c4b0bf5f107f68358658607fe3414736458c9c5ef34f2b4e94e6f08a7
+      inferenceBackend: vllm
+      gpu: NVIDIA-H200
+      precision: fp8
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 7623f4ccaf81ba6687d94901e606e5dcad7d7a854bc7fc821ca896f0072602ba
+      inferenceBackend: vllm
+      gpu: NVIDIA-GB300
+      precision: nvfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 7a49ca4e43231ac8f0461533709c3861e5901cad434b79c5e0f0c260436321e8
+      inferenceBackend: vllm
+      gpu: NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition
+      precision: nvfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 7cec39e34ab92e5690b3f4b77c4e43d1824ba819883b7d7ebd22e5a776d8f8e1
+      inferenceBackend: vllm
+      gpu: NVIDIA-H100-NVL
+      precision: nvfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 86157c6821e4bfec6a8bd325696d339d0335957670f7a7f791d156d75e7066b0
+      inferenceBackend: vllm
+      gpu: NVIDIA-A100-SXM4-80GB
+      precision: bf16
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: 870fd93ea13c795b6f072c1f32f09ae9d754d1ed666f8c50edfa74212f2d5f9d
+      inferenceBackend: vllm
+      gpu: NVIDIA-L40S
+      precision: fp8
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: 8ad15a8760e9488f9d2a1320591a7e8832df56ad37559e17c7f84a847e6313ed
+      inferenceBackend: vllm
+      gpu: NVIDIA-GH200-144G-HBM3e
+      precision: fp8
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 8dbdb556b13a133de592e7e5a93adec5a1d57d89933573a578a24455eb2df439
+      inferenceBackend: vllm
+      gpu: NVIDIA-GB200
+      precision: nvfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 90ae1893e5a32d3e214dc51f492862a08742b737e68511bbef1592ce4dbce958
+      inferenceBackend: vllm
+      gpu: NVIDIA-B200
+      precision: nvfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 930aeff7dfebc26c38afcae752e30197754c7a06ca6054628bd0d15b8065e9cf
+      inferenceBackend: vllm
+      gpu: NVIDIA-H200
+      precision: nvfp4
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: 9b8040192838c52e3feb06bf585a66c421e3cd0858b56e0cdf477051d07fe5cf
+      inferenceBackend: vllm
+      gpu: NVIDIA-RTX-PRO-4500-Blackwell-Server-Edition
+      precision: bf16
+      tensorParallelSize: 4
+      pipelineParallelSize: 1
+    - profileId: a195303ee88dfd4f7f834bccab091f78e471b019a108a51e9416c4a8dd10f0c5
+      inferenceBackend: vllm
+      precision: nvfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: a2cb834abd156023424dee1418682216380b140fb61f47c7ac8d6eaf540c902a
+      inferenceBackend: vllm
+      gpu: NVIDIA-H100-80GB-HBM3
+      precision: fp8
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: a6cecb0d6c95b37f262a2f9dece28843ad121e556e1e92ed7cd3dde60911e2c6
+      inferenceBackend: vllm
+      gpu: NVIDIA-GH200-144G-HBM3e
+      precision: bf16
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: b7f5b91df660fdf407bdaeb5946f6d2f53f54ae8bff19637cbb7be6da56f1771
+      inferenceBackend: vllm
+      gpu: NVIDIA-H100-NVL
+      precision: bf16
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: b7f9282ff34f4e5815d2faa4d68cbbd9ab23c1c0f1322a966d5ae2e89e7d3c8f
+      inferenceBackend: vllm
+      gpu: NVIDIA-GB200
+      precision: bf16
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: b91e167531c9e5c172e9ab458e15b40d65350fabf0311308fc5b12c95966b4a3
+      inferenceBackend: vllm
+      gpu: NVIDIA-GB300
+      precision: fp8
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: c89a3eba918ebbeca80222f1778326a60d1dc101c04d5a7af4f600d935edcaf9
+      inferenceBackend: vllm
+      gpu: NVIDIA-RTX-PRO-4500-Blackwell-Server-Edition
+      precision: fp8
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: c94d2c4756a6d576201a81dc8f29704237a8c68fb4649e09454a339bea4bbbd2
+      inferenceBackend: vllm
+      gpu: NVIDIA-GH200-480GB
+      precision: fp8
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: cd30cd903aa1c612f0122c03ef90d1fe6c0368fdcdeda4915898ca422dbd5bd6
+      inferenceBackend: vllm
+      gpu: NVIDIA-B200
+      precision: bf16
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: d2823b8224a0e681bd77d42142f15d9d59d8362a67d552e47bd16da06de7dbc6
+      inferenceBackend: vllm
+      gpu: NVIDIA-H100-80GB-HBM3
+      precision: bf16
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: dd5131402999c93e6db4437293bab1b347249bf3f38f06413751885802934cee
+      inferenceBackend: vllm
+      gpu: NVIDIA-L40S
+      precision: bf16
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: de508e5ac8a19b067db4553eac3f296cce85c54aa781713ff40af4cd38f420ea
+      inferenceBackend: vllm
+      gpu: NVIDIA-B200
+      precision: bf16
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: e046d3dac341247b3c7c06d14d1adfbec4c92f76cb9bc7b9b5d817310190b624
+      inferenceBackend: vllm
+      gpu: NVIDIA-GB300
+      precision: bf16
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: fcbf637e4b7e25a05ddad6af0eab90ecfad4500a1bfea72187e2fba926d886ca
+      inferenceBackend: vllm
+      gpu: NVIDIA-GB200
+      precision: fp8
+      tensorParallelSize: 1
+      pipelineParallelSize: 1

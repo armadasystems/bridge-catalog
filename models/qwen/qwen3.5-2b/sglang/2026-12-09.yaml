@@ -1,0 +1,20 @@
+version: '2026-12-09'
+repo: sgl-project/sglang
+commit: 1b038d9e6295fff5a71423bfbaf1fa1316162617
+path: docs/cookbook/autoregressive/Qwen/Qwen3.5.mdx
+sha256: b337a3ce61c6b06eef84017210e27755bc4035476acb423c6420ac8f118692e9
+sources:
+  command:
+    path: docs/src/snippets/autoregressive/qwen35-deployment.jsx
+    sha256: 63027e80e0c71e96c51b6e8e482324980b4cac81186b1bd2b3293bf53be71744
+serve:
+  choices:
+    - modelId: Qwen/Qwen3.5-2B
+      gpu: NVIDIA-H200
+      tensorParallelSize: 1
+      toolCallParser: qwen3_coder
+      reasoningParser: qwen3
+      command: >-
+        sglang serve --model-path Qwen/Qwen3.5-2B --reasoning-parser qwen3 --tool-call-parser qwen3_coder
+        --flashinfer-allreduce-fusion-backend auto --tokenizer-worker-num 6 --mem-fraction-static 0.8
+      validation: from SGLang cookbook, not tested

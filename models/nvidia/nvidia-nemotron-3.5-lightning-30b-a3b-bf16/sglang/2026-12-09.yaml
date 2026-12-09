@@ -1,0 +1,22 @@
+version: '2026-12-09'
+repo: sgl-project/sglang
+commit: 1b038d9e6295fff5a71423bfbaf1fa1316162617
+path: docs/cookbook/autoregressive/NVIDIA/Nemotron3.5-Lightning.mdx
+sha256: d18a944c0350e976742e89bffa65a1ccd24e26d785404f5b2aaddc19ac43c091
+sources:
+  command:
+    path: docs/src/snippets/configs/nvidia/nemotron-3.5-lightning.jsx
+    sha256: 2b53f289fffb42f525ba7006edf08372a6d66246c2480d139a3ba1577b37c30b
+serve:
+  choices:
+    - modelId: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
+      gpu: NVIDIA-H100
+      tensorParallelSize: 1
+      image: lmsysorg/sglang:dev-nemotron3-5-lightning
+      toolCallParser: qwen3_coder
+      reasoningParser: nemotron_3
+      command: >-
+        sglang serve --model-path nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 --mamba-ssm-dtype
+        float16 --mem-fraction-static 0.85 --cuda-graph-max-bs-decode 16 --reasoning-parser nemotron_3
+        --tool-call-parser qwen3_coder --host 0.0.0.0 --port 30000
+      validation: from SGLang cookbook, not tested

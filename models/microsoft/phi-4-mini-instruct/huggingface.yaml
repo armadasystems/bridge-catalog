@@ -1,4 +1,7 @@
 repo: microsoft/Phi-4-mini-instruct
+ids:
+  huggingface: microsoft/Phi-4-mini-instruct
+  ngc_nim: nim/microsoft/phi-4-mini-instruct
 revision: cfbefacb99257ffa30c83adab238a50856ac3083
 license: mit
 requiresAuth: false

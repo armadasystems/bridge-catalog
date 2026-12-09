@@ -1,4 +1,7 @@
 repo: mistralai/Mistral-Medium-3.5-128B
+ids:
+  huggingface: mistralai/Mistral-Medium-3.5-128B
+  ngc_nim: nim/mistralai/mistral-medium-3.5-128b
 revision: ff62230e1c990bdf05bbf6efa1c73fefe094ebf4
 license: other
 requiresAuth: false

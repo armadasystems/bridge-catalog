@@ -1,0 +1,8 @@
+{
+  "_comment": "Synthetic NGC metadata fixture for gpt-oss-20b.",
+  "profiles": [
+    {
+      "inference_backend": "synthetic-backend"
+    }
+  ]
+}

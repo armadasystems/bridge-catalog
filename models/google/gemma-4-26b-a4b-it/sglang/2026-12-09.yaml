@@ -1,0 +1,20 @@
+version: '2026-12-09'
+repo: sgl-project/sglang
+commit: 1b038d9e6295fff5a71423bfbaf1fa1316162617
+path: docs/cookbook/autoregressive/Google/Gemma4.mdx
+sha256: a1e0cec19f8bf569630f5c248f6f230b54151f2c8d4321fd1cdcf8c3c91f7dd9
+sources:
+  command:
+    path: docs/src/snippets/autoregressive/gemma4-deployment.jsx
+    sha256: 46dfecb2b94c1f647ab001c2025d10d3f19117cf22c641582ba823cc6503d339
+serve:
+  choices:
+    - modelId: google/gemma-4-26B-A4B-it
+      gpu: NVIDIA-H200
+      tensorParallelSize: 1
+      toolCallParser: gemma4
+      reasoningParser: gemma4
+      command: >-
+        sglang serve --model-path google/gemma-4-26B-A4B-it --reasoning-parser gemma4 --tool-call-parser
+        gemma4 --mem-fraction-static 0.85 --host 0.0.0.0 --port 30000
+      validation: from SGLang cookbook, not tested

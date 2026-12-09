@@ -1,4 +1,7 @@
 repo: Qwen/Qwen3.8-27B
+ids:
+  huggingface: Qwen/Qwen3.8-27B
+  ngc_nim: nim/qwen/qwen3.8-27b
 revision: 37561816e66b5b9153b1b64c10968c18c1e6f4a0
 license: apache-2.0
 requiresAuth: false

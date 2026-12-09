@@ -3,4 +3,6 @@ out/
 __pycache__/
 .pytest_cache/
 /.cache/vllm-recipes/
+/.cache/sglang-sources/
+/.cache/nim-metadata/
 /models/*/*/provenance/

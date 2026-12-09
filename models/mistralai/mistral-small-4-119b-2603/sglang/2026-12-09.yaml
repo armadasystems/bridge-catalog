@@ -1,0 +1,20 @@
+version: '2026-12-09'
+repo: sgl-project/sglang
+commit: 1b038d9e6295fff5a71423bfbaf1fa1316162617
+path: docs/cookbook/autoregressive/Mistral/Mistral-Small-4.mdx
+sha256: a18a930f614c60ab774c4893e6fe2f11de4c0674a64b905ea88a98710e06e779
+sources:
+  command:
+    path: docs/src/snippets/autoregressive/mistral-small-4-deployment.jsx
+    sha256: bac4b73ac9589feb5093ede29b2cff892dbe37515343a90683c2f7da78b46471
+serve:
+  choices:
+    - modelId: mistralai/Mistral-Small-4-119B-2603
+      gpu: NVIDIA-H100
+      tensorParallelSize: 2
+      toolCallParser: mistral
+      reasoningParser: mistral
+      command: >-
+        sglang serve --model-path mistralai/Mistral-Small-4-119B-2603 --tp 2 --reasoning-parser mistral
+        --tool-call-parser mistral
+      validation: from SGLang cookbook, not tested
