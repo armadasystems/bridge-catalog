@@ -5,6 +5,10 @@ with any generated changes in `models/v1/`. Run `tools/build --check` to catch
 byte changes and missing or stale output. Both commands use the dependencies in
 `scripts/requirements.txt`. When removing a model, remove its generated file too.
 
+Run the tests with
+`uv run --isolated -q --python 3.12 --with-requirements scripts/requirements.txt --with tzdata==2026.6 python -m pytest scripts/tests -q`.
+PyArrow needs `tzdata` where the system has no time zone database.
+
 | Input | Contents |
 | --- | --- |
 | `huggingface/<checkpoint>.yaml` | Hub ID and commit, license, access, checkpoint size and the pinned `config.json` under `content`. |
