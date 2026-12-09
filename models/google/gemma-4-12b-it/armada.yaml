@@ -16,8 +16,6 @@ catalog:
   - staff-pick
   - text
   - chat
-  logoUrl: ''
-  modelProvider: Google
   resourceRequirements:
     minRequiredRamInGb: 16
     minRequiredVramInGb: 37

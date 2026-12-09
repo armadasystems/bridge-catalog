@@ -16,9 +16,9 @@ from urllib.request import Request, build_opener
 import yaml
 
 from build_models import (
-    HF_REPO, RESERVED_ORGS, ROOT, VLLM_REPO, VLLM_VERSION, NoRedirect, argument_values, catalog_filename,
-    dump_yaml, fetch_recipe, iter_model_dirs, model_dir, path_within, read_yaml,
-    recipe_parsers, recipe_url, write_file,
+    HF_REPO, PROVIDER_FIELDS, RESERVED_ORGS, ROOT, VLLM_REPO, VLLM_VERSION, NoRedirect,
+    argument_values, attribution, catalog_filename, dump_yaml, fetch_recipe, iter_model_dirs,
+    model_dir, path_within, read_organizations, read_yaml, recipe_parsers, recipe_url, write_file,
 )
 from model_knowledge import checkpoint_signature, model_suggestions
 
@@ -146,7 +146,7 @@ def tokenizer_details(raw, files, tokenizer_mode):
     return templates, tokenizer_format
 
 
-def fetch_checkpoint(repo, revision, load_format, tokenizer_mode, copied):
+def fetch_checkpoint(repo, revision, load_format, tokenizer_mode, copied, organizations):
     model = model_metadata(repo, revision or "main")
     sha = model["sha"]
     sha_match = re.fullmatch(REVISION, sha) if isinstance(sha, str) else None
@@ -168,6 +168,8 @@ def fetch_checkpoint(repo, revision, load_format, tokenizer_mode, copied):
     if not isinstance(license_id, str) or not license_id:
         raise ValueError("Hugging Face model card has no license")
 
+    lineage = card_lineage(card)
+    publisher, providers = attribution(organizations, model_id, lineage)
     raw = f"{HF}/{model_id}/raw/{pinned}"
     config, _ = read_json(f"{raw}/config.json")
     if not isinstance(config, dict):
@@ -175,7 +177,7 @@ def fetch_checkpoint(repo, revision, load_format, tokenizer_mode, copied):
     files = checkpoint_files(f"{HF}/api/models/{model_id}", pinned)
     shards = selected_shards(files, raw, load_format)
     templates, tokenizer_format = tokenizer_details(raw, files, tokenizer_mode)
-    signature = checkpoint_signature(config, templates, tokenizer_format, card_lineage(card))
+    signature = checkpoint_signature(config, templates, tokenizer_format, lineage)
     snapshot = {
         "repo": model_id,
         "revision": pinned,
@@ -184,9 +186,15 @@ def fetch_checkpoint(repo, revision, load_format, tokenizer_mode, copied):
         "copied": copied,
         "weightsBytes": sum(shards),
         "safetensorsFiles": len(shards),
+        "checkpointPublisher": publisher["modelProvider"],
         "content": config,
     }
-    return snapshot, signature
+    precision_tags = {
+        tag.upper() for tag in model.get("tags", ())
+        if isinstance(tag, str) and re.fullmatch(r"(?:fp|int)[48]|nvfp4|mxfp4", tag, re.IGNORECASE)
+    }
+    variant_label = next(iter(precision_tags)) if len(precision_tags) == 1 else "checkpoint"
+    return snapshot, signature, providers, variant_label
 
 
 def recipe_pin(repo, path, variant):
@@ -226,7 +234,7 @@ def recipe_pin(repo, path, variant):
     return pin, load_format[value], options.get("--tokenizer-mode"), parsers
 
 
-def draft_source(copied, filename, signature, suggestions, base_review):
+def draft_source(copied, filename, signature, suggestions, base_review, identity):
     draft = {
         "catalog_filename": filename,
         "status": "draft",
@@ -236,8 +244,7 @@ def draft_source(copied, filename, signature, suggestions, base_review):
             "type": "text-generation",
             "version": "1.0.0",
             "tags": [],
-            "logoUrl": "",
-            "modelProvider": None,
+            **{field: identity[field] for field in PROVIDER_FIELDS if field in identity},
             "resourceRequirements": {"minRequiredRamInGb": None},
             "tracking": {"status": "in-progress"},
         },
@@ -352,10 +359,13 @@ def main(argv=None, root=ROOT):
             recipe, load_format, tokenizer_mode, parsers = recipe_pin(
                 repo, options.recipe_path, options.recipe_variant,
             )
-        hf, signature = fetch_checkpoint(repo, revision, load_format, tokenizer_mode, copied)
+        hf, signature, providers, variant_label = fetch_checkpoint(
+            repo, revision, load_format, tokenizer_mode, copied, read_organizations(root),
+        )
         suggestions = model_suggestions(root / "models", hf, signature, parsers)
         base_review = base_model_review(root, hf["repo"], signature["baseModels"])
-        draft = draft_source(copied, filename, signature, suggestions, base_review)
+        identity = next(iter(providers.values())) if len(providers) == 1 else {}
+        draft = draft_source(copied, filename, signature, suggestions, base_review, identity)
         entry = new_entry(root, repo, filename)
         write_entry(entry, hf, draft, recipe)
     except yaml.YAMLError:
@@ -370,6 +380,11 @@ def main(argv=None, root=ROOT):
             print(f"{field}={item['value']} ({item['signal']}; {item['status']}).")
     for field in suggestions["parserConflicts"]:
         print(f"{field}: conflicting signals. Review research.parserConflicts.")
+    if not identity:
+        print("Base model organizations differ. Review catalog.modelProvider and catalog.logoUrl.")
+    elif signature["baseModels"] and identity["modelProvider"] != hf["checkpointPublisher"]:
+        base = base_review.get("base_model", ", ".join(signature["baseModels"]))
+        print(f"{base} by {identity['company']}, {variant_label} by {hf['checkpointPublisher']}.")
     if "base_model" in base_review:
         print(f"Base model: {base_review['base_model']}.")
     if "baseModelReview" in base_review:

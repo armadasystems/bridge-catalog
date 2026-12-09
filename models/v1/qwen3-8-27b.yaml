@@ -18,7 +18,7 @@ description: A 27B parameter dense vision-language model built for coding, resea
 type: text-generation
 version: 1.0.0
 tags: ["vision", "video", "tool-calling", "reasoning", "dense", "staff-pick", "text", "chat"]
-logoUrl: ""
+logoUrl: "https://cdn-avatars.huggingface.co/v1/production/uploads/6215ca5692c0ecfba9186921/hrRM50-6XcdWgg2AKpENG.jpeg"
 repoUrl: "https://huggingface.co/Qwen/Qwen3.8-27B"
 provider: huggingface
 modelProvider: Qwen

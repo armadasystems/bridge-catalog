@@ -14,8 +14,6 @@ catalog:
   - text
   - chat
   - conversational
-  logoUrl: ''
-  modelProvider: NVIDIA
   resourceRequirements:
     minRequiredRamInGb: 8
     minRequiredVramInGb: 15

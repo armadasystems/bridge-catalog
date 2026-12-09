@@ -15,8 +15,6 @@ catalog:
   - staff-pick
   - text
   - chat
-  logoUrl: ''
-  modelProvider: Qwen
   resourceRequirements:
     minRequiredRamInGb: 16
     minRequiredVramInGb: 85

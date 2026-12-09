@@ -14,8 +14,6 @@ catalog:
   - staff-pick
   - text
   - chat
-  logoUrl: https://cdn-avatars.huggingface.co/v1/production/uploads/634c17653d11eaedd88b314d/9OgyfKstSZtbmsmuG8MbU.png
-  modelProvider: Mistral
   resourceRequirements:
     minRequiredRamInGb: 16
     minRequiredVramInGb: 243

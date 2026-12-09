@@ -24,7 +24,7 @@ description: The official DeepSeek-V4-Pro release, with FP4 expert weights and F
 type: text-generation
 version: 1.0.0
 tags: ["tool-calling", "reasoning", "moe", "staff-pick", "text", "chat"]
-logoUrl: ""
+logoUrl: "https://cdn-avatars.huggingface.co/v1/production/uploads/6538815d1bdb3c40db94fbfa/xMBly9PUMphrFVMxLX4kq.png"
 repoUrl: "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813"
 provider: huggingface
 modelProvider: DeepSeek

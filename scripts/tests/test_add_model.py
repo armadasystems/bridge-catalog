@@ -17,6 +17,8 @@ TREE = f"{API}/tree/{REVISION}"
 RECIPE_PATH = "recipes/models/TestOrg/Test-Model.yaml"
 ARCHITECTURE = "KnownForConditionalGeneration"
 MODEL_PATH = "models/testorg/test-model"
+BASE_LOGO = "https://example.com/base.png"
+PUBLISHER_LOGO = "https://example.com/publisher.png"
 
 
 @pytest.fixture
@@ -25,6 +27,16 @@ def root(tmp_path):
     (catalog / "models").mkdir(parents=True)
     knowledge = catalog / "models/knowledge"
     knowledge.mkdir()
+    (knowledge / "organizations.yaml").write_text(yaml.safe_dump({
+        "Base-Org": {
+            "modelProvider": "Base Maker", "logoUrl": BASE_LOGO,
+            "company": "Base Company", "companySource": "https://example.com/base",
+        },
+        "TestOrg": {
+            "modelProvider": "Checkpoint Maker", "logoUrl": PUBLISHER_LOGO,
+            "company": "Checkpoint Company", "companySource": "https://example.com/checkpoint",
+        },
+    }), encoding="utf-8")
     for table, parser in (("tool-call-parsers", "known_tool"), ("reasoning-parsers", "known_reasoning")):
         (knowledge / f"{table}.yaml").write_text(yaml.safe_dump({
             "architectures": {ARCHITECTURE: {"parser": parser, "status": "Launch-verified"}},
@@ -69,9 +81,12 @@ def test_add_model_pins_facts_and_marks_parser_suggestions(root, hf, capsys):
     assert checkpoint["weightsBytes"] == 75
     assert checkpoint["safetensorsFiles"] == 2
     assert checkpoint["requiresAuth"] is False
+    assert checkpoint["checkpointPublisher"] == "Checkpoint Maker"
     draft = yaml.safe_load((entry / "armada.yaml").read_text())
     assert draft["catalog_filename"] == "testorg--test-model.yaml"
     assert draft["status"] == "draft"
+    assert draft["catalog"]["modelProvider"] == "Checkpoint Maker"
+    assert draft["catalog"]["logoUrl"] == PUBLISHER_LOGO
     assert "targeted_releases" not in draft
     assert draft["research"]["parserOverrides"] == {}
     assert draft["research"]["checkpointSignature"]["templateMarkers"] == ["<think>"]
@@ -183,16 +198,24 @@ def test_add_model_uses_hf_search_for_canonical_case(root, hf, monkeypatch):
     assert checkpoint["repo"] == REPO
 
 
-def test_add_model_links_only_cataloged_base(root, hf):
+def test_add_model_links_only_cataloged_base(root, hf, capsys):
     base = root / "models/base-org/base-model"
     base.mkdir(parents=True)
     (base / "huggingface.yaml").write_text("repo: Base-Org/Base-Model\ncontent: {}\n")
     (base / "armada.yaml").write_text("catalog_filename: base.yaml\n")
     hf[f"{API}/revision/main"][0]["cardData"]["base_model"] = "base-org/base-model"
+    hf[f"{API}/revision/main"][0]["tags"] = ["fp8"]
     add_model.main([REPO], root=root)
     draft = yaml.safe_load((root / MODEL_PATH / "armada.yaml").read_text())
     assert draft["base_model"] == "Base-Org/Base-Model"
     assert "baseModelReview" not in draft
+    assert draft["catalog"]["modelProvider"] == "Base Maker"
+    assert draft["catalog"]["logoUrl"] == BASE_LOGO
+    checkpoint = yaml.safe_load((root / MODEL_PATH / "huggingface.yaml").read_text())
+    assert checkpoint["checkpointPublisher"] == "Checkpoint Maker"
+    assert "company" not in draft["catalog"]
+    assert "companySource" not in draft["catalog"]
+    assert "Base-Org/Base-Model by Base Company, FP8 by Checkpoint Maker." in capsys.readouterr().out
 
 
 def test_add_model_records_absent_base(root, hf):
@@ -201,6 +224,16 @@ def test_add_model_records_absent_base(root, hf):
     draft = yaml.safe_load((root / MODEL_PATH / "armada.yaml").read_text())
     assert "base_model" not in draft
     assert draft["baseModelReview"] == {"candidates": [], "missing": ["Base-Org/Base-Model"]}
+    assert draft["catalog"]["modelProvider"] == "Base Maker"
+    assert draft["catalog"]["logoUrl"] == BASE_LOGO
+
+
+def test_add_model_flags_an_unmapped_base_organization(root, hf, capsys):
+    hf[f"{API}/revision/main"][0]["cardData"]["base_model"] = "UnknownOrg/base-model"
+    with pytest.raises(SystemExit, match="2"):
+        add_model.main([REPO], root=root)
+    assert "organization 'UnknownOrg' is missing. Add it to models/knowledge/organizations.yaml." in capsys.readouterr().err
+    assert not (root / MODEL_PATH).exists()
 
 
 def test_add_model_rejects_unsafe_recipe_yaml(root, monkeypatch, capsys):

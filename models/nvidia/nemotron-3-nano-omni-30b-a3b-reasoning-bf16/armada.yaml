@@ -16,8 +16,6 @@ catalog:
   - staff-pick
   - text
   - chat
-  logoUrl: ''
-  modelProvider: NVIDIA
   resourceRequirements:
     minRequiredRamInGb: 16
     minRequiredVramInGb: 73

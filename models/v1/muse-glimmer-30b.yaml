@@ -16,7 +16,7 @@ description: A 29.6B parameter dense model with an image encoder, distilled from
 type: text-generation
 version: 1.0.0
 tags: ["vision", "video", "tool-calling", "reasoning", "dense", "staff-pick", "text", "chat"]
-logoUrl: ""
+logoUrl: "https://cdn-avatars.huggingface.co/v1/production/uploads/64c115d1f661ace7c4022432/EbzfQisFJBEcKWDWLyV5O.png"
 repoUrl: "https://huggingface.co/meta-models/Muse-Glimmer-30B"
 provider: huggingface
 modelProvider: Meta

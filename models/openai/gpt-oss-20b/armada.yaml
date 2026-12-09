@@ -13,8 +13,6 @@ catalog:
   - text
   - chat
   - open-weight
-  logoUrl: ''
-  modelProvider: OpenAI
   resourceRequirements:
     minRequiredRamInGb: 6
     minRequiredVramInGb: 22

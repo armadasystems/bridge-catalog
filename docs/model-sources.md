@@ -27,6 +27,32 @@ move the shared knowledge to a top-level `knowledge/` directory and update the
 builder and intake together. For the `v1` namespace, also resolve the collision
 with the generated output path and its readers before adding entries there.
 
+## Model provider and logo
+
+`models/knowledge/organizations.yaml` maps Hugging Face organizations to a
+Bridge display name (`modelProvider`) and logo. The map stores the company
+name in `company` and requires a `companySource` URL when the names differ.
+The company fields are source metadata. Bridge v1 uses the display name.
+Organization IDs match regardless of case. The logo
+pins use the Hugging Face organization overview API's `avatarUrl` values,
+which point to specific image uploads and match the URLs Bridge v1 accepts.
+When an organization is missing, add its display name, company, and verified
+logo URL to that file. Build and intake report the missing organization by name.
+
+The build and intake use the organization in the model card's `base_model`
+lineage for derivatives. An explicit `base_model` in `armada.yaml` selects a
+reviewed base checkpoint. Intake records the checkpoint's own publisher as
+`checkpointPublisher` in `huggingface.yaml` and uses the base model's company
+in its attribution message. The FP8 checkpoint `RedHatAI/gemma-4-31B-it-FP8-block`
+uses Google's provider and logo and records Red Hat AI as the checkpoint publisher.
+
+Set `catalog.modelProvider` or `catalog.logoUrl` in `armada.yaml` to override
+either field. An empty logo hides it in the v1 output. Intake pre-fills both
+fields when it finds one provider. Remove the pre-filled fields before
+approval to let future builds follow map updates. If a card names base
+models from several organizations, review the lineage and select a base or
+set both overrides before building.
+
 ## Runtimes
 
 Keep runtime-specific files inside the checkpoint folder. `vllm/` holds

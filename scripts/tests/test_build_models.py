@@ -9,7 +9,7 @@ from urllib.error import URLError
 import pytest
 import yaml
 
-from build_models import RECIPE_CACHE, RESERVED_ORGS, ROOT, VLLM_VERSION, main
+from build_models import ORGANIZATIONS, RECIPE_CACHE, RESERVED_ORGS, ROOT, VLLM_VERSION, main
 
 MODELS = Path("models")
 GEMMA = MODELS / "google/gemma-4-26b-a4b-it"
@@ -25,6 +25,8 @@ def catalog(tmp_path, monkeypatch):
 
     monkeypatch.setattr("build_models.fetch_recipe", offline)
     shutil.copytree(ROOT / MODELS, tmp_path / MODELS, ignore=shutil.ignore_patterns(*RESERVED_ORGS, "provenance"))
+    (tmp_path / ORGANIZATIONS).parent.mkdir(exist_ok=True)
+    shutil.copyfile(ROOT / ORGANIZATIONS, tmp_path / ORGANIZATIONS)
     cache = tmp_path / RECIPE_CACHE
     cache.mkdir(parents=True)
     for manifest in sorted((tmp_path / MODELS).glob(f"*/*/{RELEASE_PIN}")):
@@ -64,6 +66,53 @@ def test_build_catalog_from_entry_folders(catalog):
     actual = {path.name: path.read_bytes() for path in (catalog / "models/v1").glob("*.yaml")}
     assert actual == expected
     assert run_build(catalog, "--check").returncode == 0
+
+
+def test_provider_and_logo_follow_map_with_independent_overrides(catalog):
+    mapping = catalog / ORGANIZATIONS
+    organizations = yaml.safe_load(mapping.read_text())
+    organizations["google"] = {
+        "modelProvider": "Gemma Maker",
+        "logoUrl": "https://example.com/gemma.png",
+        "company": "Google",
+        "companySource": "https://example.com/gemma",
+    }
+    mapping.write_text(yaml.safe_dump(organizations))
+    manifest = catalog / GEMMA / "armada.yaml"
+    source = yaml.safe_load(manifest.read_text())
+    output = catalog / MODELS / "v1" / source["catalog_filename"]
+
+    run_build(catalog)
+    entry = yaml.safe_load(output.read_text())
+    assert entry["modelProvider"] == "Gemma Maker"
+    assert entry["logoUrl"] == "https://example.com/gemma.png"
+    assert "company" not in entry
+    assert "companySource" not in entry
+
+    source["catalog"]["modelProvider"] = "Custom Name"
+    manifest.write_text(yaml.safe_dump(source))
+    run_build(catalog)
+    entry = yaml.safe_load(output.read_text())
+    assert entry["modelProvider"] == "Custom Name"
+    assert entry["logoUrl"] == "https://example.com/gemma.png"
+
+    del source["catalog"]["modelProvider"]
+    source["catalog"]["logoUrl"] = ""
+    manifest.write_text(yaml.safe_dump(source))
+    run_build(catalog)
+    entry = yaml.safe_load(output.read_text())
+    assert entry["modelProvider"] == "Gemma Maker"
+    assert entry["logoUrl"] == ""
+
+
+def test_build_flags_an_unmapped_checkpoint_organization(catalog):
+    mapping = catalog / ORGANIZATIONS
+    organizations = yaml.safe_load(mapping.read_text())
+    del organizations["Qwen"]
+    mapping.write_text(yaml.safe_dump(organizations))
+    result = run_build(catalog, check=False)
+    assert result.returncode != 0
+    assert "organization 'Qwen' is missing. Add it to models/knowledge/organizations.yaml." in result.stderr
 
 
 @pytest.mark.parametrize("org", RESERVED_ORGS)
@@ -386,7 +435,7 @@ def test_release_coverage_rejects_release_path_traversal(catalog):
 
 
 def test_quantized_variant_requires_a_base_entry(catalog):
-    variant = catalog / MODELS / "fixture/gemma-4-26b-a4b-it-fp8"
+    variant = catalog / MODELS / "redhatai/gemma-4-26b-a4b-it-fp8"
     base = catalog / GEMMA
     shutil.copytree(base, variant)
     metadata = variant / "armada.yaml"
@@ -395,7 +444,7 @@ def test_quantized_variant_requires_a_base_entry(catalog):
         "catalog_filename: gemma-4-26b-a4b-it-fp8.yaml",
     )
     metadata.write_text(content + "\nbase_model: google/gemma-4-26B-A4B-it\n")
-    repo = "fixture/gemma-4-26B-A4B-it-fp8"
+    repo = "RedHatAI/gemma-4-26B-A4B-it-fp8"
     checkpoint = variant / "huggingface.yaml"
     checkpoint.write_text(
         checkpoint.read_text().replace("repo: google/gemma-4-26B-A4B-it", f"repo: {repo}", 1)
@@ -415,6 +464,8 @@ def test_quantized_variant_requires_a_base_entry(catalog):
     assert (output / f"{base.name}.yaml").is_file()
     quantized = yaml.safe_load((output / f"{variant.name}.yaml").read_text())
     assert quantized["modelId"] == repo
+    assert quantized["modelProvider"] == "Google"
+    assert quantized["logoUrl"] == yaml.safe_load((output / f"{base.name}.yaml").read_text())["logoUrl"]
     assert quantized["metadata"]["hfConfig"]["content"]["quantization_config"]["quant_method"] == "fp8"
     assert "base_model" not in quantized
 
@@ -472,6 +523,8 @@ def test_build_writes_and_checks_per_field_provenance(catalog):
     assert provenance["fieldSources"]["source.revision"] == "huggingface.revision"
     assert provenance["fieldSources"]["dType"] == "vllm.serve.dType"
     assert provenance["fieldSources"]["description"] == "armada.catalog.description"
+    assert provenance["fieldSources"]["modelProvider"] == f"{ORGANIZATIONS}#google.modelProvider"
+    assert provenance["fieldSources"]["logoUrl"] == f"{ORGANIZATIONS}#google.logoUrl"
     assert provenance["fieldSources"]["config.reasoningParser"] == "vllm.recipe parser flags"
     run_build(catalog, "--check", "--provenance")
 

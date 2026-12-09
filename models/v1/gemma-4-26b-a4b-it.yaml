@@ -17,7 +17,7 @@ description: A 25.2B parameter Gemma 4 Mixture-of-Experts model with 3.8B active
 type: text-generation
 version: 1.0.0
 tags: ["vision", "video", "tool-calling", "reasoning", "moe", "staff-pick", "text", "chat"]
-logoUrl: ""
+logoUrl: "https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/WtA3YYitedOr9n02eHfJe.png"
 repoUrl: "https://huggingface.co/google/gemma-4-26B-A4B-it"
 provider: huggingface
 modelProvider: Google

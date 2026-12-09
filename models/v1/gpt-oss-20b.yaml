@@ -11,7 +11,7 @@ description: OpenAI's 20B open-weight reasoning model (MXFP4-quantized), designe
 type: text-generation
 version: 1.0.0
 tags: ["tool-calling", "reasoning", "moe", "staff-pick", "text", "chat", "open-weight"]
-logoUrl: ""
+logoUrl: "https://cdn-avatars.huggingface.co/v1/production/uploads/68783facef79a05727260de3/UPX5RQxiPGA-ZbBmArIKq.png"
 repoUrl: "https://huggingface.co/openai/gpt-oss-20b"
 provider: huggingface
 modelProvider: OpenAI

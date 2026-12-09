@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 from textwrap import indent
+from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener
 
 import yaml
@@ -21,8 +22,10 @@ HF_REPO = re.compile(rf"(?P<org>{MODEL_PART})/(?P<model>{MODEL_PART})")
 RESERVED_ORGS = ("v1", "knowledge")
 RELEASE = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+(?:rc[0-9]+|-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?")
 CATALOG_FIELDS = (
-    "name", "description", "type", "version", "tags", "logoUrl", "modelProvider",
+    "name", "description", "type", "version", "tags",
 )
+PROVIDER_FIELDS = ("modelProvider", "logoUrl")
+ORGANIZATIONS = Path("models/knowledge/organizations.yaml")
 PARSER_FLAGS = {
     "--tool-call-parser": "toolCallParser",
     "--reasoning-parser": "reasoningParser",
@@ -160,6 +163,73 @@ def check_string_list(values, field):
         raise ValueError(f"{field} must be a list of nonempty strings")
 
 
+def read_organizations(root):
+    models = source_directory(root / "models", root)
+    knowledge = source_directory(models / "knowledge", models)
+    organizations = {}
+    for org, identity in read_yaml(root / ORGANIZATIONS, knowledge).items():
+        if not isinstance(org, str) or not re.fullmatch(MODEL_PART, org) or org.lower() in organizations:
+            raise ValueError(f"{ORGANIZATIONS}: invalid or duplicate Hugging Face organization {org!r}")
+        fields(identity, ("modelProvider", "company"), ("logoUrl", "companySource"))
+        provider, company = identity["modelProvider"], identity["company"]
+        logo = identity.get("logoUrl", "")
+        if not isinstance(provider, str) or not provider.strip():
+            raise ValueError(f"{ORGANIZATIONS}: {org} needs a nonempty modelProvider")
+        if not isinstance(company, str) or not company.strip():
+            raise ValueError(f"{ORGANIZATIONS}: {org} needs a nonempty company")
+        if company != provider or "companySource" in identity:
+            source = identity.get("companySource")
+            url = urlsplit(source) if isinstance(source, str) else None
+            if url is None or url.scheme != "https" or not url.hostname:
+                raise ValueError(f"{ORGANIZATIONS}: {org} needs an HTTPS companySource URL")
+        url = urlsplit(logo) if isinstance(logo, str) else None
+        if url is None or (logo and (url.scheme != "https" or not url.hostname)):
+            raise ValueError(f"{ORGANIZATIONS}: {org} logoUrl must be an HTTPS URL or empty")
+        organizations[org.lower()] = (org, {"modelProvider": provider, "logoUrl": logo, "company": company})
+    return organizations
+
+
+def organization(organizations, repo):
+    match = HF_REPO.fullmatch(repo) if isinstance(repo, str) else None
+    if match is None:
+        raise ValueError(f"invalid Hugging Face organization/model: {repo!r}")
+    org = match["org"]
+    if org.lower() not in organizations:
+        raise ValueError(f"Hugging Face organization {org!r} is missing. Add it to {ORGANIZATIONS}.")
+    return organizations[org.lower()]
+
+
+def attribution(organizations, repo, base_models):
+    """Return the checkpoint publisher and candidate base model providers."""
+    org, publisher = organization(organizations, repo)
+    providers = dict(organization(organizations, base) for base in base_models)
+    return publisher, providers or {org: publisher}
+
+
+def catalog_attribution(armada, providers):
+    catalog = armada["catalog"]
+    values = {}
+    sources = {}
+    for field in PROVIDER_FIELDS:
+        if field in catalog:
+            value = catalog[field]
+            source = f"armada.catalog.{field}"
+        elif len(providers) == 1:
+            (org, identity), = providers.items()
+            value = identity[field]
+            source = f"{ORGANIZATIONS}#{org}.{field}"
+        else:
+            names = ", ".join(providers)
+            raise ValueError(f"base model organizations {names} differ. Set catalog.{field} in armada.yaml.")
+        if not isinstance(value, str):
+            raise ValueError(f"catalog.{field} must be a string")
+        if field == "modelProvider" and not value.strip():
+            raise ValueError("catalog.modelProvider must be nonempty")
+        values[field] = value
+        sources[field] = source
+    return values, sources
+
+
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None  # Pinned inputs must come from their validated URLs.
@@ -273,11 +343,12 @@ def context_length(config, recipe_model, source):
     )
 
 
-def build_model(hf, armada, recipe, upstream):
+def build_model(hf, armada, recipe, upstream, identity):
     """Join the sources using recipe defaults and reviewed catalog decisions."""
     fields(
         hf,
         ("repo", "revision", "license", "requiresAuth", "copied", "weightsBytes", "safetensorsFiles", "content"),
+        ("checkpointPublisher",),
     )
     fields(
         armada,
@@ -288,7 +359,10 @@ def build_model(hf, armada, recipe, upstream):
         ),
     )
     catalog = armada["catalog"]
-    fields(catalog, (*CATALOG_FIELDS, "resourceRequirements", "tracking"), ("licenseOverride", "securityScan"))
+    fields(
+        catalog, (*CATALOG_FIELDS, "resourceRequirements", "tracking"),
+        (*PROVIDER_FIELDS, "licenseOverride", "securityScan"),
+    )
 
     if not re.fullmatch(r"[0-9a-f]{40}", hf["revision"]):
         raise ValueError("Hugging Face revision must be a full commit SHA")
@@ -332,13 +406,13 @@ def build_model(hf, armada, recipe, upstream):
             config[field] = parsers[field]
 
     model = {"modelId": hf["repo"]}
-    model.update((field, catalog[field]) for field in CATALOG_FIELDS[:-1])
+    model.update((field, catalog[field]) for field in CATALOG_FIELDS)
     model["tags"] = InlineList(catalog["tags"])
-    model["logoUrl"] = Quoted(catalog["logoUrl"])
+    model["logoUrl"] = Quoted(identity["logoUrl"])
     model.update(
         repoUrl=Quoted(url),
         provider="huggingface",
-        modelProvider=catalog["modelProvider"],
+        modelProvider=identity["modelProvider"],
         source=source,
         resourceRequirements=catalog["resourceRequirements"],
         dType=InlineList(serve["dType"]),
@@ -412,10 +486,11 @@ def yaml_text(body, hf, hf_content, armada, recipe, recipe_content):
     return (comments + dump_yaml(body) + gap + metadata + "\n" + tracking).encode("utf-8")
 
 
-def provenance_text(root, entry, armada, recipe, body):
+def provenance_text(root, entry, armada, recipe, body, identity_sources):
     """Record field sources, with a shared source for each uniform subtree."""
     sources = {"modelId": "huggingface.repo"}
-    sources.update((field, f"armada.catalog.{field}") for field in CATALOG_FIELDS)
+    sources.update((field, f"armada.catalog.{field}") for field in (*CATALOG_FIELDS, "logoUrl", "modelProvider"))
+    sources.update(identity_sources)
     license_source = "huggingface.license"
     if "licenseOverride" in armada["catalog"]:
         license_source = "armada.catalog.licenseOverride.value"
@@ -478,9 +553,10 @@ def provenance_text(root, entry, armada, recipe, body):
     return dump_yaml({"inputs": inputs, "fieldSources": sources}).encode("utf-8")
 
 
-def load_entries(root):
+def load_entries(root, organizations):
     entries = {}
     filenames = {}
+    providers = {}
     for entry in iter_model_dirs(root):
         manifest = entry / "armada.yaml"
         if not path_within(manifest, entry).exists() and not manifest.is_symlink():
@@ -502,6 +578,7 @@ def load_entries(root):
         if any(not RELEASE.fullmatch(release) for release in releases):
             raise ValueError(f"{entry}: targeted_releases must contain vLLM release names such as {VLLM_VERSION}")
         entries[entry] = armada
+        providers[entry] = hf["repo"]
     if not entries:
         raise ValueError(f"no catalog model sources in {root / 'models'}")
     for entry, armada in entries.items():
@@ -512,7 +589,12 @@ def load_entries(root):
             base_dir = model_dir(root, base)
             if base_dir not in entries or base_dir == entry:
                 raise ValueError(f"{entry}: base_model {base!r} must name another model in the catalog")
-    return entries
+            bases = [base]
+        else:
+            bases = armada.get("research", {}).get("checkpointSignature", {}).get("baseModels", [])
+        check_string_list(bases, f"{entry}: checkpointSignature.baseModels")
+        _, providers[entry] = attribution(organizations, providers[entry], bases)
+    return entries, providers
 
 
 def release_coverage(entries, release):
@@ -563,7 +645,7 @@ def print_coverage(release, configured, unsupported, missing, research):
         print(f"  {label(entry)}: new architecture, needs research")
 
 
-def build_catalog(root, entries, configured, provenance):
+def build_catalog(root, entries, configured, providers, provenance):
     result = {}
     traces = {}
     for entry, recipe in configured.items():
@@ -573,13 +655,14 @@ def build_catalog(root, entries, configured, provenance):
         try:
             hf, hf_content = read_yaml(entry / "huggingface.yaml", entry, "content")
             upstream, recipe_content = read_recipe(recipe, root / RECIPE_CACHE)
-            body = build_model(hf, armada, recipe, upstream)
+            identity, identity_sources = catalog_attribution(armada, providers[entry])
+            body = build_model(hf, armada, recipe, upstream, identity)
             result[root / "models/v1" / armada["catalog_filename"]] = yaml_text(
                 body, hf, hf_content, armada, recipe, recipe_content,
             )
             if provenance:
                 traces[entry / "provenance" / f"{VLLM_VERSION}.yaml"] = provenance_text(
-                    root, entry, armada, recipe, body,
+                    root, entry, armada, recipe, body, identity_sources,
                 )
         except (KeyError, TypeError, ValueError, OSError, yaml.YAMLError) as exc:
             raise ValueError(f"{entry.relative_to(root)}: {exc}") from exc
@@ -621,7 +704,7 @@ def main(argv=None, root=ROOT):
     try:
         root = Path(root).resolve()
         models = root / "models"
-        entries = load_entries(root)
+        entries, providers = load_entries(root, read_organizations(root))
         configured, unsupported, missing, research = release_coverage(entries, args.release)
         if args.coverage:
             print_coverage(args.release, configured, unsupported, missing, research)
@@ -635,7 +718,7 @@ def main(argv=None, root=ROOT):
                 for entry, targeted in missing.items() if targeted
             ]
             raise ValueError("missing release file for targeted entries: " + ", ".join(paths))
-        generated, traces = build_catalog(root, entries, configured, args.provenance)
+        generated, traces = build_catalog(root, entries, configured, providers, args.provenance)
         output = models / "v1"
         path_within(output, models)
         existing = {

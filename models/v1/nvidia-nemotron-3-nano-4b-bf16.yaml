@@ -15,7 +15,7 @@ description: NVIDIA's 4B dense hybrid Mamba-Transformer model tuned for reasonin
 type: text-generation
 version: 1.0.0
 tags: ["tool-calling", "reasoning", "dense", "staff-pick", "text", "chat", "conversational"]
-logoUrl: ""
+logoUrl: "https://cdn-avatars.huggingface.co/v1/production/uploads/65df9200dc3292a8983e5017/Vs5FPVCH-VZBipV3qKTuy.png"
 repoUrl: "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16"
 provider: huggingface
 modelProvider: NVIDIA

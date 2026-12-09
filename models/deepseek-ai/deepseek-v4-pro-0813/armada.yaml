@@ -13,8 +13,6 @@ catalog:
   - staff-pick
   - text
   - chat
-  logoUrl: ''
-  modelProvider: DeepSeek
   resourceRequirements:
     minRequiredRamInGb: 16
     minRequiredVramInGb: 948

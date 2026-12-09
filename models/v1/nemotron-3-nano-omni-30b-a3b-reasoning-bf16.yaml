@@ -19,7 +19,7 @@ description: A 31B parameter Mixture-of-Experts model with about 3B active param
 type: text-generation
 version: 1.0.0
 tags: ["vision", "audio", "video", "tool-calling", "reasoning", "moe", "staff-pick", "text", "chat"]
-logoUrl: ""
+logoUrl: "https://cdn-avatars.huggingface.co/v1/production/uploads/65df9200dc3292a8983e5017/Vs5FPVCH-VZBipV3qKTuy.png"
 repoUrl: "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16"
 provider: huggingface
 modelProvider: NVIDIA

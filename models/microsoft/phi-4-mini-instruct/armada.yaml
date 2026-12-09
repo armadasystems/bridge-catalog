@@ -10,8 +10,6 @@ catalog:
   - staff-pick
   - text
   - chat
-  logoUrl: https://cdn-avatars.huggingface.co/v1/production/uploads/1583646260758-5e64858c87403103f9f1055d.png
-  modelProvider: Microsoft
   resourceRequirements:
     minRequiredRamInGb: 8
     minRequiredVramInGb: 29

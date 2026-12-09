@@ -14,8 +14,6 @@ catalog:
   - text
   - chat
   - conversational
-  logoUrl: https://cdn-avatars.huggingface.co/v1/production/uploads/68783facef79a05727260de3/UPX5RQxiPGA-ZbBmArIKq.png
-  modelProvider: OpenAI
   resourceRequirements:
     minRequiredRamInGb: 16
     minRequiredVramInGb: 73

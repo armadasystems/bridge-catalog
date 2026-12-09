@@ -18,7 +18,7 @@ description: A 30.7B parameter dense Gemma 4 model for text generation, coding a
 type: text-generation
 version: 1.0.0
 tags: ["vision", "video", "tool-calling", "reasoning", "dense", "staff-pick", "text", "chat"]
-logoUrl: ""
+logoUrl: "https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/WtA3YYitedOr9n02eHfJe.png"
 repoUrl: "https://huggingface.co/google/gemma-4-31B-it"
 provider: huggingface
 modelProvider: Google
