@@ -1,0 +1,59 @@
+checkpoint: nvidia-nemotron-3-nano-4b-bf16
+catalog:
+  name: NVIDIA Nemotron 3 Nano 4B (BF16)
+  description: NVIDIA's 4B dense hybrid Mamba-Transformer model tuned for reasoning and conversational use, with
+    a 256K context window.
+  type: text-generation
+  version: 1.0.0
+  tags:
+  - tool-calling
+  - reasoning
+  - dense
+  - staff-pick
+  - text
+  - chat
+  - conversational
+  logoUrl: ''
+  modelProvider: NVIDIA
+  resourceRequirements:
+    minRequiredRamInGb: 8
+    minRequiredVramInGb: 15
+    requiredDiscSizeInGb: 16
+  tracking:
+    status: live
+    liveDate: 2026-07-09
+research:
+  makerCountry: United States
+  makerRegion: North America
+  sovereignAligned: true
+  sovereignReason: NVIDIA is based in the United States, and the weights use NVIDIA Nemotron Open Model License,
+    an open licence. Provisional check, not a sovereignty certification.
+  makerEvidence: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm
+  launchEvidence:
+    date: '2026-12-07'
+    image: vllm/vllm-openai:v0.34.0
+    gpuCount: 1
+    gpuType: A100
+    recordedInCommit: a95ae7cbc16bc12c6c5c58e184130014d721e9b4
+    runs:
+      - configuration: nemotron_v3 reasoning parser and qwen3_coder tool parser with auto tool choice enabled
+        reasoningRequests: 3
+        reasoningSeparated: 3
+        toolRequests: 2
+        toolCallsReturned: 2
+  parserOverrides:
+    reasoningParser: nemotron_v3
+v1Format:
+  recipeCopied: '2026-12-07'
+v1Notes: |
+  Tags (added Dec 2026):
+    revision: pinned 7 Dec 2026 to the commit main pointed to (was main)
+    tags: config.json has no vision or audio sub-config; dense: config.json lists no experts; tool-calling only where toolCallParser is set below
+  Parsers (added Dec 2026):
+    toolCallParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16.yaml
+    reasoningParser: nemotron_v3 is built into vLLM 0.34.0; the recipe's nano_v3 parser is a plugin file from the checkpoint, which Bridge cannot load today
+      tested 7 Dec 2026 on vllm/vllm-openai:v0.34.0, 1 x A100, --reasoning-parser nemotron_v3 --tool-call-parser qwen3_coder --enable-auto-tool-choice:
+      reasoning came back split from the answer in 3 of 3 requests (no think tags in content), and 2 of 2 tool requests returned a tool call
+    launch-tested on vLLM 0.34.0, Dec 2026: starts on vllm/vllm-openai:v0.34.0, tool call parsed, reasoning split from the answer
+  Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+    non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification

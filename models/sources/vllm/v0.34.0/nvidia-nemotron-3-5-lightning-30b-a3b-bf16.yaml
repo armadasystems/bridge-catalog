@@ -1,0 +1,9 @@
+version: v0.34.0
+repo: vllm-project/vllm
+commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+path: recipes/models/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.yaml
+sha256: 50ca0b660a9468b893ba976055847849e8a5fba0b0e258a8edc0f348d792ca36
+variant: bf16
+serve:
+  dType:
+  - auto

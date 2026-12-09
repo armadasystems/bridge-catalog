@@ -1,0 +1,8 @@
+version: v0.34.0
+repo: vllm-project/vllm
+commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+path: recipes/models/mistralai/Mistral-Medium-3.5-128B.yaml
+sha256: b96017174bb8ff092710c99f1d5b750884e771864e9918b7035e05690e4e3f46
+serve:
+  dType:
+  - auto

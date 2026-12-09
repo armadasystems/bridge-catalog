@@ -1,0 +1,10 @@
+version: v0.34.0
+repo: vllm-project/vllm
+commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+path: recipes/models/mistralai/Mistral-Large-4-1T-A52B.yaml
+sha256: 5351c21c0808f0084ce312d8ac92aeb953f3e883561adfa5fde7dc269f9a0acc
+variant: fp8
+serve:
+  dType:
+  - auto
+  contextSource: recipeMaxModelLen

@@ -1,0 +1,266 @@
+# Evidence (read 6 Dec 2026):
+#   weights and config: https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc
+#   tags: config.json sets vision_config and video_token_id; dense: config.json lists no experts; tool-calling only where toolCallParser is set below
+#   toolCallParser / reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/Qwen/Qwen3.5-2B.yaml
+#   launch-tested on vLLM 0.34.0, Dec 2026: starts on vllm/vllm-openai:v0.34.0, clean chat answer, tool call parsed
+#     launch setup: 1 x H100 80 GB, --max-model-len 32768, --gpu-memory-utilization 0.81, --max-num-seqs 256, other flags as Bridge renders them; one short chat and one tool call
+#   minRequiredVramInGb = ceil((weights 4.236 + RoPE 0.0 + activation 2.181 + non-torch 0.47
+#     + KV for one 262144-token request 3.065) GiB / 0.90) = 12
+#     weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
+#   requiredDiscSizeInGb = ceil(shard GiB 4.236 x 1.1)
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
+modelId: Qwen/Qwen3.5-2B
+name: "Qwen3.5 2B"
+description: A 2B parameter vision-language model for prototyping, task-specific fine-tuning and research, with a 262,144-token context window.
+type: text-generation
+version: 1.0.0
+tags: ["vision", "video", "tool-calling", "reasoning", "dense", "staff-pick", "text", "chat"]
+logoUrl: ""
+repoUrl: "https://huggingface.co/Qwen/Qwen3.5-2B"
+provider: huggingface
+modelProvider: Qwen
+source:
+  type: huggingface
+  revision: "15852e8c16360a2fea060d615a32b45270f8a8fc"
+  version: ""
+  repository: "https://huggingface.co/Qwen/Qwen3.5-2B"
+  requiresAuth: false
+  license: "apache-2.0"
+  containerImage: ""
+  apiEndpoint: ""
+resourceRequirements:
+  minRequiredRamInGb: 8
+  minRequiredVramInGb: 12
+  requiredDiscSizeInGb: 5
+dType: ["auto"]
+config:
+  maxPositionEmbeddings: 262144
+  toolCallParser: qwen3_coder
+  reasoningParser: qwen3
+
+metadata:
+  makerCountry: "China"
+  makerRegion: "Asia"
+  sovereignAligned: false
+  sovereignReason: "Qwen is based in China, outside North America and Europe. Provisional check, not a sovereignty certification."
+  hfConfig:
+    source: huggingface
+    repo: Qwen/Qwen3.5-2B
+    revision: "15852e8c16360a2fea060d615a32b45270f8a8fc"
+    file: config.json
+    url: https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json
+    copied: "2026-12-07"
+    # Hugging Face tree API at 15852e8c16360a2fea060d615a32b45270f8a8fc, 1 selected safetensors file.
+    weightsBytes: 4548221488
+    content:
+      architectures: [Qwen3_5ForConditionalGeneration]
+      image_token_id: 248056
+      model_type: qwen3_5
+      text_config:
+        attention_bias: false
+        attention_dropout: 0.0
+        attn_output_gate: true
+        dtype: bfloat16
+        eos_token_id: 248044
+        full_attention_interval: 4
+        head_dim: 256
+        hidden_act: silu
+        hidden_size: 2048
+        initializer_range: 0.02
+        intermediate_size: 6144
+        layer_types: [linear_attention, linear_attention, linear_attention, full_attention, linear_attention, linear_attention, linear_attention, full_attention, linear_attention, linear_attention, linear_attention, full_attention, linear_attention, linear_attention, linear_attention, full_attention, linear_attention, linear_attention, linear_attention, full_attention, linear_attention, linear_attention, linear_attention, full_attention]
+        linear_conv_kernel_dim: 4
+        linear_key_head_dim: 128
+        linear_num_key_heads: 16
+        linear_num_value_heads: 16
+        linear_value_head_dim: 128
+        max_position_embeddings: 262144
+        mlp_only_layers: []
+        model_type: qwen3_5_text
+        mtp_num_hidden_layers: 1
+        mtp_use_dedicated_embeddings: false
+        num_attention_heads: 8
+        num_hidden_layers: 24
+        num_key_value_heads: 2
+        rms_norm_eps: 1.0e-06
+        tie_word_embeddings: true
+        use_cache: true
+        vocab_size: 248320
+        mamba_ssm_dtype: float32
+        rope_parameters:
+          mrope_interleaved: true
+          mrope_section: [11, 11, 10]
+          rope_type: default
+          rope_theta: 10000000
+          partial_rotary_factor: 0.25
+      tie_word_embeddings: true
+      transformers_version: 4.57.0.dev0
+      video_token_id: 248057
+      vision_config:
+        deepstack_visual_indexes: []
+        depth: 24
+        hidden_act: gelu_pytorch_tanh
+        hidden_size: 1024
+        in_channels: 3
+        initializer_range: 0.02
+        intermediate_size: 4096
+        model_type: qwen3_5
+        num_heads: 16
+        num_position_embeddings: 2304
+        out_hidden_size: 2048
+        patch_size: 16
+        spatial_merge_size: 2
+        temporal_patch_size: 2
+      vision_end_token_id: 248054
+      vision_start_token_id: 248053
+  vllmRecipe:
+    source: vllm-project/vllm
+    version: v0.34.0
+    path: recipes/models/Qwen/Qwen3.5-2B.yaml
+    url: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/Qwen/Qwen3.5-2B.yaml
+    copied: "2026-12-07"
+    recipe:
+      meta:
+        title: "Qwen3.5-2B"
+        slug: "qwen3.5-2b"
+        provider: "Qwen"
+        description: "Qwen3.5 mini dense multimodal model (2B) — edge / low-VRAM serving with 262K context"
+        date_added: 2026-04-22
+        date_updated: 2026-09-14
+        tasks:
+          - multimodal
+          - text
+        performance_headline: "Edge-scale Qwen3.5 dense — fits on 8 GB GPUs or 1x Intel Arc Pro B60/B70"
+        related_recipes:
+          - "Qwen/Qwen3.5-4B"
+          - "Qwen/Qwen3.5-0.8B"
+        hardware:
+          arc_pro_b60: verified
+          arc_pro_b70: verified
+
+      model:
+        model_id: "Qwen/Qwen3.5-2B"
+        min_vllm_version: "0.17.0"
+        default_frontend: rust
+        architecture: dense
+        parameter_count: "2B"
+        active_parameters: "2B"
+        context_length: 262144
+        base_args:
+          - "--trust-remote-code"
+        base_env: {}
+
+      features:
+        tool_calling:
+          description: "Enable automatic tool choice with Qwen3 Coder parser"
+          args:
+            - "--enable-auto-tool-choice"
+            - "--tool-call-parser"
+            - "qwen3_coder"
+        reasoning:
+          description: "Enable chain-of-thought reasoning with Qwen3 parser"
+          args:
+            - "--reasoning-parser"
+            - "qwen3"
+        spec_decoding:
+          description: "Multi-token prediction speculative decoding for lower latency"
+          args:
+            - "--speculative-config"
+            - '{"method":"mtp","num_speculative_tokens":1}'
+        text_only:
+          description: "Skip loading the vision encoder for text-only workloads."
+          args:
+            - "--language-model-only"
+
+      opt_in_features:
+        - spec_decoding
+        - text_only
+
+      variants:
+        default:
+          precision: bf16
+          vram_minimum_gb: 5
+          description: "Full precision BF16 — fits on an 8 GB GPU or Intel Arc Pro B60/B70"
+
+      compatible_strategies:
+        - single_node_tp
+
+      hardware_overrides:
+        xpu:
+          extra_args:
+            - "--enforce-eager"
+
+      strategy_overrides: {}
+
+      guide: |
+        ## Overview
+
+        [Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B) is a miniature dense
+        Qwen3.5 model — the full gated delta networks architecture, vision encoder,
+        and 262K context, in a form small enough for 8 GB consumer GPUs or edge
+        inference.
+
+        ## Prerequisites
+
+        - **vLLM version:** >= 0.17.0
+        - **Hardware:** single 8 GB GPU or Intel Arc Pro B60/B70
+
+        ### Install vLLM
+
+        ```bash
+        uv venv
+        source .venv/bin/activate
+        uv pip install -U vllm --torch-backend=auto
+        ```
+
+        ### Docker
+        ```bash
+        docker pull vllm/vllm-openai-xpu:latest  # Intel XPU (B60 / B70)
+        ```
+
+        ## Launching the Server
+
+        ```bash
+        vllm serve Qwen/Qwen3.5-2B \
+          --max-model-len 262144 \
+          --reasoning-parser qwen3
+        ```
+
+        ### Docker (Intel XPU B60 / B70)
+
+        Validated on 1× Intel Arc Pro B60 / B70 (B60 24 GB, B70 32 GB per card) with the
+        official vLLM XPU image `vllm/vllm-openai-xpu:latest`.
+
+        ```bash
+        docker run --device /dev/dri \
+          -v /dev/dri/by-path:/dev/dri/by-path --shm-size=16g \
+          --privileged --ipc=host -p 8000:8000 \
+          -v ~/.cache/huggingface:/root/.cache/huggingface \
+          vllm/vllm-openai-xpu:latest \
+          Qwen/Qwen3.5-2B \
+          --reasoning-parser qwen3 \
+          --enforce-eager
+        ```
+
+        ## Client Usage
+
+        ```python
+        from openai import OpenAI
+
+        client = OpenAI(api_key="EMPTY", base_url="http://localhost:8000/v1")
+        resp = client.chat.completions.create(
+            model="Qwen/Qwen3.5-2B",
+            messages=[{"role": "user", "content": "Hi!"}],
+            max_tokens=64,
+        )
+        print(resp.choices[0].message.content)
+        ```
+
+        ## References
+
+        - [Model card](https://huggingface.co/Qwen/Qwen3.5-2B)
+        - [Base checkpoint](https://huggingface.co/Qwen/Qwen3.5-2B-Base)
+
+tracking:
+  status: in-progress

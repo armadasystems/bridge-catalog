@@ -1,0 +1,63 @@
+checkpoint: nemotron-3-nano-omni-30b-a3b-reasoning-bf16
+catalog:
+  name: "NVIDIA Nemotron 3 Nano Omni 30B A3B Reasoning (BF16)"
+  description: A 31B parameter Mixture-of-Experts model with about 3B active parameters for video, audio, image
+    and document understanding and GUI agent workflows, offered here with a 131,072-token context window.
+  type: text-generation
+  version: 1.0.0
+  tags:
+  - vision
+  - audio
+  - video
+  - tool-calling
+  - reasoning
+  - moe
+  - staff-pick
+  - text
+  - chat
+  logoUrl: ''
+  modelProvider: NVIDIA
+  resourceRequirements:
+    minRequiredRamInGb: 16
+    minRequiredVramInGb: 73
+    requiredDiscSizeInGb: 68
+  tracking:
+    status: in-progress
+research:
+  makerCountry: United States
+  makerRegion: North America
+  sovereignAligned: true
+  sovereignReason: NVIDIA is based in the United States, and the weights use NVIDIA Open Model Agreement, an open
+    licence. Provisional check, not a sovereignty certification.
+  makerEvidence: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm
+  launchEvidence:
+    date: '2026-12-06'
+    image: vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+    gpuCount: 2
+    gpuType: H100
+    checkpointRevisionPrefix: e5e99324
+    runs:
+      - readySeconds: 216
+        chat: pass
+        toolCall: pass
+        configuration: qwen3_coder tool parser
+  testedImages:
+    h100: vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+v1Format:
+  recipeCopied: '2026-12-07'
+v1Notes: |
+  Evidence (read 6 Dec 2026):
+    weights and config: https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/tree/e5e9932441de940c9a62185c870ea5bcd4cd24e2
+    tags: config.json sets sound_config and vision_config and video_token_id; moe: config.json lists 128 experts; tool-calling only where toolCallParser is set below
+    toolCallParser / reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16.yaml
+    launch-tested on vLLM 0.34.0, Dec 2026: starts on vllm/vllm-openai:v0.34.0, clean chat answer, tool call parsed
+      launch setup: 2 x H100 80 GB (tensor parallel 2), --max-model-len 32768, --gpu-memory-utilization 0.81, --max-num-seqs 256, other flags as Bridge renders them; one short chat and one tool call
+    maxPositionEmbeddings 131072: the vLLM v0.34.0 recipe value (base_args --max-model-len 131072, L32-33) and config.json
+      max_sequence_length (L10); the card gives 256K (card L23, and suggests starting at 131072, L306) and
+      llm_config.max_position_embeddings is 262144; 262144 was not tested by us
+    minRequiredVramInGb = ceil((weights 61.497 + RoPE 0.0 + activation 2.817 + non-torch 0.495
+      + KV for one 131072-token request 0.826) GiB / 0.90) = 73
+      weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
+    requiredDiscSizeInGb = ceil(shard GiB 61.497 x 1.1)
+  Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+    non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification

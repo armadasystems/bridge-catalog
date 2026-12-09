@@ -1,0 +1,13 @@
+version: v0.34.0
+repo: vllm-project/vllm
+commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+path: recipes/models/openai/gpt-oss-120b.yaml
+sha256: 7af7b49cd68220e66b7cdfd15ef081e82373f38913cd3dfd8bcb49618bb6df37
+serve:
+  dType:
+  - auto
+  - bfloat16
+  - float
+  - float16
+  - float32
+  - half

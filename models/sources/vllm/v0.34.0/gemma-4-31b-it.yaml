@@ -1,0 +1,8 @@
+version: v0.34.0
+repo: vllm-project/vllm
+commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+path: recipes/models/Google/gemma-4-31B-it.yaml
+sha256: d6a244d76a276d7d891a0782c6c7db04a42e58b97f89202912207b8c0d76daa5
+serve:
+  dType:
+  - auto

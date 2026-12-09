@@ -1,0 +1,8 @@
+version: v0.34.0
+repo: vllm-project/vllm
+commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+path: recipes/models/deepseek-ai/DeepSeek-V4-Pro.yaml
+sha256: 7606dcd5ae92ea5f9e423c01dc3d843fe04ccc374d0899ebc817aa5a435f445e
+serve:
+  dType:
+  - auto

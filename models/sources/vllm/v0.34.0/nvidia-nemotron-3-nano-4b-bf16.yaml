@@ -1,0 +1,13 @@
+version: v0.34.0
+repo: vllm-project/vllm
+commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+path: recipes/models/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16.yaml
+sha256: 8a20afd74190896e17f7550355141cf09539ea5b9ceef15ee74f9aaf8f54ba54
+serve:
+  dType:
+  - auto
+  - bfloat16
+  - float
+  - float16
+  - float32
+  - half

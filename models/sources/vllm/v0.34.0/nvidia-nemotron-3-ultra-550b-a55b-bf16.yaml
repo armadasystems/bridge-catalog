@@ -1,0 +1,13 @@
+version: v0.34.0
+repo: vllm-project/vllm
+commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+path: recipes/models/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16.yaml
+sha256: 449db4b750c261e1a93df3b80936cda3e5df7770d7f33239960c831ef7a55d44
+serve:
+  dType:
+  - auto
+  - bfloat16
+  - float
+  - float16
+  - float32
+  - half
