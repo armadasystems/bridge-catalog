@@ -1,0 +1,224 @@
+seed:
+  release: v0.34.0
+  published: '2026-12-06'
+  source: Architecture parser map published on 6 Dec 2026 for vLLM 0.34.0.
+  yamlSha256: 19f78a2a001ae9b45a6de561d10c0087d4e062b782dc2ec3485c8d54ad46cdf4
+evidenceByArchitecture: models/knowledge/tool-call-parsers.yaml
+architectures:
+  BailingMoeV3ForCausalLM:
+    parser: ling3
+  BailingMoeV3VLForConditionalGeneration:
+    parser: ling3
+  BeamForCausalLM:
+    parser: beam
+  DeepseekV32ForCausalLM:
+    parser: deepseek_v3
+  DeepseekV3ForCausalLM:
+    parser: deepseek_r1
+  DeepseekV41ForCausalLM:
+    parser: deepseek_v41
+  DeepseekV4ForCausalLM:
+    parser: deepseek_v4
+  DiffusionGemmaForBlockDiffusion:
+    parser: gemma4
+  DomynEdgeForCausalLM:
+    parser: qwen3
+    signatures:
+    - modelType: domynedge
+      tokenizerFormat: huggingface
+      templateMarkers: ['<think>', '</think>']
+      baseModels: [domyn/Domyn-Edge-SFT]
+    evidence:
+    - https://huggingface.co/domyn/Domyn-Edge-Teacher-IF/blob/3f968ac6da88eedcb39c76b2cc1bbd46db84de20/chat_template.jinja
+  DoryForCausalLM:
+    parser: nemotron_v3
+  Dots3NoteForCausalLM:
+    parser: qwen3
+  Ernie4_5_MoeForCausalLM:
+    parser: ernie45
+  Exaone4_5_ForConditionalGeneration:
+    parser: qwen3
+  FlintForCausalLM:
+    parser: glm47
+  Gemma4ForConditionalGeneration:
+    parser: gemma4
+    signatures:
+    - modelType: gemma4
+      tokenizerFormat: huggingface
+      templateMarkers: ['<|channel>', '<channel|>', '<|think|>']
+      templateFamily: gemma4
+      baseModels: [google/gemma-4-26B-A4B]
+    recipeEvidence: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Google/gemma-4-26B-A4B-it.yaml
+    evidence:
+    - https://huggingface.co/google/gemma-4-26B-A4B-it/blob/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/chat_template.jinja
+  Gemma4UnifiedForConditionalGeneration:
+    parser: gemma4
+    signatures:
+    - modelType: gemma4_unified
+      tokenizerFormat: huggingface
+      templateMarkers: ['<|channel>', '<channel|>', '<|think|>']
+      templateFamily: gemma4
+      baseModels: [google/gemma-4-12B]
+    recipeEvidence: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Google/gemma-4-12B-it.yaml
+    evidence:
+    - https://huggingface.co/google/gemma-4-12B-it/blob/43c9d014b231474fa7212dbb48a762566c2b255d/chat_template.jinja
+  Glm4MoeForCausalLM:
+    parser: glm45
+  Glm4MoeLiteForCausalLM:
+    parser: glm47
+  Glm4vForConditionalGeneration:
+    parser: glm45
+  Glm4vMoeForConditionalGeneration:
+    parser: glm45
+  Glm5NextForConditionalGeneration:
+    parser: glm47
+  GlmMoeDsaForCausalLM:
+    parser: glm45
+  GptOssForCausalLM:
+    parser: openai_gptoss
+  GraniteForCausalLM:
+    parser: granite
+  GraniteMoeHybridForCausalLM:
+    parser: granite_thinking_parser
+  HyperCLOVAXForCausalLM:
+    parser: hcx
+  HYV3ForCausalLM:
+    parser: hy_v3
+  HYV4ForCausalLM:
+    parser: hy_v4
+  InklingForConditionalGeneration:
+    parser: inkling
+  InternS1ForConditionalGeneration:
+    parser: deepseek_r1
+  InternS2MobiusForConditionalGeneration:
+    parser: qwen3
+  InternS2PreviewForConditionalGeneration:
+    parser: qwen3
+  IQuestCoderForCausalLM:
+    parser: qwen3
+  IQuestLoopCoderForCausalLM:
+    parser: qwen3
+  JambaForCausalLM:
+    parser: deepseek_r1
+  K2HorizonForCausalLM:
+    parser: k2_horizon
+  KimiK25ForConditionalGeneration:
+    parser: kimi_k2
+  KimiK31ForConditionalGeneration:
+    parser: kimi_k3
+  KimiK3ForConditionalGeneration:
+    parser: kimi_k3
+  Kolibri1ForCausalLM:
+    parser: hf
+  LagunaForCausalLM:
+    parser: poolside_v1
+  Lfm2ForCausalLM:
+    parser: qwen3
+  Lfm2MoeForCausalLM:
+    parser: qwen3
+  Lfm3ForCausalLM:
+    parser: qwen3
+  Lfm3VlForConditionalGeneration:
+    parser: qwen3
+  MellumForCausalLM:
+    parser: qwen3
+  MiMoForCausalLM:
+    parser: qwen3
+  MiMoV2FlashForCausalLM:
+    parser: qwen3
+  MiMoV2ForCausalLM:
+    parser: mimo
+  MiniMaxM2ForCausalLM:
+    parser: minimax_m2
+  MiniMaxM3SparseForConditionalGeneration:
+    parser: minimax_m3
+  Mistral3ForConditionalGeneration:
+    parser: mistral
+  MistralLarge4ForConditionalGeneration:
+    parser: mistral
+    signatures:
+    - modelType: mistral_large4
+      tokenizerFormat: mistral
+      templateMarkers: ['[THINK]', '[/THINK]']
+    requiresTokenizerFormat: mistral
+    recipeEvidence: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/mistralai/Mistral-Large-4-1T-A52B.yaml
+    evidence:
+    - https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/blob/6c0166e17ab8a3d504ff1553804abec9fb0993dc/chat_template.jinja
+  MuseGlimmerForConditionalGeneration:
+    parser: muse_glimmer
+  MuseSparkForConditionalGeneration:
+    parser: muse
+  NanbeigeForCausalLM:
+    parser: qwen3
+  NemotronH_Nano_Omni_Reasoning_V3:
+    parser: nemotron_v3
+  NemotronH_Omni_Reasoning_V3:
+    parser: nemotron_v3
+  NemotronHForCausalLM:
+    parser: nemotron_v3
+  NemotronHPuzzleForCausalLM:
+    parser: nemotron_v3
+  Olmo3ForCausalLM:
+    parser: olmo3
+  Param2MoEForCausalLM:
+    parser: qwen3
+  Phi3ForCausalLM:
+    parser: deepseek_r1
+    signatures:
+    - modelType: phi3
+      tokenizerFormat: huggingface
+      templateMarkers: ['<|tool|>']
+      nativeTemplateLimitation: Phi-4 mini's native template and recipe supply no evidence for a reasoning parser.
+    evidence:
+    - https://huggingface.co/microsoft/Phi-4-mini-instruct/blob/cfbefacb99257ffa30c83adab238a50856ac3083/tokenizer_config.json
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/microsoft/Phi-4-mini-instruct.yaml
+  Plamo3ForCausalLM:
+    parser: plamo3
+  Qwen3_5ForConditionalGeneration:
+    parser: qwen3
+  Qwen3_5MoeForCausalLM:
+    parser: qwen3
+  Qwen3_5MoeForConditionalGeneration:
+    parser: qwen3
+  Qwen3ForCausalLM:
+    parser: qwen3
+    signatures:
+    - modelType: qwen3
+      tokenizerFormat: huggingface
+      templateMarkers: ['<think>', '</think>']
+      baseModels: [Qwen/Qwen3-8B-Base]
+    recipeEvidence: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Qwen/Qwen3-8B.yaml
+    evidence:
+    - https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/tokenizer_config.json
+  Qwen3MoeForCausalLM:
+    parser: qwen3
+    signatures:
+    - modelType: qwen3_moe
+      tokenizerFormat: huggingface
+      templateMarkers: ['<think>', '</think>']
+      baseModels: [Qwen/Qwen3-30B-A3B-Base]
+    recipeEvidence: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Qwen/Qwen3-30B-A3B.yaml
+    evidence:
+    - https://huggingface.co/Qwen/Qwen3-30B-A3B/blob/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39/tokenizer_config.json
+  Qwen4ExpForConditionalGeneration:
+    parser: qwen3
+  RicursiveForCausalLM:
+    parser: ripple
+  SmolLM3ForCausalLM:
+    parser: qwen3
+  Step3p5ForCausalLM:
+    parser: step3p5
+  Step3p7ForConditionalGeneration:
+    parser: step3p5
+  Step5ForConditionalGeneration:
+    parser: step5
+  StepVLForConditionalGeneration:
+    parser: deepseek_r1
+  TeleChat3ForCausalLM:
+    parser: deepseek_r1
+  TransformersForCausalLM:
+    parser: qwen3
+  TransformersMoEForCausalLM:
+    parser: qwen3
+  ZayaForCausalLM:
+    parser: qwen3

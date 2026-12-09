@@ -1,0 +1,3591 @@
+seed:
+  release: v0.34.0
+  published: '2026-12-06'
+  source: Architecture parser map published on 6 Dec 2026 for vLLM 0.34.0.
+  yamlSha256: 19f78a2a001ae9b45a6de561d10c0087d4e062b782dc2ec3485c8d54ad46cdf4
+  launchSetupForTestedRows:
+    dates: 2026-12-04 to 2026-12-05
+    gpu: 1 x H100 80 GB
+    image: vllm/vllm-openai:v0.34.0
+    evidence: Launched one pinned public checkpoint per tested architecture and sent one automatic get_weather
+      call per candidate parser. Success required a parsed call with valid JSON. Where applicable, tested
+      reasoning both on and off.
+architectures:
+  AfmoeForCausalLM:
+    parser: hermes
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: arcee-ai/Trinity-Nano-Preview
+    revision: e2ef4a3bebfb265283736454a24c8fb07cd30e75
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/arcee-ai/Trinity-Large-Thinking.yaml
+  AliceAIForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/yandex/AliceAI-Foundation-80B-A3B-Base/blob/6feae06f7971c4e3c739c9630f3d22a058030643/README.md
+  Alpamayo2Super:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/nvidia/Alpamayo2-Super/tree/42485540dd2c60e0784505401b6dac3bede4a06a
+  ApertusForCausalLM:
+    parser: apertus
+    status: Launch-verified with vLLM example template
+    extraFlags:
+    - --chat-template=/vllm-workspace/examples/tool_chat_template_apertus.jinja
+    exampleCheckpoint: swiss-ai/Apertus-8B-Instruct-2509
+    revision: b946d40447b2b597999b9c86d44bee0b452c919f
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L587
+  ArceeForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/arcee-ai/AFM-4.5B/tree/e84d19711eca5817c1608cb344d931bf05c966dd
+  AriaForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/rhymes-ai/Aria/tree/53a09c77895d7025efa6239ea71cf1a8991064e8
+  AudioFlamingo3ForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/nvidia/audio-flamingo-3-hf/tree/7d4bae64ee29878af6504ae6f6bb3e40492838ad
+  AXK1ForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/skt/A.X-K1/tree/de35cff14d27295fd58f81d6876547e540177ad3
+  BagelForConditionalGeneration:
+    parser: null
+    status: Calls tools, no 0.34.0 parser reads them
+    extraFlags: []
+    exampleCheckpoint: ByteDance-Seed/BAGEL-7B-MoT
+    revision: 5019f57d168e5816e8f3f701b17cc816bb7cf24b
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/ByteDance-Seed/BAGEL-7B-MoT/tree/5019f57d168e5816e8f3f701b17cc816bb7cf24b
+    note: 'writes <tools>{"name": "get_weather", "arguments": {"city": "Paris", "unit": "celsius"}}</tools>'
+  BailingMoeForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/inclusionAI/Ling-lite/tree/d80333a0f637caa11a37629af46e0c0cf387de45
+  BailingMoeV25MTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  BailingMoeV2_5ForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: inclusionAI/Ling-2.6-1T
+    revision: null
+    evidence:
+    - https://huggingface.co/inclusionAI/Ling-2.6-1T/blob/653026b0ba07b69ff81e03ef2e44eddd8b493cf5/README.md
+  BailingMoeV2ForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: inclusionAI/Ring-1T-FP8
+    revision: null
+    evidence:
+    - https://huggingface.co/inclusionAI/Ling-1T/blob/9fd8c406bbd60bdad34dcd8be6af6f1896d7e8da/README.md
+  BailingMoeV3ForCausalLM:
+    parser: ling3
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: inclusionAI/Ling-3.0-flash
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/inclusionAI/Ling-3.0-flash.yaml
+  BailingMoeV3MTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  BailingMoeV3VLForConditionalGeneration:
+    parser: ling3
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: inclusionAI/Ling-3.0-flash-VL
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/inclusionAI/Ling-3.0-flash-VL.yaml
+  BeamForCausalLM:
+    parser: beam
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: reflection/Beam-1.0-501B-A23B
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/reflection/Beam-1.0-501B-A23B.yaml
+  BeeForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/Open-Bee/Bee-8B-RL/tree/ef2808afd00cbd4194e0a5b7e6e8c6253dab37e8
+  BertForMaskedLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  BertForSequenceClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  BertForTokenClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  BertModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  BertSpladeSparseEmbeddingModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  BgeM3EmbeddingModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Blip2ForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md
+  BloomForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md
+  CanaryForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py#L661
+  ChatGLMForConditionalGeneration:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: zai-org/glm-4-9b-chat
+    revision: bd8234fe5e0c09c48637a92abb0c797cb5fa0e73
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/thu-coai/ShieldLM-6B-chatglm3/blob/7b1f7843a3803fdd35b7a2013d5640eca3eca2ee/README.md
+  ChatGLMModel:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/THUDM/chatglm3-6b/tree/e9e0406d062cdb887444fe5bd546833920abd4ac
+  ClefFlashForJointSchema:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  ClefOmniForJointSchema:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  CLIPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Cohere2ForCausalLM:
+    parser: cohere_command3
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: CohereLabs/command-a-reasoning-08-2025
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L468
+  Cohere2MoeForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: CohereLabs/North-Mini-Code-1.0
+    revision: d11e61a842617a22dc328552fa5bb86231ee4f37
+    evidence:
+    - https://huggingface.co/CohereLabs/North-Mini-Code-1.0/blob/d11e61a842617a22dc328552fa5bb86231ee4f37/README.md
+  Cohere2VisionForConditionalGeneration:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: CohereLabs/aya-vision-8b
+    revision: null
+    evidence:
+    - https://huggingface.co/CohereLabs/command-a-plus-05-2026-bf16/blob/5fb6fde5fd12ff89356aae552e11883bc49f069b/README.md
+  CohereAsrForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py#L662
+  CohereCompassForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/CohereLabs/North-Micro-Vision-Instruct/tree/fa548d9aa62c1220bfd21fc6cfc465f1bd2a1a40
+  CohereForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: CohereLabs/c4ai-command-r-v01
+    revision: null
+    evidence:
+    - The seed consulted the OpenRouter model list. The seed records no revision.
+  ColBERTJinaRobertaModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  ColBERTLfm2Model:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  ColBERTModernBertModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  ColModernVBertForRetrieval:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  ColPaliForRetrieval:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  ColQwen3:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  ColQwen3_5:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  ColUltraVBertForRetrieval:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Cosmos3EdgeForConditionalGeneration:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: nvidia/Cosmos3-Edge
+    revision: 6afc1256321c3a8e623d89be3bc5117a1e90f96b
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/nvidia/Cosmos3-Edge/tree/6afc1256321c3a8e623d89be3bc5117a1e90f96b
+  Cosmos3ForConditionalGeneration:
+    parser: hermes
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: nvidia/Cosmos3-Nano
+    revision: 45666784803b3a7ad577e0def405f9afcc3bddb2
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/nvidia/Cosmos3-Nano/tree/45666784803b3a7ad577e0def405f9afcc3bddb2
+  CwmForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/facebook/cwm/tree/1b572b04e7f9613bb8ea902fedff4a1ed887c573
+  D3ForSequenceClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  DbrxForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: databricks/dbrx-instruct
+    revision: null
+    evidence:
+    - The seed consulted the Hugging Face files for databricks/dbrx-instruct. The seed records no revision.
+  DeciLMForCausalLM:
+    parser: llama_nemotron_json
+    status: Needs another vLLM build or plugin
+    extraFlags: []
+    exampleCheckpoint: nvidia/Llama-3.1-Nemotron-51B-Instruct
+    revision: null
+    evidence:
+    - https://huggingface.co/nvidia/Llama-3_3-Nemotron-Super-49B-v1_5-FP8/blob/04822723e77e036ddf2d24e83c6d469d3b009252/README.md
+  DeepseekForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/deepseek-ai/deepseek-llm-7b-chat/tree/afbda8b347ec881666061fa67447046fc5164ec8
+  DeepSeekMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  DeepseekOCR2ForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/deepseek-ai/DeepSeek-OCR-2.yaml
+  DeepseekOCRForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/deepseek-ai/DeepSeek-OCR.yaml
+  DeepseekV2ForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/deepseek-ai/DeepSeek-V2-Chat/tree/8e3f5f6c2226787e41ba3e9283a06389d178c926
+  DeepseekV32ForCausalLM:
+    parser: deepseek_v32
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: deepseek-ai/DeepSeek-V3.2
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/deepseek-ai/DeepSeek-V3.2-Exp.yaml
+  DeepseekV32MTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  DeepseekV3BidirectionalModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  DeepseekV3ForCausalLM:
+    parser: deepseek_v3
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: deepseek-ai/DeepSeek-V3
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/deepseek-ai/DeepSeek-R1.yaml
+  DeepseekV41ForCausalLM:
+    parser: deepseek_v41
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: deepseek-ai/DeepSeek-V4.1-Flash
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/deepseek-ai/DeepSeek-V4.1-Flash.yaml
+  DeepseekV4ForCausalLM:
+    parser: deepseek_v4
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: deepseek-ai/DeepSeek-V4-Pro
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp.yaml
+  DeepseekV4ForConditionalGeneration:
+    parser: deepseek_v4
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: deepseek-ai/DeepSeek-V4-Pro
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/deepseek-ai/DeepSeek-V4-Pro.yaml
+  DeepSeekV4MTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  DeepseekVLV2ForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/deepseek-ai/deepseek-vl2-tiny/tree/66c54660eae7e90c9ba259bfdf92d07d6e3ce8aa
+  DFlash2BeamDraftModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  DFlash2DraftModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  DFlash2RicursiveDraftModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  DFlashDraftModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  DFlashLagunaForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  DFlashMuseGlimmerAssistantModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  DFlashQwen3XPressModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  DiffusionGemmaForBlockDiffusion:
+    parser: gemma4
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: google/diffusiongemma-26B-A4B-it
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Google/diffusiongemma-26B-A4B-it.yaml
+  DomynEdgeForCausalLM:
+    parser: qwen3_coder
+    status: Launch-verified
+    signatures:
+    - modelType: domynedge
+      tokenizerFormat: huggingface
+      templateMarkers: ['<tool_call>', '<function=', '<parameter=']
+      baseModels: [domyn/Domyn-Edge-SFT]
+    extraFlags:
+    - --trust-remote-code
+    exampleCheckpoint: domyn/Domyn-Edge-Teacher-IF
+    revision: 3f968ac6da88eedcb39c76b2cc1bbd46db84de20
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/domyn/Domyn-Edge-Teacher-IF/blob/3f968ac6da88eedcb39c76b2cc1bbd46db84de20/chat_template.jinja
+    - https://huggingface.co/domyn/Domyn-Edge-SFT/blob/d4b028edf7fc895a7e2e41df7d46cdafb40fb56e/README.md
+  DoryForCausalLM:
+    parser: qwen3_coder
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16
+    revision: ee517dd388a9b348890ae1e00dacc5eb4d0c750d
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16/blob/ee517dd388a9b348890ae1e00dacc5eb4d0c750d/README.md
+  Dots3NoteForCausalLM:
+    parser: dots
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: dots-studio/dots3-note-prev
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/dots-studio/dots3-note-prev.yaml
+  Dots3NoteMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  DotsOCRForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py#L402
+  DSparkDraftModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  DSparkMiniMaxDraftModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  DSparkV41DraftModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Eagle2_5_VLForConditionalGeneration:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: nvidia/Eagle2.5-8B
+    revision: null
+    evidence:
+    - https://huggingface.co/nvidia/Eagle2-2B/blob/3ab0a536b1778c885624ae920cd73d06228ae441/README.md
+  Eagle3DeepseekV2ForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Eagle3DeepseekV3ForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Eagle3LlamaForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Eagle3MiniMaxM2ForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Eagle3Qwen2_5vlForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Eagle3Qwen3ForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Eagle3Qwen3vlForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  EagleCohereForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/CohereLabs/North-Mini-Code-1.0-eagle/blob/8c7fcb575f107e9968b61cc93a756e6fc2c86713/README.md
+  EagleDeepSeekMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  EagleLlama4ForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  EagleLlamaForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  EagleMiniCPMForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  EagleMistralForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  EagleMistralLarge3ForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  EmbeddingGemma2Model:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Emu3ForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/BAAI/Emu3-Chat/tree/d9cb6ffe11d3f62b73d08d40672c243e77344d51
+  Ernie4_5_MoeForCausalLM:
+    parser: ernie45
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: baidu/ERNIE-4.5-21B-A3B-Thinking
+    revision: 4341bb42644d5422859509fa25d41544c57181f8
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/reasoning_outputs.md#L23
+  Ernie4_5_VLMoeForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/baidu/ERNIE-4.5-VL-28B-A3B-Thinking/blob/e7487b6ff5e726e21bb8bcf9af83b34a82fcdaae/README.md
+  Ernie4_5ForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/baidu/ERNIE-4.5-0.3B-PT/tree/b565cf6caebdb7a1eadf00100857b1ed5e044f12
+  ErnieMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Exaone4_5_ForConditionalGeneration:
+    parser: hermes
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: LGAI-EXAONE/EXAONE-4.5-33B
+    revision: 570aa4b15a4f45ba1133072b45f50198f6e3b4fd
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/LGAI-EXAONE/EXAONE-4.5-33B/blob/570aa4b15a4f45ba1133072b45f50198f6e3b4fd/README.md
+  Exaone4_5_MTP:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Exaone4ForCausalLM:
+    parser: hermes
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: LGAI-EXAONE/EXAONE-4.0-1.2B
+    revision: 3abf2810673c7c0778df64a73c2d52eab32d91c4
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/LGAI-EXAONE/EXAONE-4.0-32B/blob/a1d54d1c148c30881ed27e035b650da489b51b92/README.md
+  ExaoneForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct/tree/553ea250b9a5317231459279d5847d6cf955b9aa
+  ExaoneMoEForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/LGAI-EXAONE/K-EXAONE-236B-A23B/tree/61e6d578eb102b578e5704e2916ac841df9eca0a
+  ExaoneMoeForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/LGAI-EXAONE/K-EXAONE-236B-A23B/blob/61e6d578eb102b578e5704e2916ac841df9eca0a/README.md
+  ExaoneMoeMTP:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  ExtractHiddenStatesModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  FalconForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/tiiuae/falcon-7b-instruct/tree/8782b5c5d8c9290412416618f36a133653e85285
+  FalconH1ForCausalLM:
+    parser: null
+    status: Calls tools, no 0.34.0 parser reads them
+    extraFlags: []
+    exampleCheckpoint: tiiuae/Falcon-H1-0.5B-Instruct
+    revision: 8f2587ca06bff78d8fa1adfccbe8c24d5f86b368
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/tiiuae/Falcon-H1-7B-Instruct/tree/41e72f27effbab80cd45b6e884688452253a3686
+    note: writes <tool_call> around a Python dict (single quotes)
+  FalconMambaForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/tiiuae/falcon-mamba-7b-instruct/tree/b250fc9399d14f56aca18e9ea70bbfb1f73479eb
+  FireRedASR2ForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py#L415
+  FlexOlmoForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/allenai/Flex-reddit-2x7B-1T/tree/55379e32da8fef388f6fb1f1ed7086cd17ebc038
+  FlintForCausalLM:
+    parser: glm47
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: RecursiveSI/flint
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/RecursiveSI/flint.yaml
+  FunASRForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py#L419
+  FunAudioChatForConditionalGeneration:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/FunAudioLLM/Fun-Audio-Chat-8B/blob/7bf72dc7c705493f817178a0859efff91e9cf73c/README.md
+  Gemma2ForCausalLM:
+    parser: null
+    status: Calls tools, no 0.34.0 parser reads them
+    extraFlags: []
+    exampleCheckpoint: unsloth/gemma-2-2b-it
+    revision: 457f2e15bf550c227ce6ad86e2ec108d3e42c106
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - The seed consulted the LiteLLM model and context list. The seed records no revision.
+    note: plain text without a template
+  Gemma2Model:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Gemma3ForCausalLM:
+    parser: functiongemma
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: unsloth/functiongemma-270m-it
+    revision: 79eaaa84125b897f5a0ad6638362b864fec813ad
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/EssentialAI/rnj-1-instruct/blob/5ef96d7a82b2bff8009192979432c9bc64e870cd/README.md
+  Gemma3ForConditionalGeneration:
+    parser: pythonic
+    status: Launch-verified with vLLM example template
+    extraFlags:
+    - --chat-template=/vllm-workspace/examples/tool_chat_template_gemma3_pythonic.jinja
+    exampleCheckpoint: unsloth/gemma-3-4b-it
+    revision: bf46152c47f5dd20b896357cb51abc4c03b8ee8c
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - The seed consulted the Hugging Face router model list. The seed records no revision.
+  Gemma3nForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/google/gemma-3n-E2B-it/tree/5e092ebca197cdcd8d8b195040accf22693501bc
+  Gemma3nForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/google/gemma-3n-E4B-it/tree/c1221e9c62e34a43ab7ffacd1be0ea71f126ef10
+  Gemma3TextModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Gemma4DSparkModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Gemma4ForCausalLM:
+    parser: gemma4
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: google/gemma-4-12B-it
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Google/gemma-4-26B-A4B-it.yaml
+  Gemma4ForConditionalGeneration:
+    parser: gemma4
+    status: Known from vLLM recipe or docs, not launched
+    signatures:
+    - modelType: gemma4
+      tokenizerFormat: huggingface
+      templateMarkers: ['<|tool_call>', '<tool_call|>']
+      templateFamily: gemma4
+      baseModels: [google/gemma-4-26B-A4B]
+    recipeEvidence: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Google/gemma-4-26B-A4B-it.yaml
+    extraFlags: []
+    exampleCheckpoint: google/gemma-4-26B-A4B-it
+    revision: null
+    evidence:
+    - https://huggingface.co/google/gemma-4-26B-A4B-it/blob/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/chat_template.jinja
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Google/gemma-4-26B-A4B-it.yaml
+  Gemma4MTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Gemma4UnifiedForConditionalGeneration:
+    parser: gemma4
+    status: Known from vLLM recipe or docs, not launched
+    signatures:
+    - modelType: gemma4_unified
+      tokenizerFormat: huggingface
+      templateMarkers: ['<|tool_call>', '<tool_call|>']
+      templateFamily: gemma4
+      baseModels: [google/gemma-4-12B]
+    recipeEvidence: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Google/gemma-4-12B-it.yaml
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/google/gemma-4-12B-it/blob/43c9d014b231474fa7212dbb48a762566c2b255d/chat_template.jinja
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Google/gemma-4-12B-it.yaml
+  GemmaForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/google/gemma-2b-it/tree/96988410cbdaeb8d5093d1ebdc5a8fb563e02bad
+  Glm4ForCausalLM:
+    parser: null
+    status: Calls tools, no 0.34.0 parser reads them
+    extraFlags: []
+    exampleCheckpoint: zai-org/GLM-4-9B-0414
+    revision: 645b8482494e31b6b752272bf7f7f273ef0f3caf
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/zai-org/GLM-4-9B-0414/blob/645b8482494e31b6b752272bf7f7f273ef0f3caf/README.md
+    note: writes 'get_weather' then a JSON object on the next line (GLM-4-0414's own format), which no
+      0.34.0 parser reads
+  Glm4MoeForCausalLM:
+    parser: glm45
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: zai-org/GLM-4.5
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/zai-org/GLM-4.5.yaml
+  Glm4MoeLiteForCausalLM:
+    parser: glm47
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: zai-org/GLM-4.7-Flash
+    revision: 7dd20894a642a0aa287e9827cb1a1f7f91386b67
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/zai-org/GLM-4.7-Flash/blob/7dd20894a642a0aa287e9827cb1a1f7f91386b67/README.md
+  Glm4MoeLiteMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Glm4MoeMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  GLM4VForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: THUDM/glm-4v-9b
+    revision: null
+    evidence:
+    - https://huggingface.co/THUDM/glm-4v-9b/tree/3376fea6e54db68587a89bf1ac27a6889bafb867
+  Glm4vForConditionalGeneration:
+    parser: poolside_v1
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: zai-org/GLM-4.6V-Flash
+    revision: 411bb4d77144a3f03accbf4b780f5acb8b7cde4e
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/zai-org/GLM-4.6V-Flash/blob/411bb4d77144a3f03accbf4b780f5acb8b7cde4e/README.md
+  Glm4vMoeForConditionalGeneration:
+    parser: glm45
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: zai-org/GLM-4.5V
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/zai-org/GLM-4.5V.yaml
+  Glm5NextForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/zai-org/GLM-5.3-Flash/tree/46a050bec13002ad29ee795c16e61cf4fa3c4a9c
+  Glm5NextForConditionalGeneration:
+    parser: glm47
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/zai-org/GLM-5.3-Flash.yaml
+  Glm5NextMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  GlmAsrForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/zai-org/GLM-ASR-Nano-2512.yaml
+  GlmForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: zai-org/glm-edge-1.5b-chat
+    revision: 7b201d3c160c25beda4cf0d107617ad975cd1ca8
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/zai-org/glm-4-9b-chat-hf/blob/8599336fc6c125203efb2360bfaf4c80eef1d1bf/README.md
+  GlmMoeDsaForCausalLM:
+    parser: glm47
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: zai-org/GLM-5
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/mindlab-research/Macaron-V1-Coding-Venti.yaml
+  GlmOcrForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/zai-org/GLM-OCR.yaml
+  GlmOcrMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  GPT2ForSequenceClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  GPT2LMHeadModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md
+  GPTBigCodeForCausalLM:
+    parser: granite-20b-fc
+    status: Launch-verified with vLLM example template
+    extraFlags:
+    - --chat-template=/vllm-workspace/examples/tool_chat_template_granite_20b_fc.jinja
+    exampleCheckpoint: ibm-granite/granite-20b-functioncalling
+    revision: b030a7feff33cad1e2523fae857ef70bcce92e92
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/bigcode/tiny_starcoder_py/blob/8547527bef0bc927268c1653cce6948c5c242dd1/README.md
+  GPTJForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md
+  GPTNeoXForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/EleutherAI/gpt-neox-20b/blob/c292233c833e336628618a88a648727eb3dff0a7/README.md
+  GptOssForCausalLM:
+    parser: openai
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: openai/gpt-oss-120b
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/openai/gpt-oss-120b.yaml
+  Granite4VisionForConditionalGeneration:
+    parser: null
+    status: Calls tools, no 0.34.0 parser reads them
+    extraFlags: []
+    exampleCheckpoint: ibm-granite/granite-vision-4.1-4b
+    revision: d5c696eaa9a233bdc6b7fb84b20f67355f0420b4
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/ibm-granite/granite-vision-4.1-4b/blob/d5c696eaa9a233bdc6b7fb84b20f67355f0420b4/README.md
+    note: 'writes <tool_call>[{"name": ..., "arguments": ...}] : a JSON array with no closing tag'
+  GraniteForCausalLM:
+    parser: granite
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: ibm-granite/granite-3.1-2b-instruct
+    revision: bbc2aed595bd38bd770263dc3ab831db9794441d
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/ibm-granite/granite-4.2-8b/blob/a7042144125ce5ae64f89610e8289647fc000b9a/README.md
+  GraniteMoeForCausalLM:
+    parser: granite
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: ibm-granite/granite-3.1-1b-a400m-instruct
+    revision: 0da7a48b0276d500ce5922fd2b33944091fc6c09
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L327
+  GraniteMoeHybridForCausalLM:
+    parser: granite4
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: ibm-granite/granite-4.0-h-350m
+    revision: 3b17b717b8f2f5d305b0a92c1491e239aeda19c8
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L327
+  GraniteMoeSharedForCausalLM:
+    parser: granite4
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: ibm-granite/granite-4.0-tiny-preview
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L327
+  GraniteMoeSWAForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/ibm-granite/granite-swash-3b-a600m/blob/568a94fcfeff42a8cab9ee2ffea89fde12071282/README.md
+  GraniteSpeechForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py#L447
+  GraniteSpeechPlusForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/ibm-granite/granite-speech-4.1-2b-plus/tree/e69efe37f97b6283c61f5a8dadda2b3eb67765d6
+  GraniteSWAForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/ibm-granite/granite-4.2-8b/blob/a7042144125ce5ae64f89610e8289647fc000b9a/README.md
+  GteModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  GteNewForSequenceClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  GteNewModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  H2OVLChatModel:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/h2oai/h2ovl-mississippi-2b/tree/50fe0c0661b595aaf709a8a6b92fc5c207a681e4
+  HCXVisionV2ForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: naver-hyperclovax/HyperCLOVAX-SEED-Omni-8B
+    revision: f1240321d60576b3917ad5a64e363f3555d1a4b8
+    evidence:
+    - https://huggingface.co/naver-hyperclovax/HyperCLOVAX-SEED-Omni-8B/blob/f1240321d60576b3917ad5a64e363f3555d1a4b8/README.md
+  HF_ColBERT:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  HfMoondream:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: vikhyatk/moondream2
+    revision: null
+    evidence:
+    - https://huggingface.co/vikhyatk/moondream2/blob/5d6c926f44e26b07957b0dd315bbedcb4c17a5fe/README.md
+  HrmTextForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: danish-foundation-models/DFM-Mimir
+    revision: 396df886074e3e43f30792fbf393b9a019fe28f7
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/sapientinc/HRM-Text-1B/blob/22097cbcecdd1301afe30a19a3ee61b96a9863e5/README.md
+  HunYuanDenseV1ForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/tencent/Hunyuan-7B-Instruct/tree/6fd6ecb05e76589bc43b79f49e3619445c6b4593
+  HunYuanMoEV1ForCausalLM:
+    parser: hunyuan_a13b
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: tencent/Hunyuan-A13B-Instruct
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L457
+  HunYuanVLForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/tencent/HunyuanOCR/tree/47644ecc4fc854efa4f505155158831f36773ee4
+  HyperCLOVAXForCausalLM:
+    parser: hcx
+    status: Needs another vLLM build or plugin
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/NAVER-Cloud-HyperCLOVA-X/hcx-vllm-plugin/blob/908fb7173c5f166c29ba4d7202c71da4c4a43723/parser/__init__.py#L4-L10
+  HYV3ForCausalLM:
+    parser: hy_v3
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: tencent/Hy3
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/tencent/Hy3-preview.yaml
+  HYV3MTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  HYV4ForCausalLM:
+    parser: hy_v4
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: tencent/Hy4-preview
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/tencent/Hy4-preview.yaml
+  HYV4MTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Idefics3ForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/HuggingFaceM4/Idefics3-8B-Llama3/tree/fddb4ff79181e55a994674777e06cd5456ce3dc3
+  InklingForCausalLM:
+    parser: inkling
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: thinkingmachines/Inkling-NVFP4
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/thinkingmachines/Inkling.yaml
+  InklingForConditionalGeneration:
+    parser: inkling
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: thinkingmachines/Inkling-NVFP4
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/thinkingmachines/Inkling-Small.yaml
+  InklingMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  InternLM2ForCausalLM:
+    parser: internlm
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: internlm/internlm2_5-7b-chat
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L359
+  InternLM2ForRewardModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  InternLM3ForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/internlm/internlm3-8b-instruct/tree/28c99415adaf61767bd1c619f4f99f308fdfd223
+  InternS1ForConditionalGeneration:
+    parser: internlm
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: internlm/Intern-S1
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/internlm/Intern-S1.yaml
+  InternS1ProForConditionalGeneration:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/internlm/Intern-S1-Pro/blob/054ef1ef4bb7eaf0543502954e34dfb082f4fad9/README.md
+  InternS2MobiusForConditionalGeneration:
+    parser: qwen3_coder
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: internlm/Intern-S2-397B
+    revision: null
+    evidence:
+    - https://huggingface.co/internlm/Intern-S2-Mobius/blob/1b23c974ac860b182c61732299ae4fc432a8cf54/README.md
+  InternS2MobiusMTP:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  InternS2PreviewForConditionalGeneration:
+    parser: qwen3_coder
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: internlm/Intern-S2-Preview
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/internlm/Intern-S2-Preview.yaml
+  InternVLChatModel:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/OpenGVLab/InternVL3_5-8B/tree/9bb6a56ad9cc69db95e2d4eeb15a52bbcac4ef79
+  InternVLForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/OpenGVLab/InternVL3_5-8B/tree/9bb6a56ad9cc69db95e2d4eeb15a52bbcac4ef79
+  IQuestCoderForCausalLM:
+    parser: qwen3_xml
+    status: Launch-verified
+    extraFlags:
+    - --trust-remote-code
+    exampleCheckpoint: IQuestLab/IQuest-Coder-V1-7B-Instruct
+    revision: 4b9526e2a61b234d3182d0a0909659d668d3b233
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/IQuestLab/IQuest-Coder-V1-40B-Instruct/blob/265a7cba7dc0a9cec7a9e8f3f1f7dc873acee206/README.md
+  IQuestLoopCoderForCausalLM:
+    parser: hermes
+    status: Launch-verified
+    extraFlags:
+    - --trust-remote-code
+    exampleCheckpoint: IQuestLab/IQuest-Coder-V1-40B-Loop-Instruct
+    revision: 61e8589747f6987ec7725e4ffe205f7a84561bd2
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/IQuestLab/IQuest-Coder-V1-40B-Loop-Instruct/blob/61e8589747f6987ec7725e4ffe205f7a84561bd2/README.md
+  IsaacForConditionalGeneration:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: PerceptronAI/Isaac-0.2-1B
+    revision: bf8a8b2665a603b7276cc5c5f96c2217d0f19d43
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/PerceptronAI/Isaac-0.2-2B-Preview/blob/938e8b6db01f37fe4c13ff240e14151085923ca0/README.md
+  Jais2ForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/inceptionai/Jais-2-8B-Chat/tree/da0e1639cd92b508b24120f7f77f5270a8465dc4
+  JambaForCausalLM:
+    parser: hermes
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: ai21labs/AI21-Jamba-Reasoning-3B
+    revision: 7524370414253301341370beba35e3d549cbf5f3
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/ai21labs/AI21-Jamba-Reasoning-3B/blob/7524370414253301341370beba35e3d549cbf5f3/README.md
+  JambaForSequenceClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  JinaEmbeddingsV5Model:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  JinaForRanking:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  JinaVLForRanking:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  K2HorizonForCausalLM:
+    parser: k2_horizon
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: IFM/K2-Horizon-32B
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/IFM/Jais-3-0.9B.yaml
+  K3DSparkModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  KananaVForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/kakaocorp/kanana-1.5-v-3b-instruct/tree/2e00ef13ccec2e99459a8eada18a1bfd05bff44b
+  KimiK25ForConditionalGeneration:
+    parser: kimi_k2
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: moonshotai/Kimi-K2.5
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/moonshotai/Kimi-K2.5.yaml
+  KimiK31ForConditionalGeneration:
+    parser: kimi_k3
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: moonshotai/Kimi-K3.1-Pro
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/moonshotai/Kimi-K3.1-Pro.yaml
+  KimiK3ForConditionalGeneration:
+    parser: kimi_k3
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: moonshotai/Kimi-K3
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/moonshotai/Kimi-K3.yaml
+  KimiK3MTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  KimiLinearForCausalLM:
+    parser: kimi_k2
+    status: Launch-verified
+    extraFlags:
+    - --trust-remote-code
+    exampleCheckpoint: moonshotai/Kimi-Linear-48B-A3B-Instruct
+    revision: e1df551a447157d4658b573f9a695d57658590e9
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/moonshotai/Kimi-Linear-48B-A3B-Instruct.yaml
+  KimiVLForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/moonshotai/Kimi-VL-A3B-Instruct/tree/398eede0903cd983a2bfa0cc634e9ac1d843f375
+  Kolibri1ForCausalLM:
+    parser: hf
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: Aleph-Alpha/Bienenelfe-1
+    revision: 89dc958db810bb8d6371403b129b246d88095ddb
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/Aleph-Alpha/Kolibri-1/blob/89dc958db810bb8d6371403b129b246d88095ddb/README.md
+  LagunaForCausalLM:
+    parser: poolside_v1
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: poolside/Laguna-M.1
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/poolside/Laguna-M.1.yaml
+  Lfm2BidirectionalModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Lfm2ForCausalLM:
+    parser: lfm2
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: LiquidAI/LFM2.5-1.2B-Instruct
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/LiquidAI/LFM2.5-1.2B-Instruct.yaml
+  Lfm2MoeForCausalLM:
+    parser: lfm2
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: LiquidAI/LFM2.5-8B-A1B
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/LiquidAI/LFM2.5-8B-A1B.yaml
+  Lfm2VlForConditionalGeneration:
+    parser: lfm2
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: LiquidAI/LFM2.5-VL-450M
+    revision: fc6221ca597f3315e4f82fc2df606783267b34ba
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B/blob/919fde3d022e3f90a4716006f993938ee8c2eb97/README.md
+  Lfm3AudioForConditionalGeneration:
+    parser: qwen3_coder
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: LiquidAI/LFM3-Audio-2B
+    revision: 58b8831d765fdb2e68e67595b0ff638616c7f8ce
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/LiquidAI/LFM3-Audio-2B/blob/58b8831d765fdb2e68e67595b0ff638616c7f8ce/README.md
+  Lfm3ForCausalLM:
+    parser: qwen3_coder
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: LiquidAI/LFM3-1.7B
+    revision: f382538cba9c99c6706a608e91c567c7b530b751
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - The seed consulted the Hugging Face router model list. The seed records no revision.
+  Lfm3VlForConditionalGeneration:
+    parser: qwen3_coder
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: LiquidAI/LFM3-VL-2B
+    revision: 2c4698d322e04fd09df81e41d9a21dbe88b438ea
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/LiquidAI/LFM3-VL-2B/blob/2c4698d322e04fd09df81e41d9a21dbe88b438ea/README.md
+  LightOnOCRForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py#L502
+  LiLiCorrDraftModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Llama4ForCausalLM:
+    parser: llama4_pythonic
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: meta-llama/Llama-4-Scout-17B-16E-Instruct
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L292
+  Llama4ForConditionalGeneration:
+    parser: llama4_pythonic
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: meta-llama/Llama-4-Scout-17B-16E-Instruct
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L292
+  Llama_Nemotron_Nano_VL:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/nvidia/Llama-3.1-Nemotron-Nano-VL-8B-V1/tree/437f4e28b989cc2d9a16b6767cc930cdf48797ff
+  LlamaBidirectionalForSequenceClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  LlamaBidirectionalModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  LLaMAForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - The seed consulted the Hugging Face files for decapoda-research/llama-7b-hf. The seed records no
+      revision.
+  LlamaForCausalLM:
+    parser: minicpm5
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: openbmb/MiniCPM5-2B
+    revision: 42433e90dad95123ab87729fd7011e7110629556
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/openbmb/MiniCPM5-2B.yaml
+  LlamaForCausalLMEagle3:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  LlamaModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  LlamaNemotronVLForSequenceClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  LlamaNemotronVLModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  LlavaForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/llava-hf/llava-1.5-7b-hf/tree/b234b804b114d9e37bb655e11cbbb5f5e971b7a9
+  LlavaNextForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/llava-hf/llava-v1.6-mistral-7b-hf/tree/2424fdd47412fccc66d91719126b420e9fbd7065
+  LlavaNextVideoForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/llava-hf/LLaVA-NeXT-Video-7B-hf/tree/f417d9edeb69a9eaa88283780332d00ce3c66593
+  LlavaOnevision2ForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/lmms-lab-encoder/LLaVA-OneVision-2-8B-Instruct/tree/878cde7e04fd962a6082951d8f83083a73fea588
+  LlavaOnevisionForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/llava-hf/llava-onevision-qwen2-7b-ov-hf/tree/0d50680527681998e456c7b78950205bedd8a068
+  LongcatFlashForCausalLM:
+    parser: longcat
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: meituan-longcat/LongCat-Flash-Chat
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L479
+  LongCatFlashMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  LongcatFlashNgramForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/meituan-longcat/LongCat-Flash-Lite/blob/b62b68827ead0b7fef3ba98b57f18484acaaec06/README.md
+  Mamba2ForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: mistralai/Mamba-Codestral-7B-v0.1
+    revision: 4f086c08c1e0f07bdc50ca25125dbbf7475d21da
+    evidence:
+    - https://huggingface.co/mistralai/Mamba-Codestral-7B-v0.1/tree/4f086c08c1e0f07bdc50ca25125dbbf7475d21da
+  MambaForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/state-spaces/mamba-130m-hf/blob/1e76775f628fbf1350fbe4dbb3d971ba64af25a1/README.md
+  MellumForCausalLM:
+    parser: hermes
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: JetBrains/Mellum2-12B-A2.5B-Instruct
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/JetBrains/Mellum2-12B-A2.5B-Instruct.yaml
+  MiDashengLMModel:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/mispeech/midashenglm-7b/tree/64d40b767071414730dc9db21f1f97bcd1e4cc9c
+  MiMoForCausalLM:
+    parser: hermes
+    status: Launch-verified
+    extraFlags:
+    - --trust-remote-code
+    exampleCheckpoint: XiaomiMiMo/MiMo-7B-RL
+    revision: 732bc55e9159c2f11dd049a700af0a3dbf916668
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/XiaomiMiMo/MiMo-7B-RL/blob/732bc55e9159c2f11dd049a700af0a3dbf916668/README.md
+  MiMoMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  MiMoV2FlashForCausalLM:
+    parser: mimo
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: XiaomiMiMo/MiMo-V2-Flash
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/XiaomiMiMo/MiMo-V2-Flash.yaml
+  MiMoV2ForCausalLM:
+    parser: mimo
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: XiaomiMiMo/MiMo-V2.5
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/XiaomiMiMo/MiMo-V2.5-Pro.yaml
+  MiMoV2MTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  MiMoV2OmniForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - The seed consulted the Hugging Face files for XiaomiMiMo/MiMo-V2.5-Omni. The seed records no revision.
+  MiMoV2OmniMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  MingV3ASRForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/inclusionAI/Ming-3.0-asr-tiny.yaml
+  MiniCPM3ForCausalLM:
+    parser: null
+    status: Calls tools, no 0.34.0 parser reads them
+    extraFlags: []
+    exampleCheckpoint: openbmb/MiniCPM3-4B
+    revision: d6b14ddaefdb11c624dd75c3c779549bc90b08cb
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/openbmb/MiniCPM3-4B/tree/d6b14ddaefdb11c624dd75c3c779549bc90b08cb
+    note: writes <|tool_call_start|> and a Python call get_weather(city='Paris') in a code fence
+  MiniCPMForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/openbmb/MiniCPM-2B-sft-bf16/tree/4ec16344ac13e6ef5010aeecaa533369ac8eb53c
+  MiniCPMO:
+    parser: null
+    status: Calls tools, no 0.34.0 parser reads them
+    extraFlags: []
+    exampleCheckpoint: openbmb/MiniCPM-o-2_6
+    revision: cf0b69a6118cd3b2c90bb37f3f4366e2fba802ab
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/openbmb/MiniCPM-o-2_6/tree/cf0b69a6118cd3b2c90bb37f3f4366e2fba802ab
+    note: 'writes <response>{"name": ..., "arguments": ...}</response>'
+  MiniCPMOcrForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py#L542
+  MiniCPMV:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/openbmb/MiniCPM-V-2_6/tree/6c04d9e3022bcff6e6738dfb1fc19a5cfd2a855f
+  MiniCPMV4_6ForConditionalGeneration:
+    parser: qwen3_coder
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: openbmb/MiniCPM-V-4.6
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/openbmb/MiniCPM-V-4.6.yaml
+  MiniCPMV4_7ForConditionalGeneration:
+    parser: qwen3_coder
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: openbmb/MiniCPM-V-4.7-1B
+    revision: ad9bf379feb71204c888b22923d63322452407f9
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/openbmb/MiniCPM-V-4.7-35B-A3B/blob/98e79ba972b586ac6146d3505771ce1467e199ba/README.md
+  MiniMaxM2ForCausalLM:
+    parser: minimax_m2
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: MiniMaxAI/MiniMax-M2
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/MiniMaxAI/MiniMax-M2.1.yaml
+  MiniMaxM3MTP:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  MiniMaxM3SparseForCausalLM:
+    parser: minimax_m3
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: MiniMaxAI/MiniMax-M3
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/MiniMaxAI/MiniMax-M3.yaml
+  MiniMaxM3SparseForConditionalGeneration:
+    parser: minimax_m3
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: MiniMaxAI/MiniMax-M3
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/MiniMaxAI/MiniMax-M3.1-Flash.yaml
+  Ministral3ForCausalLM:
+    parser: mistral
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: mistralai/Ministral-3-14B-Instruct-2512
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/mistralai/Ministral-3-14B-Instruct-2512.yaml
+  Mistral3ForConditionalGeneration:
+    parser: mistral
+    status: Known from vLLM recipe or docs, not launched
+    signatures:
+    - modelType: mistral3
+      tokenizerFormat: mistral
+      templateMarkers: ['[TOOL_CALLS]']
+      baseModels: [mistralai/Ministral-3-14B-Base-2512]
+    requiresTokenizerFormat: mistral
+    recipeEvidence: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/mistralai/Ministral-3-14B-Instruct-2512.yaml
+    extraFlags: []
+    exampleCheckpoint: mistralai/Ministral-3-14B-Instruct-2512
+    revision: null
+    evidence:
+    - https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512/blob/d5c22c88d8d86ab6a1eb7a0a804720a111810dee/chat_template.jinja
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/mistralai/Ministral-3-14B-Instruct-2512.yaml
+  MistralForCausalLM:
+    parser: mistral
+    status: Known from vLLM recipe or docs, not launched
+    signatures:
+    - modelType: mistral
+      tokenizerFormat: mistral
+      templateMarkers: ['[TOOL_CALLS]', '[AVAILABLE_TOOLS]']
+      baseModels: [mistralai/Mistral-7B-v0.3]
+    - modelType: mistral
+      tokenizerFormat: huggingface
+      templateMarkers: ['[TOOL_CALLS]', '[AVAILABLE_TOOLS]']
+      baseModels: [mistralai/Mistral-7B-v0.3]
+      requiresChatTemplate: examples/tool_chat_template_mistral_parallel.jinja
+    extraFlags: []
+    exampleCheckpoint: mistralai/Mistral-7B-Instruct-v0.3
+    revision: null
+    evidence:
+    - https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3/blob/c170c708c41dac9275d15a8fff4eca08d52bab71/tokenizer_config.json
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L245-L295
+  MistralLarge3ForCausalLM:
+    parser: mistral
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: mistralai/Mistral-Large-3-675B-Instruct-2512
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/mistralai/Mistral-Large-3-675B-Instruct-2512.yaml
+  MistralLarge4DSparkModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  MistralLarge4ForCausalLM:
+    parser: mistral
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: mistralai/Mistral-Large-4-1T-A52B
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/mistralai/Mistral-Large-4-1T-A52B.yaml
+  MistralLarge4ForConditionalGeneration:
+    parser: mistral
+    status: Known from vLLM recipe or docs, not launched
+    signatures:
+    - modelType: mistral_large4
+      tokenizerFormat: mistral
+      templateMarkers: ['[TOOL_CALLS]']
+    requiresTokenizerFormat: mistral
+    recipeEvidence: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/mistralai/Mistral-Large-4-1T-A52B.yaml
+    extraFlags: []
+    exampleCheckpoint: mistralai/Mistral-Large-4-1T-A52B
+    revision: null
+    evidence:
+    - https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/blob/6c0166e17ab8a3d504ff1553804abec9fb0993dc/chat_template.jinja
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/mistralai/Mistral-Large-4-1T-A52B.yaml
+  MistralModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  MixtralForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L245
+  ModernBertForSequenceClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  ModernBertForTokenClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  ModernBertModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  ModernVBertModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Molmo2ForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/allenai/Molmo2-8B/tree/e28fa28597e5ec5e0cca2201dd8ab33d48bc4a1b
+  MolmoForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/allenai/Molmo-7B-D-0924/tree/cab33fb7f1a40091911f81165f8481920621948f
+  Moondream3ForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: moondream/moondream3-preview
+    revision: null
+    evidence:
+    - https://huggingface.co/moondream/moondream3-preview/tree/5112966d1a723413b1c9a1e8bea272b72e647b35
+  MoonshotKimiaForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: moonshotai/Kimi-Audio-7B-Instruct
+    revision: null
+    evidence:
+    - https://huggingface.co/moonshotai/Kimi-Audio-7B-Instruct/blob/9a82a84c37ad9eb1307fb6ed8d7b397862ef9e6b/README.md
+  MossAudioModel:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: OpenMOSS-Team/MOSS-Audio-4B-Instruct
+    revision: 3d06de33e750be89cf13630274d90fcee81d128f
+    evidence:
+    - https://huggingface.co/OpenMOSS-Team/MOSS-Audio-4B-Instruct/tree/3d06de33e750be89cf13630274d90fcee81d128f
+  MossTranscribeDiarizeForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/OpenMOSS-Team/MOSS-Transcribe-Diarize.yaml
+  MuseGlimmerAssistantModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  MuseGlimmerForCausalLM:
+    parser: muse_glimmer
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: meta-models/Muse-Glimmer-30B
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/meta-models/Muse-Glimmer-30B.yaml
+  MuseGlimmerForConditionalGeneration:
+    parser: muse_glimmer
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: meta-models/Muse-Glimmer-30B
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/meta-models/Muse-Glimmer-30B.yaml
+  MuseSparkDSparkModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  MuseSparkForConditionalGeneration:
+    parser: muse
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: meta-models/Muse-Spark-Open-816B-A42B
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/meta-models/Muse-Spark-Open-816B-A42B.yaml
+  NanbeigeForCausalLM:
+    parser: qwen3_coder
+    status: Launch-verified
+    extraFlags:
+    - --trust-remote-code
+    exampleCheckpoint: Nanbeige/Nanbeige4.2-3B
+    revision: b82e54bd609793562a75cbf9337970a93369eab5
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/Nanbeige/Nanbeige4.2-3B/blob/b82e54bd609793562a75cbf9337970a93369eab5/README.md
+  Nemotron3_5TranscribeForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py#L568
+  Nemotron3_5TranscribeMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  NemotronForCausalLM:
+    parser: null
+    status: Calls tools, no 0.34.0 parser reads them
+    extraFlags: []
+    exampleCheckpoint: nvidia/Nemotron-Mini-4B-Instruct
+    revision: 791833e92ebddb0bc2c1007f6d2b6764f886a2ae
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/nvidia/Nemotron-Mini-4B-Instruct/blob/791833e92ebddb0bc2c1007f6d2b6764f886a2ae/README.md
+    note: 'writes <toolcall> {"type": "function", "arguments": {...}} </toolcall> without a function name'
+  NemotronH_Nano_Omni_Reasoning_V3:
+    parser: qwen3_coder
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16.yaml
+  NemotronH_Nano_VL_V2:
+    parser: null
+    status: Calls tools, no 0.34.0 parser reads them
+    extraFlags: []
+    exampleCheckpoint: nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-BF16
+    revision: ca9543b126e8bf3176916d3d305ccc415f89fd4d
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-NVFP4-QAD/blob/16853d6c682223e967d5622c99d0082cb994b771/README.md
+    note: 'writes <TOOLCALL>[{"name": ..., "arguments": ...}]</TOOLCALL>'
+  NemotronH_Omni_Reasoning_V3:
+    parser: qwen3_coder
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4.yaml
+  NemotronH_Super_Omni_Reasoning_V3:
+    parser: qwen3_coder
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4.yaml
+  NemotronHForCausalLM:
+    parser: qwen3_coder
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16
+    revision: dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16.yaml
+  NemotronHMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  NemotronHPuzzleForCausalLM:
+    parser: qwen3_coder
+    status: Launch-verified
+    extraFlags:
+    - --trust-remote-code
+    exampleCheckpoint: nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-NVFP4
+    revision: 1d370e47fbc56d1019a471c2339663cdbbb5236f
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-NVFP4/blob/1d370e47fbc56d1019a471c2339663cdbbb5236f/README.md
+  NemotronParseForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py#L666
+  NomicBertModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  NVLM_D:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: nvidia/NVLM-D-72B
+    revision: null
+    evidence:
+    - https://huggingface.co/nvidia/NVLM-D-72B/tree/11e9e0f8d265d65ddaa8f9445b6f55fdec9d686f
+  Olmo2ForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct/tree/470b1fba1ae01581f270116362ee4aa1b97f4c84
+  Olmo3ForCausalLM:
+    parser: olmo3
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: allenai/Olmo-3-7B-Instruct
+    revision: 6e5971d9eba42665f5bd5a0fcf047f299ce1dccc
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L563
+  OlmoeForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/allenai/OLMoE-1B-7B-0924-Instruct/tree/7f1c97f440f06ce36705e4f2b843edb5925f4498
+  OlmoForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/allenai/OLMo-7B-hf/blob/11fb3186a2e4f681edea621fa8b4345147a9db6a/README.md
+  OlmoHybridForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: allenai/Olmo-Hybrid-Instruct-DPO-7B
+    revision: ec62da5af0106ab4e83a60e07c4796ff358fd204
+    evidence:
+    - https://huggingface.co/allenai/Olmo-Hybrid-7B/blob/4f1cc566f9fdf3ce68da2ab6a788a83d89896dcf/README.md
+  OpenAIPrivacyFilterForTokenClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  OpenCUAForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/xlangai/OpenCUA-7B/tree/a2efb7d2b104d477a4a2666a357e79550a28aafc
+  OpenPanguMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  OpenPanguVLForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/FreedomIntelligence/openPangu-VL-7B/tree/71123b1cb743dc8145c74d2730628c8d9c960d75
+  OpenVLAForActionPrediction:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py#L583
+  OpsColQwen3Model:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  OPTForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md
+  OrionForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/OrionStarAI/Orion-14B-Chat/tree/7aa75f1e0939fc082e67a7f58af7876907a1875e
+  Ovis:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/AIDC-AI/Ovis1.6-Gemma2-9B/tree/12bef7aa20342acad19134979ba275b49ead2523
+  Ovis2_5:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/AIDC-AI/Ovis2.5-9B/tree/d73b2283ae2a930b7762f8d7b8b8a3f0f3b5c3bd
+  Ovis2_6_MoeForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/AIDC-AI/Ovis2.6-30B-A3B/tree/44beb8e150b28c7ca537a1673582c64f57d342e3
+  Ovis2_6ForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - The seed consulted the Hugging Face files for AIDC-AI/Ovis2.6-2B. The seed records no revision.
+  PaddleOCRVLForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/PaddlePaddle/PaddleOCR-VL.yaml
+  PaliGemmaForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md
+  PanguEmbeddedForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/FreedomIntelligence/openPangu-Embedded-7B-V1.1/tree/67013c4c5cd7467546e72cbc254ceac03f333cf7
+  PanguProMoEV2ForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/FreedomIntelligence/openPangu-R-72B-2512/blob/68e0f64acc81933e77e3650b85950832801a9668/README.md
+  PanguUltraMoEForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/FreedomIntelligence/openPangu-Ultra-MoE-718B-V1.1-Int8/blob/5545668090a60fa6fd17aaac990fb5f82e3e528b/README.md
+  Param2MoEForCausalLM:
+    parser: hermes
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: bharatgenai/Param2-17B-A2.4B-Thinking
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/bharatgenai/Param2-17B-A2.4B-Thinking.yaml
+  ParseAuxMTPModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Phi3ForCausalLM:
+    parser: phi4_mini_json
+    status: Known from vLLM recipe or docs, not launched
+    signatures:
+    - modelType: phi3
+      tokenizerFormat: huggingface
+      templateMarkers: ['<|tool|>']
+      nativeTemplateLimitation: The pinned native template parsed 0 of 3 tool calls. The vLLM example template parsed 3 of 3.
+    requiresChatTemplate: examples/tool_chat_template_phi4_mini.jinja
+    extraFlags: []
+    exampleCheckpoint: microsoft/Phi-4-mini-instruct
+    revision: null
+    evidence:
+    - models/microsoft/phi-4-mini-instruct/armada.yaml
+    - https://huggingface.co/microsoft/Phi-4-mini-instruct/blob/cfbefacb99257ffa30c83adab238a50856ac3083/tokenizer_config.json
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/tool_parsers/phi4mini_tool_parser.py#L30
+  Phi3VForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/microsoft/Phi-3.5-vision-instruct/tree/12b77fb40b63a2c73c68243d3f767aab688a1b2a
+  Phi4ForCausalLMV:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/microsoft/Phi-4-reasoning-vision-15B/tree/c3e4fac79ddace21976ced56fbf1564b8bd8c89f
+  Phi4MMForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: microsoft/Phi-4-multimodal-instruct
+    revision: null
+    evidence:
+    - https://huggingface.co/microsoft/Phi-4-multimodal-instruct/blob/93f923e1a7727d1c4f446756212d9d3e8fcc5d81/README.md
+  PhiForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/microsoft/phi-2/blob/810d367871c1d460086d9f82db8696f2e0a0fcd0/README.md
+  PhiMoEForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/microsoft/Phi-3.5-MoE-instruct/tree/43688451b462a3351d8580625ebe1931adb3986d
+  PixtralForConditionalGeneration:
+    parser: mistral
+    status: Launch-verified
+    extraFlags:
+    - --tokenizer-mode=mistral
+    - --config-format=mistral
+    - --load-format=mistral
+    exampleCheckpoint: mistralai/Pixtral-12B-2409
+    revision: a5ca2b7a9421a35ea24411c46e970758b8d3c6a7
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L245
+  Plamo3ForCausalLM:
+    parser: plamo3
+    status: Launch-verified
+    extraFlags:
+    - --trust-remote-code
+    exampleCheckpoint: pfnet/plamo-3-0.8b-fin-instruct
+    revision: 50e894b4a3b319cdffd94177338b15c9a4076292
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/tool_parsers/__init__.py#L181
+  QianfanOCRForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py#L600
+  Qwen2_5_VLForConditionalGeneration:
+    parser: hermes
+    status: Launch-verified with vLLM example template
+    extraFlags:
+    - --chat-template=/vllm-workspace/examples/tool_chat_template_hermes.jinja
+    exampleCheckpoint: Qwen/Qwen2.5-VL-3B-Instruct
+    revision: 66285546d2b821cf421d4f5eb2576359d3770cd3
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L402
+  Qwen2_5OmniForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/Qwen/Qwen2.5-Omni-7B/tree/ae9e1690543ffd5c0221dc27f79834d0294cba00
+  Qwen2_5OmniModel:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/Qwen/Qwen2.5-Omni-7B/tree/ae9e1690543ffd5c0221dc27f79834d0294cba00
+  Qwen2AudioForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/Qwen/Qwen2-Audio-7B-Instruct/tree/0a095220c30b7b31434169c3086508ef3ea5bf0a
+  Qwen2ForCausalLM:
+    parser: xlam
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: Salesforce/xLAM-2-1b-fc-r
+    revision: 6870fcf102f434bd01819302d85780b8e767925d
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Qwen/QwQ-32B.yaml
+  Qwen2ForProcessRewardModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Qwen2ForRewardModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Qwen2Model:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Qwen2MoeForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/Qwen/Qwen1.5-MoE-A2.7B-Chat/tree/ec052fda178e241c7c443468d2fa1db6618996be
+  Qwen2VLForConditionalGeneration:
+    parser: hermes
+    status: Launch-verified with vLLM example template
+    extraFlags:
+    - --chat-template=/vllm-workspace/examples/tool_chat_template_hermes.jinja
+    exampleCheckpoint: Qwen/Qwen2-VL-2B-Instruct
+    revision: 1860c46f12b7449d0f5b426a7474ab715342bc65
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - The seed consulted the LiteLLM model and context list. The seed records no revision.
+  Qwen3_5ForCausalLM:
+    parser: qwen3_coder
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: Qwen/Qwen3.5-4B
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Qwen/Qwen3.5-27B.yaml
+  Qwen3_5ForConditionalGeneration:
+    parser: qwen3_coder
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: Qwen/Qwen3.5-4B
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Qwen/Qwen3.5-0.8B.yaml
+  Qwen3_5MoeForCausalLM:
+    parser: qwen3_coder
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: Qwen/Qwen3.5-35B-A3B
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Qwen/Qwen3.8-2.4T-A95B.yaml
+  Qwen3_5MoeForConditionalGeneration:
+    parser: qwen3_coder
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: Qwen/Qwen3.5-35B-A3B
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Qwen/Qwen3.5-122B-A10B.yaml
+  Qwen3_5MoeMTP:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Qwen3_5MTP:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Qwen3ASRForcedAlignerForTokenClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Qwen3ASRForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Qwen/Qwen3-ASR-1.7B.yaml
+  Qwen3ASRRealtimeGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py#L629
+  Qwen3DSparkModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/Nanbeige/Nanbeige4.2-3B-DSpark/blob/5f12c792dabbfcdc4a0cf504e75f7216706d9590/README.md
+  Qwen3ForCausalLM:
+    parser: hermes
+    status: Known from vLLM recipe or docs, not launched
+    signatures:
+    - modelType: qwen3
+      tokenizerFormat: huggingface
+      templateMarkers: ['<tool_call>', '<function-name>', '<args-json-object>']
+      baseModels: [Qwen/Qwen3-8B-Base]
+    recipeEvidence: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Qwen/Qwen3-8B.yaml
+    extraFlags: []
+    exampleCheckpoint: Qwen/Qwen3-8B
+    revision: null
+    evidence:
+    - https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/tokenizer_config.json
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Qwen/Qwen3-8B.yaml
+  Qwen3MoeForCausalLM:
+    parser: hermes
+    status: Launch-verified
+    signatures:
+    - modelType: qwen3_moe
+      tokenizerFormat: huggingface
+      templateMarkers: ['<tool_call>', '<function-name>', '<args-json-object>']
+      baseModels: [Qwen/Qwen3-30B-A3B-Base]
+    recipeEvidence: https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Qwen/Qwen3-30B-A3B.yaml
+    extraFlags: []
+    exampleCheckpoint: Qwen/Qwen3-30B-A3B
+    revision: ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/Qwen/Qwen3-30B-A3B/blob/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39/tokenizer_config.json
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Qwen/Qwen3-235B-A22B-Instruct-2507.yaml
+  Qwen3NextForCausalLM:
+    parser: hermes
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: Qwen/Qwen3-Next-80B-A3B-Instruct
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Qwen/Qwen3-Next-80B-A3B-Instruct.yaml
+  Qwen3NextMTP:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Qwen3OmniDSparkModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Qwen3OmniMoeForConditionalGeneration:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: Qwen/Qwen3-Omni-30B-A3B-Thinking
+    revision: 2f443cfc4c54b14a815c0e2bb9a9d6cbcd9a748b
+    evidence:
+    - The seed consulted the LiteLLM model and context list. The seed records no revision.
+  Qwen3VLForConditionalGeneration:
+    parser: hermes
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: Qwen/Qwen3-VL-2B-Instruct
+    revision: 89644892e4d85e24eaac8bacfd4f463576704203
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - The seed consulted the Hugging Face router model list. The seed records no revision.
+  Qwen3VLMoeForConditionalGeneration:
+    parser: hermes
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: Qwen/Qwen3-VL-30B-A3B-Instruct
+    revision: 9c4b90e1e4ba969fd3b5378b57d966d725f1b86c
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - The seed consulted the Hugging Face router model list. The seed records no revision.
+  Qwen3VLNemotronEmbedModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Qwen3XPressModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Qwen4ExpForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Qwen/Qwen3.8-Flash-Next.yaml
+  Qwen4ExpForConditionalGeneration:
+    parser: qwen3_coder
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/Qwen/Qwen3.8-Flash-Next.yaml
+  Qwen4ExpMTP:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  RadioMBartPrefixForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py#L670
+  RForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/vllm-project/R-4B/tree/60a6ca1eff33686856ef375202579aa44294dc79
+  RicursiveForCausalLM:
+    parser: ripple
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: ricursiveAI/Ripple-65B-Preview
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/ricursiveAI/Ripple-65B-Preview.yaml
+  Rnj1ForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: EssentialAI/rnj-1.5-instruct
+    revision: 126e2fbce5670bbca6a0212a5c293b2e2a397bdf
+    evidence:
+    - https://huggingface.co/EssentialAI/rnj-1-instruct/tree/5ef96d7a82b2bff8009192979432c9bc64e870cd
+  RobertaForMaskedLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  RobertaForSequenceClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  RobertaForTokenClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  RobertaModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  SarvamMLAForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: sarvamai/sarvam-105b-1711
+    revision: e8a53d10330aa07c4ac007a9c3cb21524f0639e2
+    evidence:
+    - https://huggingface.co/sarvamai/sarvam-105b-1711/blob/e8a53d10330aa07c4ac007a9c3cb21524f0639e2/README.md
+  SarvamMoEForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/sarvamai/sarvam-30b-fp8/blob/9de453e40f2fe9793172390de926dc7820003709/README.md
+  SeedOssForCausalLM:
+    parser: seed_oss
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: ByteDance-Seed/Seed-OSS-36B-Instruct
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/ByteDance-Seed/Seed-OSS-36B-Instruct.yaml
+  SiglipModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  SkyworkR1VChatModel:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: Skywork/Skywork-R1V3-38B
+    revision: 855366604ff082573eb348284b1515f37b8af786
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/Skywork/Skywork-R1V-38B/tree/363f7c8e12c537b1ef468193597f9e58f998eab9
+  SmolLM3ForCausalLM:
+    parser: hermes
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: HuggingFaceTB/SmolLM3-3B
+    revision: a07cc9a04f16550a088caea529712d1d335b0ac1
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/HuggingFaceTB/SmolLM3-3B/blob/a07cc9a04f16550a088caea529712d1d335b0ac1/README.md
+  SmolVLMForConditionalGeneration:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/HuggingFaceTB/SmolVLM-Instruct/tree/bb436dc36521da6d8cf80a8fdeb12e6b2e323f81
+  SolarForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/upstage/solar-pro-preview-instruct/tree/dd4bcf7006df9b1ce3f87711e702e4063832aae3
+  StableLmForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/stabilityai/stablelm-2-1_6b/tree/f499ead74c53749bd93cebc6ce8bc0d7bdf1eaef
+  Starcoder2ForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/bigcode/starcoder2-3b/blob/733247c55e3f73af49ce8e9c7949bf14af205928/README.md
+  Step1ForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/stepfun-ai/Step-Audio-EditX/tree/5fe2f8a05c2353301ad47d3c1747b262115da138
+  Step3p5ForCausalLM:
+    parser: step3p5
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: stepfun-ai/Step-3.5-Flash
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/stepfun-ai/Step-3.5-Flash.yaml
+  Step3p5MTP:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Step3p7ForConditionalGeneration:
+    parser: step3p5
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: stepfun-ai/Step-3.7-Flash
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/stepfun-ai/Step-3.7-Flash.yaml
+  Step3TextForCausalLM:
+    parser: step3
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/tool_parsers/__init__.py#L233
+  Step3VLForConditionalGeneration:
+    parser: step3
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/tool_parsers/__init__.py#L233
+  Step5ForCausalLM:
+    parser: step5
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: stepfun-ai/Step-5-Preview
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/stepfun-ai/Step-5-Preview.yaml
+  Step5ForConditionalGeneration:
+    parser: step5
+    status: Known from vLLM recipe or docs, not launched
+    extraFlags: []
+    exampleCheckpoint: stepfun-ai/Step-5-Preview
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/stepfun-ai/Step-5-Preview.yaml
+  Step5MTP:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  StepVLForConditionalGeneration:
+    parser: hermes
+    status: Launch-verified
+    extraFlags:
+    - --trust-remote-code
+    exampleCheckpoint: stepfun-ai/Step3-VL-10B
+    revision: 5026053b0c2f5dfaa08fc2d149384162c3c8bca1
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/stepfun-ai/Step3-VL-10B/blob/5026053b0c2f5dfaa08fc2d149384162c3c8bca1/README.md
+  TeleChat2ForCausalLM:
+    parser: hermes
+    status: Launch-verified
+    extraFlags:
+    - --trust-remote-code
+    exampleCheckpoint: Tele-AI/TeleChat2.5-35B
+    revision: 433248856d8b0997daa2306da2acf4bf4955d7c7
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/Tele-AI/TeleChat2-3B/tree/b364de9538e146f7a99519d5ed6c9855f76bfdf0
+  TeleChat3ForCausalLM:
+    parser: telechat3
+    status: Needs another vLLM build or plugin
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/Tele-AI/TeleChat3-Coder-36B-Thinking/blob/1138da178efd902990e2af884976aef406e31265/TeleChat3-Coder_vllm_tool_parser/README.md
+  TeleFLMForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/CofeAI/FLM-2-52B-Instruct-2407/tree/eec8284f5885ec73241bc6fa38d0abb0c2d018fd
+  Terratorch:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  TransformersEmbeddingModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  TransformersForCausalLM:
+    parser: hermes
+    status: Launch-verified
+    extraFlags:
+    - --model-impl=transformers
+    exampleCheckpoint: Qwen/Qwen3-0.6B
+    revision: c1899de289a04d12100db370d81485cdf75e47ca
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  TransformersForMTP:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  TransformersForSequenceClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  TransformersMoEEmbeddingModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  TransformersMoEForCausalLM:
+    parser: hermes
+    status: Launch-verified
+    extraFlags:
+    - --model-impl=transformers
+    exampleCheckpoint: Qwen/Qwen3-30B-A3B
+    revision: ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  TransformersMoEForMTP:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  TransformersMoEForSequenceClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  TransformersMultiModalEmbeddingModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  TransformersMultiModalForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  TransformersMultiModalForSequenceClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  TransformersMultiModalMoEForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  UltraVBertModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  UltravoxModel:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: fixie-ai/ultravox-v0_4-ToolACE-8B
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/docs/features/tool_calling.md#L644
+  UnlimitedOCR2TextForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/baidu/Unlimited-OCR.yaml
+  UnlimitedOCRForCausalLM:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/baidu/Unlimited-OCR.yaml
+  VaultGemmaForCausalLM:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: google/vaultgemma-1b
+    revision: null
+    evidence:
+    - https://huggingface.co/google/vaultgemma-1b/tree/f9624dafc1760cb2f6039e86e12055d6559d7abb
+  VibeVoiceAsrForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py#L820
+  VoxtralForConditionalGeneration:
+    parser: null
+    status: Unknown
+    extraFlags: []
+    exampleCheckpoint: mistralai/Voxtral-Mini-3B-2507
+    revision: 3060fe34b35ba5d44202ce9ff3c097642914f8f3
+    evidence:
+    - https://huggingface.co/mistralai/Voxtral-Small-24B-2507/blob/da5b42409f279fdd92febee0511a6c32828569c1/README.md
+  VoxtralRealtimeGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/mistralai/Voxtral-Mini-4B-Realtime-2602.yaml
+  VoyageQwen3BidirectionalEmbedModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  WhisperForConditionalGeneration:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/recipes/models/openai/whisper-large-v3.yaml
+  XLMRobertaForSequenceClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  XLMRobertaForTokenClassification:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  XLMRobertaModel:
+    parser: null
+    status: No tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/registry.py
+  Zamba2ForCausalLM:
+    parser: null
+    status: Likely no tool calling
+    extraFlags: []
+    exampleCheckpoint: null
+    revision: null
+    evidence:
+    - https://huggingface.co/Zyphra/Zamba2-7B-instruct/tree/3146688c5286a3d1ac54ac287bc276b6803e193e
+  ZayaForCausalLM:
+    parser: zaya_xml
+    status: Launch-verified
+    extraFlags: []
+    exampleCheckpoint: Zyphra/ZAYA1-8B
+    revision: 67d34da515b30409ee8daa67c3605c4402d03f6f
+    evidence:
+    - launch test, vllm/vllm-openai:v0.34.0, 4-5 Dec 2026
+    - https://huggingface.co/Zyphra/ZAYA1-8B/blob/67d34da515b30409ee8daa67c3605c4402d03f6f/README.md

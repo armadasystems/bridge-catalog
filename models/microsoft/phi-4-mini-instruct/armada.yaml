@@ -1,0 +1,59 @@
+targeted_releases: [v0.34.0]
+catalog_filename: phi-4-mini-instruct.yaml
+catalog:
+  name: "Phi-4 Mini Instruct"
+  description: Microsoft's 3.8B parameter dense instruction-tuned model with a 131,072-token context window.
+  type: text-generation
+  version: 1.0.0
+  tags:
+  - dense
+  - staff-pick
+  - text
+  - chat
+  logoUrl: https://cdn-avatars.huggingface.co/v1/production/uploads/1583646260758-5e64858c87403103f9f1055d.png
+  modelProvider: Microsoft
+  resourceRequirements:
+    minRequiredRamInGb: 8
+    minRequiredVramInGb: 29
+    requiredDiscSizeInGb: 8
+  tracking:
+    status: in-progress
+research:
+  makerCountry: United States
+  makerRegion: North America
+  sovereignAligned: true
+  sovereignReason: Microsoft is based in the United States, and the weights use MIT, an open licence. Provisional
+    check, not a sovereignty certification.
+  makerEvidence: https://news.microsoft.com/facts-about-microsoft/
+  launchEvidence:
+    date: '2026-12-07'
+    image: vllm/vllm-openai:v0.34.0
+    gpuCount: 1
+    gpuType: A100
+    recordedInCommit: a95ae7cbc16bc12c6c5c58e184130014d721e9b4
+    runs:
+      - configuration: phi4_mini_json with auto tool choice enabled and the model's chat template
+        toolRequests: 3
+        toolCallsReturned: 0
+      - configuration: phi4_mini_json with auto tool choice enabled and examples/tool_chat_template_phi4_mini.jinja
+        toolRequests: 3
+        toolCallsReturned: 3
+v1Format:
+  recipeCopied: '2026-12-07'
+v1Notes: |
+  Evidence (read 7 Dec 2026):
+    weights and config: https://huggingface.co/microsoft/Phi-4-mini-instruct/tree/cfbefacb99257ffa30c83adab238a50856ac3083
+    replaces microsoft/phi-4 (14B), which has no vLLM v0.34.0 recipe
+    tags: config.json has no vision or audio sub-config; dense: config.json lists no experts; tool-calling only where toolCallParser is set below
+    parsers: none set; the vLLM v0.34.0 recipe names no tool or reasoning parser: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/microsoft/Phi-4-mini-instruct.yaml
+    phi4_mini_json (vllm/tool_parsers/__init__.py L202) needs vLLM's examples/tool_chat_template_phi4_mini.jinja: the model's own chat
+      template only reads tools from a system message, not the request's tools list. Tested 7 Dec 2026 on vllm/vllm-openai:v0.34.0, 1 x A100,
+      --tool-call-parser phi4_mini_json --enable-auto-tool-choice: 0 of 3 tool calls with the model's template, 3 of 3 with vLLM's.
+      Bridge's catalog has no chat template field, so no parser is set here.
+    vLLM verified (recipe meta.hardware): h100
+    minRequiredVramInGb = ceil((weights 7.145 + RoPE 0.0 + activation 2.348 + non-torch 0.309
+      + KV for one 131072-token request 16.002) GiB / 0.90) = 29
+      weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
+    requiredDiscSizeInGb = ceil(shard GiB 7.145 x 1.1)
+  Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+    non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Bridge v1 model files from three sources."""
+"""Build the Bridge v1 model files from per-model sources."""
 
 import argparse
 from hashlib import sha256
@@ -16,6 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 VLLM_VERSION = "v0.34.0"
 VLLM_REPO = "vllm-project/vllm"
 RECIPE_CACHE = Path(".cache/vllm-recipes")
+MODEL_PART = r"[A-Za-z0-9][A-Za-z0-9._-]*"
+HF_REPO = re.compile(rf"(?P<org>{MODEL_PART})/(?P<model>{MODEL_PART})")
+RESERVED_ORGS = ("v1", "knowledge")
+RELEASE = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+(?:rc[0-9]+|-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?")
 CATALOG_FIELDS = (
     "name", "description", "type", "version", "tags", "logoUrl", "modelProvider",
 )
@@ -77,6 +81,53 @@ def path_within(path, directory):
     return resolved
 
 
+def source_directory(path, parent):
+    if path_within(path, parent) != path:
+        raise ValueError(f"{path}: expected a regular catalog directory")
+    return path
+
+
+def model_dir(root, repo):
+    """Return the source path that corresponds to a Hugging Face repository ID."""
+    match = HF_REPO.fullmatch(repo) if isinstance(repo, str) else None
+    if match is None:
+        raise ValueError(f"invalid Hugging Face organization/model: {repo!r}")
+    org, model = match["org"].lower(), match["model"].lower()
+    if org in RESERVED_ORGS:
+        raise ValueError(f"Hugging Face organization {org!r} is reserved in models/")
+    models = source_directory(root / "models", root)
+    org_dir = source_directory(models / org, models)
+    return source_directory(org_dir / model, org_dir)
+
+
+def iter_model_dirs(root):
+    models = source_directory(root / "models", root)
+    for org in sorted(models.iterdir()):
+        if org.name in RESERVED_ORGS:
+            source_directory(org, models)
+            if any(org.glob("*/armada.yaml")) or any(org.glob("*/huggingface.yaml")):
+                raise ValueError(f"{org}: reserved organization directory contains model sources")
+            continue
+        if not org.is_dir() and not org.is_symlink():
+            continue
+        source_directory(org, models)
+        if not re.fullmatch(MODEL_PART, org.name) or org.name != org.name.lower():
+            raise ValueError(f"{org}: expected a lowercase Hugging Face organization directory")
+        for entry in sorted(org.iterdir()):
+            if not entry.is_dir() and not entry.is_symlink():
+                continue
+            source_directory(entry, org)
+            if not re.fullmatch(MODEL_PART, entry.name) or entry.name != entry.name.lower():
+                raise ValueError(f"{entry}: expected a lowercase Hugging Face model directory")
+            yield entry
+
+
+def catalog_filename(value):
+    if not isinstance(value, str) or not re.fullmatch(rf"{MODEL_PART}\.yaml", value):
+        raise ValueError(f"catalog_filename must be a plain YAML basename, got {value!r}")
+    return value
+
+
 def read_yaml(path, models, payload=None):
     text = path_within(path, models).read_text(encoding="utf-8")
     document = load_catalog_yaml(text) if payload is None else yaml.safe_load(text)
@@ -109,40 +160,45 @@ def check_string_list(values, field):
         raise ValueError(f"{field} must be a list of nonempty strings")
 
 
-class RecipeRedirectHandler(HTTPRedirectHandler):
+class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None  # A pinned recipe must come from its validated URL.
+        return None  # Pinned inputs must come from their validated URLs.
 
 
 def fetch_recipe(url):
-    with build_opener(RecipeRedirectHandler()).open(url, timeout=15) as response:
+    with build_opener(NoRedirect()).open(url, timeout=15) as response:
         return response.read()
 
 
-def read_recipe(path, models, cache):
-    pin = read_yaml(path, models)
-    fields(pin, ("version", "repo", "commit", "path", "sha256", "serve"), ("variant",))
-    if pin["repo"] != VLLM_REPO or pin["version"] != VLLM_VERSION:
-        raise ValueError(f"expected recipe repository {VLLM_REPO} and version {VLLM_VERSION}")
-    commit = pin["commit"]
-    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+def recipe_url(commit, recipe_path):
+    revision = re.fullmatch(r"[0-9a-f]{40}", commit) if isinstance(commit, str) else None
+    if revision is None:
         raise ValueError("expected a vLLM recipe commit of 40 lowercase hex characters")
-    recipe_path = pin["path"]
-    if (
-        not isinstance(recipe_path, str)
-        or ".." in recipe_path
-        or not re.fullmatch(r"recipes/models/(?:[\w-]+/)*[\w.-]+\.yaml", recipe_path, flags=re.ASCII)
-    ):
+    path = None
+    if isinstance(recipe_path, str) and ".." not in recipe_path:
+        path = re.fullmatch(r"recipes/models/((?:[\w-]+/)*[\w.-]+\.yaml)", recipe_path, flags=re.ASCII)
+    if path is None:
         raise ValueError("expected a relative recipe YAML path under recipes/models/ with no '..'")
+    return f"https://raw.githubusercontent.com/{VLLM_REPO}/{revision[0]}/recipes/models/{path[1]}"
+
+
+def validate_recipe_pin(pin, release):
+    fields(pin, ("version", "repo", "commit", "path", "sha256", "serve"), ("variant",))
+    if pin["repo"] != VLLM_REPO or pin["version"] != release:
+        raise ValueError(f"expected recipe repository {VLLM_REPO} and version {release}")
+    recipe_url(pin["commit"], pin["path"])
     digest = pin["sha256"]
     if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
         raise ValueError("expected a lowercase SHA-256 for the vLLM recipe")
 
+
+def read_recipe(pin, cache):
+    digest = pin["sha256"]
     cached = cache / f"{digest}.yaml"
     try:
         raw = path_within(cached, cache).read_bytes()
     except FileNotFoundError:
-        url = f"https://raw.githubusercontent.com/{VLLM_REPO}/{commit}/{recipe_path}"
+        url = recipe_url(pin["commit"], pin["path"])
         try:
             raw = fetch_recipe(url)
         except (OSError, HTTPException) as exc:
@@ -161,7 +217,7 @@ def read_recipe(path, models, cache):
     content = raw.decode("utf-8")
     if not content.endswith("\n"):
         content += "\n"
-    return pin, upstream, "recipe:\n" + indent(content, "  ", keep_indent)
+    return upstream, "recipe:\n" + indent(content, "  ", keep_indent)
 
 
 def verify_recipe(raw, expected, source):
@@ -219,13 +275,21 @@ def context_length(config, recipe_model, source):
 
 def build_model(hf, armada, recipe, upstream):
     """Join the sources using recipe defaults and reviewed catalog decisions."""
-    fields(hf, ("repo", "revision", "license", "requiresAuth", "copied", "weightsBytes", "safetensorsFiles", "content"))
-    fields(armada, ("checkpoint", "catalog", "research", "v1Format"), ("v1Notes",))
+    fields(
+        hf,
+        ("repo", "revision", "license", "requiresAuth", "copied", "weightsBytes", "safetensorsFiles", "content"),
+    )
+    fields(
+        armada,
+        ("catalog_filename", "catalog", "research", "v1Format"),
+        (
+            "v1Notes", "targeted_releases", "base_model", "baseModelReview", "status", "parserSuggestions",
+            "architectureReview", "research_required",
+        ),
+    )
     catalog = armada["catalog"]
     fields(catalog, (*CATALOG_FIELDS, "resourceRequirements", "tracking"), ("licenseOverride", "securityScan"))
 
-    if not re.fullmatch(r"[\w.-]+/[\w.-]+", hf["repo"]):
-        raise ValueError("expected a Hugging Face organization/model")
     if not re.fullmatch(r"[0-9a-f]{40}", hf["revision"]):
         raise ValueError("Hugging Face revision must be a full commit SHA")
     for key in ("weightsBytes", "safetensorsFiles"):
@@ -339,8 +403,7 @@ def keep_indent(line):
     return line != "\n"
 
 
-def yaml_text(hf, hf_content, armada, recipe, upstream, recipe_content):
-    body = build_model(hf, armada, recipe, upstream)
+def yaml_text(body, hf, hf_content, armada, recipe, recipe_content):
     notes = armada.get("v1Notes", "")
     comments = "".join(f"#{' ' + line if line else ''}\n" for line in notes.splitlines())
     gap = "" if armada["v1Format"].get("compactMetadata") else "\n"
@@ -349,41 +412,178 @@ def yaml_text(hf, hf_content, armada, recipe, upstream, recipe_content):
     return (comments + dump_yaml(body) + gap + metadata + "\n" + tracking).encode("utf-8")
 
 
-def build_catalog(root):
-    root = root.resolve()
-    models = root / "models"
-    sources = models / "sources"
-    armada_dir = path_within(sources / "armada", models)
-    hf_dir = path_within(sources / "huggingface", models)
-    recipe_dir = path_within(sources / "vllm" / VLLM_VERSION, models)
-    armada_paths = sorted(armada_dir.glob("*.yaml"))
-    if not armada_paths:
-        raise ValueError(f"no catalog entries in {armada_dir}")
+def provenance_text(root, entry, armada, recipe, body):
+    """Record field sources, with a shared source for each uniform subtree."""
+    sources = {"modelId": "huggingface.repo"}
+    sources.update((field, f"armada.catalog.{field}") for field in CATALOG_FIELDS)
+    license_source = "huggingface.license"
+    if "licenseOverride" in armada["catalog"]:
+        license_source = "armada.catalog.licenseOverride.value"
+    context_sources = {
+        "checkpoint": "huggingface.content",
+        "recipeContextLength": "vllm.recipe.model.context_length",
+        "recipeMaxModelLen": "vllm.recipe.model.base_args (--max-model-len)",
+    }
+    sources.update({
+        "repoUrl": "huggingface.repo",
+        "provider": "builder constant",
+        "source.type": "builder constant",
+        "source.revision": "huggingface.revision",
+        "source.version": "builder constant",
+        "source.repository": "huggingface.repo",
+        "source.requiresAuth": "huggingface.requiresAuth",
+        "source.license": license_source,
+        "source.containerImage": "builder constant",
+        "source.apiEndpoint": "builder constant",
+        "resourceRequirements": "armada.catalog.resourceRequirements",
+        "dType": "vllm.serve.dType",
+        "config.maxPositionEmbeddings": context_sources[recipe["serve"].get("contextSource", "checkpoint")],
+    })
+    research = armada["research"]
+    for field in PARSER_FLAGS.values():
+        if field in body["config"]:
+            sources[f"config.{field}"] = (
+                f"armada.research.parserOverrides.{field}"
+                if field in research.get("parserOverrides", {}) else "vllm.recipe parser flags"
+            )
+    for field in ("makerCountry", "makerRegion", "sovereignAligned", "sovereignReason"):
+        sources[f"metadata.{field}"] = f"armada.research.{field}"
+    if "securityScan" in armada["catalog"]:
+        sources["metadata.securityScan"] = "armada.catalog.securityScan"
+    sources.update({
+        "metadata.hfConfig.source": "builder constant",
+        "metadata.hfConfig.repo": "huggingface.repo",
+        "metadata.hfConfig.revision": "huggingface.revision",
+        "metadata.hfConfig.file": "builder constant",
+        "metadata.hfConfig.url": "huggingface.repo and huggingface.revision",
+        "metadata.hfConfig.copied": "huggingface.copied",
+        "metadata.hfConfig.weightsBytes": "huggingface.weightsBytes",
+        "metadata.hfConfig.content": "huggingface.content",
+        "metadata.vllmRecipe.source": "vllm.repo",
+        "metadata.vllmRecipe.version": "vllm.version",
+        "metadata.vllmRecipe.path": "vllm.path",
+        "metadata.vllmRecipe.url": "vllm.repo, vllm.version and vllm.path",
+        "metadata.vllmRecipe.copied": "armada.v1Format.recipeCopied",
+        "metadata.vllmRecipe.recipe": "vllm recipe pinned by vllm.sha256",
+        "tracking": "armada.catalog.tracking",
+    })
+    if "recipeNote" in research:
+        sources["metadata.vllmRecipe.note"] = "armada.research.recipeNote"
+    relative = entry.relative_to(root)
+    inputs = {
+        "huggingface": str(relative / "huggingface.yaml"),
+        "armada": str(relative / "armada.yaml"),
+        "vllm": str(relative / "vllm" / f"{recipe['version']}.yaml"),
+    }
+    return dump_yaml({"inputs": inputs, "fieldSources": sources}).encode("utf-8")
 
-    result = {}
-    used_hf = set()
-    used_recipes = set()
-    for path in armada_paths:
+
+def load_entries(root):
+    entries = {}
+    filenames = {}
+    for entry in iter_model_dirs(root):
+        manifest = entry / "armada.yaml"
+        if not path_within(manifest, entry).exists() and not manifest.is_symlink():
+            continue  # Model intake writes armada.yaml after the other sources.
+        armada = read_yaml(manifest, entry)
+        hf = read_yaml(entry / "huggingface.yaml", entry)
+        if model_dir(root, hf.get("repo")) != entry:
+            raise ValueError(f"{entry}: folder must match the lowercased Hugging Face repo {hf['repo']!r}")
+        filename = catalog_filename(armada.get("catalog_filename")).lower()
+        if filename in filenames:
+            raise ValueError(f"{entry}: catalog_filename {filename!r} is also used by {filenames[filename]}")
+        filenames[filename] = entry
+        if armada.get("status", "ready") not in ("ready", "draft"):
+            raise ValueError(f"{entry}: status must be ready or draft")
+        if type(armada.get("research_required", False)) is not bool:
+            raise ValueError(f"{entry}: research_required must be a boolean")
+        releases = armada.get("targeted_releases", [])
+        check_string_list(releases, f"{entry}: targeted_releases")
+        if any(not RELEASE.fullmatch(release) for release in releases):
+            raise ValueError(f"{entry}: targeted_releases must contain vLLM release names such as {VLLM_VERSION}")
+        entries[entry] = armada
+    if not entries:
+        raise ValueError(f"no catalog model sources in {root / 'models'}")
+    for entry, armada in entries.items():
+        if "base_model" in armada:
+            base = armada["base_model"]
+            if not isinstance(base, str) or not HF_REPO.fullmatch(base):
+                raise ValueError(f"{entry}: base_model must be a Hugging Face organization/model")
+            base_dir = model_dir(root, base)
+            if base_dir not in entries or base_dir == entry:
+                raise ValueError(f"{entry}: base_model {base!r} must name another model in the catalog")
+    return entries
+
+
+def release_coverage(entries, release):
+    configured = {}
+    unsupported = {}
+    missing = {}
+    research = []
+    for entry, armada in entries.items():
+        if armada.get("research_required"):
+            research.append(entry)
+            continue
+        manifest = entry / "vllm" / f"{release}.yaml"
+        if not path_within(manifest, manifest.parent).exists():
+            missing[entry] = release in armada.get("targeted_releases", [])
+            continue
         try:
-            armada = read_yaml(path, models)
-            checkpoint = armada["checkpoint"]
-            if not re.fullmatch(r"[\w.-]+", checkpoint):
-                raise ValueError("checkpoint must be a source filename stem")
-            hf_path = hf_dir / f"{checkpoint}.yaml"
-            recipe_path = recipe_dir / path.name
-            hf, hf_content = read_yaml(hf_path, models, "content")
-            recipe, upstream, recipe_content = read_recipe(recipe_path, models, root / RECIPE_CACHE)
-            result[models / "v1" / path.name] = yaml_text(hf, hf_content, armada, recipe, upstream, recipe_content)
-            used_hf.add(hf_path)
-            used_recipes.add(recipe_path)
-        except (KeyError, TypeError, ValueError, OSError, yaml.YAMLError) as exc:
-            raise ValueError(f"{path.name}: {exc}") from exc
+            pin = read_yaml(manifest, manifest.parent)
+            if "unsupported" in pin:
+                fields(pin, ("unsupported", "reason"))
+                reason = pin["reason"]
+                if pin["unsupported"] is not True or not isinstance(reason, str) or not reason.strip():
+                    raise ValueError("an unsupported release requires unsupported: true and a nonempty reason")
+                unsupported[entry] = reason.strip()
+            else:
+                validate_recipe_pin(pin, release)
+                configured[entry] = pin
+        except (ValueError, OSError, yaml.YAMLError) as exc:
+            raise ValueError(f"{manifest}: {exc}") from exc
+    return configured, unsupported, missing, research
 
-    for directory, used in ((hf_dir, used_hf), (recipe_dir, used_recipes)):
-        unused = set(directory.glob("*.yaml")) - used
-        if unused:
-            raise ValueError("unused model sources: " + ", ".join(str(p.relative_to(root)) for p in sorted(unused)))
-    return result
+
+def print_coverage(release, configured, unsupported, missing, research):
+    def label(entry):
+        return f"{entry.parent.name}/{entry.name}"
+
+    print(f"vLLM {release}")
+    print(f"Configured ({len(configured)}):")
+    for entry in configured:
+        print(f"  {label(entry)}")
+    print(f"Unsupported ({len(unsupported)}):")
+    for entry, reason in unsupported.items():
+        print(f"  {label(entry)}: {reason}")
+    print(f"Missing ({len(missing)}):")
+    for entry, targeted in missing.items():
+        print(f"  {label(entry)} ({'targeted' if targeted else 'optional'})")
+    print(f"Research required ({len(research)}):")
+    for entry in research:
+        print(f"  {label(entry)}: new architecture, needs research")
+
+
+def build_catalog(root, entries, configured, provenance):
+    result = {}
+    traces = {}
+    for entry, recipe in configured.items():
+        armada = entries[entry]
+        if armada.get("status") == "draft":
+            continue
+        try:
+            hf, hf_content = read_yaml(entry / "huggingface.yaml", entry, "content")
+            upstream, recipe_content = read_recipe(recipe, root / RECIPE_CACHE)
+            body = build_model(hf, armada, recipe, upstream)
+            result[root / "models/v1" / armada["catalog_filename"]] = yaml_text(
+                body, hf, hf_content, armada, recipe, recipe_content,
+            )
+            if provenance:
+                traces[entry / "provenance" / f"{VLLM_VERSION}.yaml"] = provenance_text(
+                    root, entry, armada, recipe, body,
+                )
+        except (KeyError, TypeError, ValueError, OSError, yaml.YAMLError) as exc:
+            raise ValueError(f"{entry.relative_to(root)}: {exc}") from exc
+    return result, traces
 
 
 def write_file(path, content, directory):
@@ -405,42 +605,79 @@ def write_file(path, content, directory):
 def main(argv=None, root=ROOT):
     # The catalog root comes from this file's location, never from the command line.
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="compare with committed output without writing")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="compare with existing output without writing")
+    mode.add_argument("--coverage", action="store_true", help="list local vLLM release coverage without fetching recipes")
+    parser.add_argument("--release", default=VLLM_VERSION, help=f"vLLM release for --coverage (default: {VLLM_VERSION})")
+    parser.add_argument("--provenance", action="store_true", help="write or check per-entry field source maps")
     args = parser.parse_args(argv)
+    if not RELEASE.fullmatch(args.release):
+        parser.error(f"expected a vLLM release name such as {VLLM_VERSION}")
+    if args.release != VLLM_VERSION and not args.coverage:
+        parser.error("--release requires --coverage when selecting a release other than the v1 default")
+    if args.coverage and args.provenance:
+        parser.error("--provenance requires a build or --check")
 
     try:
         root = Path(root).resolve()
         models = root / "models"
-        generated = build_catalog(root)
+        entries = load_entries(root)
+        configured, unsupported, missing, research = release_coverage(entries, args.release)
+        if args.coverage:
+            print_coverage(args.release, configured, unsupported, missing, research)
+            return int(any(missing.values()))
+        if research:
+            paths = ", ".join(str(entry.relative_to(root)) for entry in research)
+            raise ValueError(f"cannot publish {paths}: new architecture, needs research")
+        if any(missing.values()):
+            paths = [
+                str(entry.relative_to(root) / "vllm" / f"{VLLM_VERSION}.yaml")
+                for entry, targeted in missing.items() if targeted
+            ]
+            raise ValueError("missing release file for targeted entries: " + ", ".join(paths))
+        generated, traces = build_catalog(root, entries, configured, args.provenance)
         output = models / "v1"
         path_within(output, models)
         existing = {
             path for path in output.rglob("*")
-            if path.suffix.lower() in (".yaml", ".yml") and path_within(path, models).is_file()
+            if path.suffix.lower() in (".yaml", ".yml") and path_within(path, output).is_file()
         }
         stale = existing - generated.keys()
+        if args.provenance:
+            for entry in entries:
+                path = entry / "provenance" / f"{VLLM_VERSION}.yaml"
+                if path not in traces and path_within(path, path.parent).is_file():
+                    stale.add(path)
         for path in sorted(stale):
             print(f"stale output: {path.relative_to(root)}")
+        destinations = {path: output for path in generated}
+        destinations.update((path, path.parent) for path in traces)
+        expected = generated | traces
+        drift = {}
+        for path, content in expected.items():
+            resolved = path_within(path, destinations[path])
+            try:
+                matches = resolved.read_bytes() == content
+            except FileNotFoundError:
+                drift[path] = "missing"
+            else:
+                if not matches:
+                    drift[path] = "changed"
         if args.check:
-            drift = []
-            for path, content in generated.items():
-                resolved = path_within(path, models)
-                if path not in existing or resolved.read_bytes() != content:
-                    drift.append(path)
-                    print(f"{'changed' if path in existing else 'missing'} output: {path.relative_to(root)}")
+            for path, change in drift.items():
+                print(f"{change} output: {path.relative_to(root)}")
             if drift or stale:
-                print("Rebuild with tools/build and remove any stale output.")
+                command = "tools/build --provenance" if args.provenance else "tools/build"
+                print(f"Rebuild with {command} and remove any stale output.")
                 return 1
         elif stale:
             print("Remove stale output before rebuilding.")
         else:
-            for path, content in generated.items():
-                resolved = path_within(path, models)
-                if path not in existing or resolved.read_bytes() != content:
-                    write_file(path, content, models)
+            for path in drift:
+                write_file(path, expected[path], destinations[path])
         if stale:
             return 1
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, yaml.YAMLError) as exc:
         parser.exit(1, f"{exc}\n")
 
     print(f"{'Checked' if args.check else 'Built'} {len(generated)} models.")

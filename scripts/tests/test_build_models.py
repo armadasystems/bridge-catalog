@@ -9,7 +9,13 @@ from urllib.error import URLError
 import pytest
 import yaml
 
-from build_models import RECIPE_CACHE, ROOT, main
+from build_models import RECIPE_CACHE, RESERVED_ORGS, ROOT, VLLM_VERSION, main
+
+MODELS = Path("models")
+GEMMA = MODELS / "google/gemma-4-26b-a4b-it"
+PHI = MODELS / "microsoft/phi-4-mini-instruct"
+QWEN = MODELS / "qwen/qwen3.8-27b"
+RELEASE_PIN = Path("vllm") / f"{VLLM_VERSION}.yaml"
 
 
 @pytest.fixture
@@ -18,13 +24,16 @@ def catalog(tmp_path, monkeypatch):
         raise URLError("network unavailable in tests")
 
     monkeypatch.setattr("build_models.fetch_recipe", offline)
-    shutil.copytree(ROOT / "models/sources", tmp_path / "models/sources")
+    shutil.copytree(ROOT / MODELS, tmp_path / MODELS, ignore=shutil.ignore_patterns(*RESERVED_ORGS, "provenance"))
     cache = tmp_path / RECIPE_CACHE
     cache.mkdir(parents=True)
-    for manifest in sorted((tmp_path / "models/sources/vllm/v0.34.0").glob("*.yaml")):
+    for manifest in sorted((tmp_path / MODELS).glob(f"*/*/{RELEASE_PIN}")):
         pin = yaml.safe_load(manifest.read_text())
+        if pin.get("unsupported"):
+            continue
         # The checked-in v1 recipe block embeds the original bytes with six spaces of indentation.
-        output = (ROOT / "models/v1" / manifest.name).read_bytes()
+        armada = yaml.safe_load(manifest.parent.parent.joinpath("armada.yaml").read_text())
+        output = (ROOT / "models/v1" / armada["catalog_filename"]).read_bytes()
         metadata = output.split(b"\n  vllmRecipe:\n", 1)[1]
         block = metadata.split(b"\n    recipe:\n", 1)[1].rsplit(b"\ntracking:", 1)[0]
         raw = b"".join(line.removeprefix(b"      ") for line in block.splitlines(keepends=True))
@@ -49,12 +58,46 @@ def run_build(root, *args, check=True):
     return result
 
 
-def test_build_catalog_from_sources(catalog):
+def test_build_catalog_from_entry_folders(catalog):
     run_build(catalog)
     expected = {path.name: path.read_bytes() for path in (ROOT / "models/v1").glob("*.yaml")}
     actual = {path.name: path.read_bytes() for path in (catalog / "models/v1").glob("*.yaml")}
     assert actual == expected
     assert run_build(catalog, "--check").returncode == 0
+
+
+@pytest.mark.parametrize("org", RESERVED_ORGS)
+def test_build_reserves_output_and_knowledge_names(catalog, org):
+    reserved = catalog / MODELS / org / "gemma-4-26b-a4b-it"
+    shutil.copytree(catalog / GEMMA, reserved)
+    result = run_build(catalog, check=False)
+    assert result.returncode == 1
+    assert "reserved organization directory contains model sources" in result.stderr
+
+
+def test_build_rejects_folder_that_disagrees_with_checkpoint_id(catalog):
+    entry = catalog / GEMMA
+    entry.rename(entry.with_name("same-model-different-name"))
+    result = run_build(catalog, check=False)
+    assert result.returncode == 1
+    assert "folder must match the lowercased Hugging Face repo" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("name", "message"),
+    [
+        ("../escaped.yaml", "must be a plain YAML basename"),
+        ("GEMMA-4-12B-IT.yaml", "is also used by"),
+    ],
+)
+def test_build_rejects_unsafe_or_duplicate_output_filenames(catalog, name, message):
+    source = catalog / GEMMA / "armada.yaml"
+    patch = source.read_text().replace("catalog_filename: gemma-4-26b-a4b-it.yaml", f"catalog_filename: {name}")
+    source.write_text(patch)
+    result = run_build(catalog, check=False)
+    assert result.returncode == 1
+    assert message in result.stderr
+    assert not (catalog / "models/v1").exists()
 
 
 def test_projection_keeps_context_caps_and_parser_overrides(catalog):
@@ -84,18 +127,18 @@ def test_projection_keeps_context_caps_and_parser_overrides(catalog):
 
 
 def test_build_copies_owned_metadata_and_derives_checkpoint_fields(catalog):
-    sources = catalog / "models/sources"
     filename = "phi-4-mini-instruct.yaml"
-    hf = sources / "huggingface" / filename
+    entry = catalog / PHI
+    hf = entry / "huggingface.yaml"
     hf.write_text(hf.read_text().replace("max_position_embeddings: 131072", "max_position_embeddings: 65536"))
-    upstream = sources / "vllm/v0.34.0" / filename
+    upstream = entry / RELEASE_PIN
     pin = yaml.safe_load(upstream.read_text())
     cache = catalog / RECIPE_CACHE
     raw = (cache / f"{pin['sha256']}.yaml").read_bytes().replace(b'title: "Phi-4"', b'title: "Phi-4 test"')
     pin["sha256"] = sha256(raw).hexdigest()
     (cache / f"{pin['sha256']}.yaml").write_bytes(raw)
     upstream.write_text(yaml.safe_dump(pin, sort_keys=False))
-    armada = sources / "armada" / filename
+    armada = entry / "armada.yaml"
     armada.write_text(armada.read_text().replace("sovereignAligned: true", "sovereignAligned: false"))
 
     run_build(catalog)
@@ -136,7 +179,7 @@ def test_check_reports_drift_without_writing(catalog, change, message):
 
 
 def test_build_requires_all_three_inputs_before_writing(catalog):
-    missing = Path("models/sources/vllm/v0.34.0/qwen3-8-27b.yaml")
+    missing = QWEN / RELEASE_PIN
     (catalog / missing).unlink()
     result = run_build(catalog, check=False)
     assert result.returncode == 1
@@ -146,7 +189,7 @@ def test_build_requires_all_three_inputs_before_writing(catalog):
 
 @pytest.mark.parametrize("corrupt", [False, True])
 def test_build_reports_missing_or_corrupt_recipe_cache(catalog, corrupt):
-    pin = yaml.safe_load((catalog / "models/sources/vllm/v0.34.0/gemma-4-26b-a4b-it.yaml").read_text())
+    pin = yaml.safe_load((catalog / GEMMA / RELEASE_PIN).read_text())
     cached = catalog / RECIPE_CACHE / f"{pin['sha256']}.yaml"
     if corrupt:
         cached.write_bytes(b"wrong recipe")
@@ -177,7 +220,7 @@ def test_build_reports_missing_or_corrupt_recipe_cache(catalog, corrupt):
     ],
 )
 def test_build_rejects_invalid_recipe_pins(catalog, field, value, message):
-    manifest = catalog / "models/sources/vllm/v0.34.0/gemma-4-26b-a4b-it.yaml"
+    manifest = catalog / GEMMA / RELEASE_PIN
     pin = yaml.safe_load(manifest.read_text())
     (catalog / RECIPE_CACHE / f"{pin['sha256']}.yaml").unlink()
     pin[field] = value
@@ -190,7 +233,7 @@ def test_build_rejects_invalid_recipe_pins(catalog, field, value, message):
 
 
 def test_build_fetches_and_caches_a_valid_pinned_recipe(catalog, monkeypatch):
-    manifest = catalog / "models/sources/vllm/v0.34.0/gemma-4-26b-a4b-it.yaml"
+    manifest = catalog / GEMMA / RELEASE_PIN
     pin = yaml.safe_load(manifest.read_text())
     cached = catalog / RECIPE_CACHE / f"{pin['sha256']}.yaml"
     raw = cached.read_bytes()
@@ -210,10 +253,12 @@ def test_build_fetches_and_caches_a_valid_pinned_recipe(catalog, monkeypatch):
     "relative",
     [
         Path("models"),
-        Path("models/sources/armada"),
-        Path("models/sources/armada/gemma-4-26b-a4b-it.yaml"),
-        Path("models/sources/huggingface/gemma-4-26b-a4b-it.yaml"),
-        Path("models/sources/vllm/v0.34.0/gemma-4-26b-a4b-it.yaml"),
+        GEMMA.parent,
+        GEMMA,
+        GEMMA / "armada.yaml",
+        GEMMA / "huggingface.yaml",
+        GEMMA / "vllm",
+        GEMMA / RELEASE_PIN,
         RECIPE_CACHE,
     ],
 )
@@ -228,12 +273,13 @@ def test_build_rejects_source_and_cache_symlinks_outside_allowed_trees(catalog, 
 
     assert result.returncode == 1
     assert str(path) in result.stderr
-    assert "path resolves outside" in result.stderr
+    message = "expected a regular catalog directory" if relative == MODELS else "path resolves outside"
+    assert message in result.stderr
 
 
 @pytest.mark.parametrize("has_target", [True, False])
 def test_build_rejects_cache_file_symlink_outside_cache(catalog, has_target):
-    manifest = catalog / "models/sources/vllm/v0.34.0/gemma-4-26b-a4b-it.yaml"
+    manifest = catalog / GEMMA / RELEASE_PIN
     pin = yaml.safe_load(manifest.read_text())
     cached = catalog / RECIPE_CACHE / f"{pin['sha256']}.yaml"
     outside = catalog / "outside.yaml"
@@ -266,7 +312,7 @@ def test_build_rejects_output_symlink_outside_models(catalog, args, relative):
 
 
 def test_build_rejects_python_object_yaml_tag(catalog):
-    source = catalog / "models/sources/armada/gemma-4-26b-a4b-it.yaml"
+    source = catalog / GEMMA / "armada.yaml"
     with source.open("a", encoding="utf-8") as stream:
         stream.write("\nunexpected: !!python/object:builtins.object {}\n")
 
@@ -280,12 +326,12 @@ def test_build_rejects_python_object_yaml_tag(catalog):
 @pytest.mark.parametrize(
     ("source", "section", "field", "scalar"),
     [
-        ("armada", "catalog", "tags", "chat"),
-        ("vllm/v0.34.0", "serve", "dType", "auto"),
+        ("armada.yaml", "catalog", "tags", "chat"),
+        (RELEASE_PIN, "serve", "dType", "auto"),
     ],
 )
 def test_build_rejects_scalar_where_list_is_required(catalog, source, section, field, scalar):
-    path = catalog / f"models/sources/{source}/gemma-4-26b-a4b-it.yaml"
+    path = catalog / GEMMA / source
     data = yaml.safe_load(path.read_text())
     data[section][field] = scalar
     path.write_text(yaml.safe_dump(data, sort_keys=False))
@@ -294,6 +340,166 @@ def test_build_rejects_scalar_where_list_is_required(catalog, source, section, f
     assert result.returncode == 1
     assert f"{field} must be a list" in result.stderr
     assert not (catalog / "models/v1").exists()
+
+
+def test_release_coverage_classifies_entries_and_fails_only_for_targeted_missing(catalog):
+    release = "v0.35.0"
+    release_file = f"vllm/{release}.yaml"
+    manifest = catalog / GEMMA / release_file
+    pin = yaml.safe_load((catalog / GEMMA / RELEASE_PIN).read_text())
+    pin["version"] = release
+    manifest.write_text(yaml.safe_dump(pin))
+    unsupported = catalog / PHI / release_file
+    unsupported.write_text("unsupported: true\nreason: Serving requires a runtime fix.\n")
+    armada = catalog / QWEN / "armada.yaml"
+    data = yaml.safe_load(armada.read_text())
+    data["targeted_releases"].append(release)
+    armada.write_text(yaml.safe_dump(data))
+    shutil.rmtree(catalog / RECIPE_CACHE)
+
+    result = run_build(catalog, "--release", release, "--coverage", check=False)
+
+    assert result.returncode == 1
+    assert f"vLLM {release}" in result.stdout
+    assert "Configured (1):\n  google/gemma-4-26b-a4b-it\n" in result.stdout
+    assert "Unsupported (1):\n  microsoft/phi-4-mini-instruct: Serving requires a runtime fix.\n" in result.stdout
+    assert "  qwen/qwen3.8-27b (targeted)\n" in result.stdout
+    assert "  qwen/qwen3.5-4b (optional)\n" in result.stdout
+    assert not (catalog / "models/v1").exists()
+    assert not (catalog / RECIPE_CACHE).exists()
+
+    (armada.parent / release_file).write_text("unsupported: true\nreason: Serving support is pending.\n")
+    run_build(catalog, "--release", release, "--coverage")
+
+
+def test_release_coverage_rejects_unsupported_without_a_reason(catalog):
+    (catalog / GEMMA / RELEASE_PIN).write_text("unsupported: true\nreason: ' '\n")
+    result = run_build(catalog, "--coverage", check=False)
+    assert result.returncode == 1
+    assert "nonempty reason" in result.stderr
+
+
+def test_release_coverage_rejects_release_path_traversal(catalog):
+    result = run_build(catalog, "--release", "../../armada", "--coverage", check=False)
+    assert result.returncode == 2
+    assert "expected a vLLM release name" in result.stderr
+
+
+def test_quantized_variant_requires_a_base_entry(catalog):
+    variant = catalog / MODELS / "fixture/gemma-4-26b-a4b-it-fp8"
+    base = catalog / GEMMA
+    shutil.copytree(base, variant)
+    metadata = variant / "armada.yaml"
+    content = metadata.read_text().replace(
+        "catalog_filename: gemma-4-26b-a4b-it.yaml",
+        "catalog_filename: gemma-4-26b-a4b-it-fp8.yaml",
+    )
+    metadata.write_text(content + "\nbase_model: google/gemma-4-26B-A4B-it\n")
+    repo = "fixture/gemma-4-26B-A4B-it-fp8"
+    checkpoint = variant / "huggingface.yaml"
+    checkpoint.write_text(
+        checkpoint.read_text().replace("repo: google/gemma-4-26B-A4B-it", f"repo: {repo}", 1)
+        + "  quantization_config:\n    quant_method: fp8\n"
+    )
+    manifest = variant / RELEASE_PIN
+    pin = yaml.safe_load(manifest.read_text())
+    raw = yaml.safe_dump({"model": {"model_id": repo}}).encode("utf-8")
+    pin["sha256"] = sha256(raw).hexdigest()
+    pin["serve"] = {"dType": ["auto"]}
+    pin.pop("variant", None)
+    manifest.write_text(yaml.safe_dump(pin))
+    (catalog / RECIPE_CACHE / f"{pin['sha256']}.yaml").write_bytes(raw)
+
+    run_build(catalog)
+    output = catalog / "models/v1"
+    assert (output / f"{base.name}.yaml").is_file()
+    quantized = yaml.safe_load((output / f"{variant.name}.yaml").read_text())
+    assert quantized["modelId"] == repo
+    assert quantized["metadata"]["hfConfig"]["content"]["quantization_config"]["quant_method"] == "fp8"
+    assert "base_model" not in quantized
+
+    metadata.write_text(metadata.read_text().replace("base_model: google/gemma-4-26B-A4B-it", "base_model: fixture/missing-base"))
+    result = run_build(catalog, check=False)
+    assert result.returncode == 1
+    assert "base_model 'fixture/missing-base' must name another model in the catalog" in result.stderr
+
+
+def test_build_skips_a_configured_draft(catalog):
+    draft = catalog / GEMMA
+    metadata = draft / "armada.yaml"
+    metadata.write_text("status: draft\n" + metadata.read_text())
+
+    configured = run_build(catalog, "--coverage").stdout.split("Unsupported", 1)[0]
+    assert "  google/gemma-4-26b-a4b-it\n" in configured
+    run_build(catalog)
+
+    assert not (catalog / "models/v1/gemma-4-26b-a4b-it.yaml").exists()
+    run_build(catalog, "--check")
+
+
+@pytest.mark.parametrize("has_recipe", [True, False])
+def test_build_refuses_research_required_drafts(catalog, has_recipe):
+    draft = catalog / GEMMA
+    metadata = draft / "armada.yaml"
+    metadata.write_text("status: draft\nresearch_required: true\n" + metadata.read_text())
+    if not has_recipe:
+        (draft / RELEASE_PIN).unlink()
+
+    result = run_build(catalog, "--coverage")
+    assert "Research required (1):\n  google/gemma-4-26b-a4b-it: new architecture, needs research" in result.stdout
+    assert "Missing (0):" in result.stdout
+
+    result = run_build(catalog, check=False)
+    assert result.returncode == 1
+    assert "cannot publish models/google/gemma-4-26b-a4b-it: new architecture, needs research" in result.stderr
+    assert not (catalog / "models/v1").exists()
+
+
+def test_build_writes_and_checks_per_field_provenance(catalog):
+    trace = catalog / GEMMA / "provenance" / f"{VLLM_VERSION}.yaml"
+    run_build(catalog)
+    assert not trace.exists()
+
+    result = run_build(catalog, "--check", "--provenance", check=False)
+    assert result.returncode == 1
+    assert f"missing output: {trace.relative_to(catalog)}" in result.stdout
+    assert not trace.exists()
+
+    run_build(catalog, "--provenance")
+    provenance = yaml.safe_load(trace.read_text())
+    assert provenance["inputs"]["huggingface"] == str(GEMMA / "huggingface.yaml")
+    assert provenance["inputs"]["vllm"] == str(GEMMA / RELEASE_PIN)
+    assert provenance["fieldSources"]["source.revision"] == "huggingface.revision"
+    assert provenance["fieldSources"]["dType"] == "vllm.serve.dType"
+    assert provenance["fieldSources"]["description"] == "armada.catalog.description"
+    assert provenance["fieldSources"]["config.reasoningParser"] == "vllm.recipe parser flags"
+    run_build(catalog, "--check", "--provenance")
+
+
+def test_build_rejects_provenance_directory_symlink(catalog):
+    outside = catalog / "outside"
+    (catalog / GEMMA / "provenance").symlink_to(outside, target_is_directory=True)
+    result = run_build(catalog, "--provenance", check=False)
+
+    assert result.returncode == 1
+    assert "path resolves outside" in result.stderr
+    assert not outside.exists()
+    assert not (catalog / "models/v1").exists()
+
+
+def test_check_reports_a_stale_provenance_map(catalog):
+    run_build(catalog, "--provenance")
+    trace = catalog / GEMMA / "provenance" / f"{VLLM_VERSION}.yaml"
+    old_content = trace.read_bytes()
+    (catalog / GEMMA / RELEASE_PIN).write_text("unsupported: true\nreason: Serving support is pending.\n")
+    (catalog / f"models/v1/{GEMMA.name}.yaml").unlink()
+
+    run_build(catalog, "--check")
+    result = run_build(catalog, "--check", "--provenance", check=False)
+
+    assert result.returncode == 1
+    assert f"stale output: {trace.relative_to(catalog)}" in result.stdout
+    assert trace.read_bytes() == old_content
 
 
 def test_root_is_not_a_command_line_option(tmp_path):
