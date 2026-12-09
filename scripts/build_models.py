@@ -402,14 +402,14 @@ def write_file(path, content, directory):
             temporary_path.unlink(missing_ok=True)
 
 
-def main(argv=None):
+def main(argv=None, root=ROOT):
+    # The catalog root comes from this file's location, never from the command line.
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=ROOT, help="catalog repository root")
     parser.add_argument("--check", action="store_true", help="compare with committed output without writing")
     args = parser.parse_args(argv)
 
     try:
-        root = args.root.resolve()
+        root = Path(root).resolve()
         models = root / "models"
         generated = build_catalog(root)
         output = models / "v1"

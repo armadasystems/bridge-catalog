@@ -35,12 +35,12 @@ def catalog(tmp_path, monkeypatch):
 
 
 def run_build(root, *args, check=True):
-    argv = ["--root", str(root), *args]
+    argv = [*args]
     stdout = StringIO()
     stderr = StringIO()
     with redirect_stdout(stdout), redirect_stderr(stderr):
         try:
-            returncode = main(argv)
+            returncode = main(argv, root=root)
         except SystemExit as exc:
             returncode = exc.code
     result = CompletedProcess(argv, returncode, stdout.getvalue(), stderr.getvalue())
@@ -294,3 +294,9 @@ def test_build_rejects_scalar_where_list_is_required(catalog, source, section, f
     assert result.returncode == 1
     assert f"{field} must be a list" in result.stderr
     assert not (catalog / "models/v1").exists()
+
+
+def test_root_is_not_a_command_line_option(tmp_path):
+    result = run_build(tmp_path, "--root", str(tmp_path), check=False)
+    assert result.returncode == 2
+    assert "unrecognized arguments: --root" in result.stderr
