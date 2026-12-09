@@ -17,7 +17,7 @@ def catalog(tmp_path, monkeypatch):
     def offline(*args, **kwargs):
         raise URLError("network unavailable in tests")
 
-    monkeypatch.setattr("build_models.urlopen", offline)
+    monkeypatch.setattr("build_models.fetch_recipe", offline)
     shutil.copytree(ROOT / "models/sources", tmp_path / "models/sources")
     cache = tmp_path / RECIPE_CACHE
     cache.mkdir(parents=True)
@@ -157,6 +157,123 @@ def test_build_reports_missing_or_corrupt_recipe_cache(catalog, corrupt):
     assert result.returncode == 1
     message = "vLLM recipe SHA-256 mismatch" if corrupt else "No cached recipe"
     assert message in result.stderr
+    assert not (catalog / "models/v1").exists()
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("repo", "https://example.invalid/vllm-project/vllm", "expected recipe repository"),
+        ("repo", "another-owner/vllm", "expected recipe repository"),
+        ("commit", "a" * 39, "40 lowercase hex characters"),
+        ("commit", "g" * 40, "40 lowercase hex characters"),
+        ("commit", "A" * 40, "40 lowercase hex characters"),
+        ("path", "recipes/models/../example.yaml", "expected a relative recipe YAML path"),
+        ("path", "recipes/models/example..yaml", "expected a relative recipe YAML path"),
+        ("path", "/recipes/models/example.yaml", "expected a relative recipe YAML path"),
+        ("path", "https://example.invalid/recipes/models/example.yaml", "expected a relative recipe YAML path"),
+        ("path", "docs/example.yaml", "expected a relative recipe YAML path"),
+        ("path", "recipes/models/example.json", "expected a relative recipe YAML path"),
+    ],
+)
+def test_build_rejects_invalid_recipe_pins(catalog, field, value, message):
+    manifest = catalog / "models/sources/vllm/v0.34.0/gemma-4-26b-a4b-it.yaml"
+    pin = yaml.safe_load(manifest.read_text())
+    (catalog / RECIPE_CACHE / f"{pin['sha256']}.yaml").unlink()
+    pin[field] = value
+    manifest.write_text(yaml.safe_dump(pin, sort_keys=False))
+
+    result = run_build(catalog, check=False)
+
+    assert result.returncode == 1
+    assert message in result.stderr
+
+
+def test_build_fetches_and_caches_a_valid_pinned_recipe(catalog, monkeypatch):
+    manifest = catalog / "models/sources/vllm/v0.34.0/gemma-4-26b-a4b-it.yaml"
+    pin = yaml.safe_load(manifest.read_text())
+    cached = catalog / RECIPE_CACHE / f"{pin['sha256']}.yaml"
+    raw = cached.read_bytes()
+    cached.unlink()
+
+    def fetch(url):
+        assert url == f"https://raw.githubusercontent.com/vllm-project/vllm/{pin['commit']}/{pin['path']}"
+        return raw
+
+    monkeypatch.setattr("build_models.fetch_recipe", fetch)
+    run_build(catalog)
+
+    assert cached.read_bytes() == raw
+
+
+@pytest.mark.parametrize(
+    "relative",
+    [
+        Path("models"),
+        Path("models/sources/armada"),
+        Path("models/sources/armada/gemma-4-26b-a4b-it.yaml"),
+        Path("models/sources/huggingface/gemma-4-26b-a4b-it.yaml"),
+        Path("models/sources/vllm/v0.34.0/gemma-4-26b-a4b-it.yaml"),
+        RECIPE_CACHE,
+    ],
+)
+def test_build_rejects_source_and_cache_symlinks_outside_allowed_trees(catalog, relative):
+    path = catalog / relative
+    outside = catalog / "outside"
+    is_directory = path.is_dir()
+    path.rename(outside)
+    path.symlink_to(outside, target_is_directory=is_directory)
+
+    result = run_build(catalog, check=False)
+
+    assert result.returncode == 1
+    assert str(path) in result.stderr
+    assert "path resolves outside" in result.stderr
+
+
+@pytest.mark.parametrize("has_target", [True, False])
+def test_build_rejects_cache_file_symlink_outside_cache(catalog, has_target):
+    manifest = catalog / "models/sources/vllm/v0.34.0/gemma-4-26b-a4b-it.yaml"
+    pin = yaml.safe_load(manifest.read_text())
+    cached = catalog / RECIPE_CACHE / f"{pin['sha256']}.yaml"
+    outside = catalog / "outside.yaml"
+    if has_target:
+        cached.rename(outside)
+    else:
+        cached.unlink()
+    cached.symlink_to(outside)
+
+    result = run_build(catalog, check=False)
+
+    assert result.returncode == 1
+    assert f"{cached}: path resolves outside" in result.stderr
+    assert outside.exists() == has_target
+
+
+@pytest.mark.parametrize("args", [(), ("--check",)])
+@pytest.mark.parametrize("relative", ["models/v1", "models/v1/gemma-4-26b-a4b-it.yaml"])
+def test_build_rejects_output_symlink_outside_models(catalog, args, relative):
+    path = catalog / relative
+    outside = catalog / "outside"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.symlink_to(outside, target_is_directory=path.name == "v1")
+
+    result = run_build(catalog, *args, check=False)
+
+    assert result.returncode == 1
+    assert f"{path}: path resolves outside" in result.stderr
+    assert not outside.exists()
+
+
+def test_build_rejects_python_object_yaml_tag(catalog):
+    source = catalog / "models/sources/armada/gemma-4-26b-a4b-it.yaml"
+    with source.open("a", encoding="utf-8") as stream:
+        stream.write("\nunexpected: !!python/object:builtins.object {}\n")
+
+    result = run_build(catalog, check=False)
+
+    assert result.returncode == 1
+    assert "could not determine a constructor" in result.stderr
     assert not (catalog / "models/v1").exists()
 
 

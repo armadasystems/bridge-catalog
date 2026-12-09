@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 from textwrap import indent
-from urllib.request import urlopen
+from urllib.request import HTTPRedirectHandler, build_opener
 
 import yaml
 
@@ -62,9 +62,24 @@ class CatalogLoader(yaml.SafeLoader):
 CatalogLoader.add_constructor("tag:yaml.org,2002:str", CatalogLoader.construct_string)
 
 
-def read_yaml(path, payload=None):
-    text = path.read_text(encoding="utf-8")
-    document = yaml.safe_load(text) if payload else yaml.load(text, Loader=CatalogLoader)
+def load_catalog_yaml(text):
+    loader = CatalogLoader(text)
+    try:
+        return loader.get_single_data()
+    finally:
+        loader.dispose()
+
+
+def path_within(path, directory):
+    resolved = path.resolve()
+    if not resolved.is_relative_to(directory):
+        raise ValueError(f"{path}: path resolves outside {directory}")
+    return resolved
+
+
+def read_yaml(path, models, payload=None):
+    text = path_within(path, models).read_text(encoding="utf-8")
+    document = load_catalog_yaml(text) if payload is None else yaml.safe_load(text)
     if not isinstance(document, dict):
         raise ValueError(f"{path}: expected a YAML mapping")
     if payload is None:
@@ -94,32 +109,49 @@ def check_string_list(values, field):
         raise ValueError(f"{field} must be a list of nonempty strings")
 
 
-def read_recipe(path, cache):
-    pin = read_yaml(path)
+class RecipeRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None  # A pinned recipe must come from its validated URL.
+
+
+def fetch_recipe(url):
+    with build_opener(RecipeRedirectHandler()).open(url, timeout=15) as response:
+        return response.read()
+
+
+def read_recipe(path, models, cache):
+    pin = read_yaml(path, models)
     fields(pin, ("version", "repo", "commit", "path", "sha256", "serve"), ("variant",))
-    if pin["repo"] != VLLM_REPO or pin["version"] != VLLM_VERSION or not re.fullmatch(r"[0-9a-f]{40}", pin["commit"]):
-        raise ValueError(f"expected a {VLLM_REPO} {VLLM_VERSION} recipe pinned to a commit")
-    if not re.fullmatch(r"recipes/models/(?:[\w-]+/)*[\w.-]+\.yaml", pin["path"], flags=re.ASCII):
-        raise ValueError("expected a recipe YAML path under recipes/models/")
+    if pin["repo"] != VLLM_REPO or pin["version"] != VLLM_VERSION:
+        raise ValueError(f"expected recipe repository {VLLM_REPO} and version {VLLM_VERSION}")
+    commit = pin["commit"]
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("expected a vLLM recipe commit of 40 lowercase hex characters")
+    recipe_path = pin["path"]
+    if (
+        not isinstance(recipe_path, str)
+        or ".." in recipe_path
+        or not re.fullmatch(r"recipes/models/(?:[\w-]+/)*[\w.-]+\.yaml", recipe_path, flags=re.ASCII)
+    ):
+        raise ValueError("expected a relative recipe YAML path under recipes/models/ with no '..'")
     digest = pin["sha256"]
-    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
         raise ValueError("expected a lowercase SHA-256 for the vLLM recipe")
 
     cached = cache / f"{digest}.yaml"
     try:
-        raw = cached.read_bytes()
+        raw = path_within(cached, cache).read_bytes()
     except FileNotFoundError:
-        url = f"https://raw.githubusercontent.com/{VLLM_REPO}/{pin['commit']}/{pin['path']}"
+        url = f"https://raw.githubusercontent.com/{VLLM_REPO}/{commit}/{recipe_path}"
         try:
-            with urlopen(url, timeout=15) as response:
-                raw = response.read()
+            raw = fetch_recipe(url)
         except (OSError, HTTPException) as exc:
             raise ValueError(
                 f"vLLM recipe unavailable from {url}: {exc}. "
                 f"No cached recipe at {cached}. Connect to GitHub or restore the cache."
             ) from exc
         verify_recipe(raw, digest, url)
-        write_file(cached, raw)
+        write_file(cached, raw, cache)
     else:
         verify_recipe(raw, digest, cached)
 
@@ -318,38 +350,46 @@ def yaml_text(hf, hf_content, armada, recipe, upstream, recipe_content):
 
 
 def build_catalog(root):
-    sources = root / "models/sources"
-    armada_paths = sorted((sources / "armada").glob("*.yaml"))
+    root = root.resolve()
+    models = root / "models"
+    sources = models / "sources"
+    armada_dir = path_within(sources / "armada", models)
+    hf_dir = path_within(sources / "huggingface", models)
+    recipe_dir = path_within(sources / "vllm" / VLLM_VERSION, models)
+    armada_paths = sorted(armada_dir.glob("*.yaml"))
     if not armada_paths:
-        raise ValueError(f"no catalog entries in {sources / 'armada'}")
+        raise ValueError(f"no catalog entries in {armada_dir}")
 
     result = {}
     used_hf = set()
     used_recipes = set()
     for path in armada_paths:
         try:
-            armada = read_yaml(path)
+            armada = read_yaml(path, models)
             checkpoint = armada["checkpoint"]
             if not re.fullmatch(r"[\w.-]+", checkpoint):
                 raise ValueError("checkpoint must be a source filename stem")
-            hf_path = sources / "huggingface" / f"{checkpoint}.yaml"
-            recipe_path = sources / "vllm" / VLLM_VERSION / path.name
-            hf, hf_content = read_yaml(hf_path, "content")
-            recipe, upstream, recipe_content = read_recipe(recipe_path, root / RECIPE_CACHE)
-            result[root / "models/v1" / path.name] = yaml_text(hf, hf_content, armada, recipe, upstream, recipe_content)
+            hf_path = hf_dir / f"{checkpoint}.yaml"
+            recipe_path = recipe_dir / path.name
+            hf, hf_content = read_yaml(hf_path, models, "content")
+            recipe, upstream, recipe_content = read_recipe(recipe_path, models, root / RECIPE_CACHE)
+            result[models / "v1" / path.name] = yaml_text(hf, hf_content, armada, recipe, upstream, recipe_content)
             used_hf.add(hf_path)
             used_recipes.add(recipe_path)
         except (KeyError, TypeError, ValueError, OSError, yaml.YAMLError) as exc:
             raise ValueError(f"{path.name}: {exc}") from exc
 
-    for directory, used in (("huggingface", used_hf), (f"vllm/{VLLM_VERSION}", used_recipes)):
-        unused = set((sources / directory).glob("*.yaml")) - used
+    for directory, used in ((hf_dir, used_hf), (recipe_dir, used_recipes)):
+        unused = set(directory.glob("*.yaml")) - used
         if unused:
             raise ValueError("unused model sources: " + ", ".join(str(p.relative_to(root)) for p in sorted(unused)))
     return result
 
 
-def write_file(path, content):
+def write_file(path, content, directory):
+    path_within(path, directory)
+    # Replace a symlink at the destination itself after checking its target.
+    path = path_within(path.parent, directory) / path.name
     path.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=path.parent, delete=False) as temp:
         temporary_path = Path(temp.name)
@@ -369,21 +409,25 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     try:
-        generated = build_catalog(args.root)
-        output = args.root / "models/v1"
+        root = args.root.resolve()
+        models = root / "models"
+        generated = build_catalog(root)
+        output = models / "v1"
+        path_within(output, models)
         existing = {
             path for path in output.rglob("*")
-            if path.is_file() and path.suffix.lower() in (".yaml", ".yml")
+            if path.suffix.lower() in (".yaml", ".yml") and path_within(path, models).is_file()
         }
         stale = existing - generated.keys()
         for path in sorted(stale):
-            print(f"stale output: {path.relative_to(args.root)}")
+            print(f"stale output: {path.relative_to(root)}")
         if args.check:
             drift = []
             for path, content in generated.items():
-                if path not in existing or path.read_bytes() != content:
+                resolved = path_within(path, models)
+                if path not in existing or resolved.read_bytes() != content:
                     drift.append(path)
-                    print(f"{'changed' if path in existing else 'missing'} output: {path.relative_to(args.root)}")
+                    print(f"{'changed' if path in existing else 'missing'} output: {path.relative_to(root)}")
             if drift or stale:
                 print("Rebuild with tools/build and remove any stale output.")
                 return 1
@@ -391,8 +435,9 @@ def main(argv=None):
             print("Remove stale output before rebuilding.")
         else:
             for path, content in generated.items():
-                if path not in existing or path.read_bytes() != content:
-                    write_file(path, content)
+                resolved = path_within(path, models)
+                if path not in existing or resolved.read_bytes() != content:
+                    write_file(path, content, models)
         if stale:
             return 1
     except (ValueError, OSError) as exc:
