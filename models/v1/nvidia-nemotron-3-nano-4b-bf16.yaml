@@ -1,16 +1,27 @@
+# Tags (added Dec 2026):
+#   revision: pinned 7 Dec 2026 to the commit main pointed to (was main)
+#   tags: config.json has no vision or audio sub-config; dense: config.json lists no experts; tool-calling only where toolCallParser is set below
+# Parsers (added Dec 2026):
+#   toolCallParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16.yaml
+#   reasoningParser: nemotron_v3 is built into vLLM 0.34.0; the recipe's nano_v3 parser is a plugin file from the checkpoint, which Bridge cannot load today
+#     tested 7 Dec 2026 on vllm/vllm-openai:v0.34.0, 1 x A100, --reasoning-parser nemotron_v3 --tool-call-parser qwen3_coder --enable-auto-tool-choice:
+#     reasoning came back split from the answer in 3 of 3 requests (no think tags in content), and 2 of 2 tool requests returned a tool call
+#   launch-tested on vLLM 0.34.0, Dec 2026: starts on vllm/vllm-openai:v0.34.0, tool call parsed, reasoning split from the answer
+# Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+#   non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
 modelId: nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16
 name: NVIDIA Nemotron 3 Nano 4B (BF16)
 description: NVIDIA's 4B dense hybrid Mamba-Transformer model tuned for reasoning and conversational use, with a 256K context window.
 type: text-generation
 version: 1.0.0
-tags: ["text", "chat", "conversational", "reasoning"]
+tags: ["tool-calling", "reasoning", "dense", "staff-pick", "text", "chat", "conversational"]
 logoUrl: ""
 repoUrl: "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16"
 provider: huggingface
 modelProvider: NVIDIA
 source:
   type: huggingface
-  revision: "main"
+  revision: "dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
   version: ""
   repository: "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16"
   requiresAuth: false
@@ -24,6 +35,278 @@ resourceRequirements:
 dType: ["auto", "bfloat16", "float", "float16", "float32", "half"]
 config:
   maxPositionEmbeddings: 262144
+  toolCallParser: qwen3_coder
+  reasoningParser: nemotron_v3
+
+metadata:
+  makerCountry: "United States"
+  makerRegion: "North America"
+  sovereignAligned: true
+  sovereignReason: "NVIDIA is based in the United States, and the weights use NVIDIA Nemotron Open Model License, an open licence. Provisional check, not a sovereignty certification."
+  hfConfig:
+    source: huggingface
+    repo: nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16
+    revision: "dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    file: config.json
+    url: https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json
+    copied: "2026-12-07"
+    # Hugging Face tree API at dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f, 1 selected safetensors file.
+    weightsBytes: 7947142640
+    content:
+      architectures: [NemotronHForCausalLM]
+      attention_bias: false
+      attention_dropout: 0.0
+      head_dim: 128
+      auto_map: {AutoConfig: configuration_nemotron_h.NemotronHConfig, AutoModelForCausalLM: modeling_nemotron_h.NemotronHForCausalLM}
+      bos_token_id: 1
+      chunk_size: 256
+      conv_kernel: 4
+      eos_token_id: 2
+      expand: 2
+      hidden_dropout: 0.0
+      hidden_size: 3136
+      hybrid_override_pattern: M-M-M-MM-M-M*-M-M*-M-M-M*-M-M-MM*-MMM-M-M-
+      initializer_range: 0.02
+      intermediate_size: 12544
+      layer_norm_epsilon: 1.0e-05
+      mamba_head_dim: 80
+      mamba_hidden_act: silu
+      mamba_num_heads: 96
+      mamba_proj_bias: false
+      max_position_embeddings: 262144
+      mlp_bias: false
+      mlp_hidden_act: relu2
+      model_type: nemotron_h
+      n_groups: 8
+      num_attention_heads: 40
+      num_hidden_layers: 42
+      num_key_value_heads: 8
+      num_logits_to_keep: 1
+      pad_token_id: 0
+      rescale_prenorm_residual: true
+      residual_in_fp32: false
+      rms_norm_eps: 1.0e-05
+      sliding_window: null
+      ssm_state_size: 128
+      tie_word_embeddings: false
+      time_step_floor: 0.0001
+      time_step_max: 0.1
+      time_step_min: 0.001
+      time_step_rank: 256
+      torch_dtype: bfloat16
+      transformers_version: 4.53.0
+      use_bias: false
+      use_cache: true
+      use_conv_bias: true
+      use_mamba_kernels: true
+      vocab_size: 131072
+  vllmRecipe:
+    source: vllm-project/vllm
+    version: v0.34.0
+    path: recipes/models/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16.yaml
+    url: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16.yaml
+    copied: "2026-12-07"
+    recipe:
+      meta:
+        title: "NVIDIA Nemotron-3-Nano-4B"
+        slug: "nemotron-3-nano-4b"
+        provider: "NVIDIA"
+        description: "NVIDIA Nemotron-3-Nano 4B (Mamba-hybrid dense) — compact reasoning + tool-use model with BF16 and FP8 variants"
+        date_added: 2026-04-28
+        date_updated: 2026-04-28
+        tasks:
+          - text
+        related_recipes:
+          - nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16
+          - nvidia/NVIDIA-Nemotron-Nano-9B-v2
+        hardware:
+          h100: verified
+          h200: verified
+          b200: verified
+          arc_pro_b60: verified
+          arc_pro_b70: verified
+
+      model:
+        model_id: "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16"
+        min_vllm_version: "0.11.2"
+        architecture: dense
+        parameter_count: "4B"
+        active_parameters: "4B"
+        context_length: 262144
+        base_args:
+          - "--trust-remote-code"
+          - "--async-scheduling"
+        base_env: {}
+
+      features:
+        tool_calling:
+          description: "Qwen3 Coder tool-call parser with automatic tool choice"
+          args:
+            - "--enable-auto-tool-choice"
+            - "--tool-call-parser"
+            - "qwen3_coder"
+        reasoning:
+          description: "Custom Nano v3 reasoning parser (download plugin: nano_v3_reasoning_parser.py)"
+          args:
+            - "--reasoning-parser-plugin"
+            - "nano_v3_reasoning_parser.py"
+            - "--reasoning-parser"
+            - "nano_v3"
+
+      opt_in_features: []
+
+      variants:
+        default:
+          precision: bf16
+          vram_minimum_gb: 10
+          description: "BF16 weights"
+          extra_args:
+            - "--kv-cache-dtype"
+            - "auto"
+
+        fp8:
+          model_id: "nvidia/NVIDIA-Nemotron-3-Nano-4B-FP8"
+          precision: fp8
+          vram_minimum_gb: 5
+          description: "FP8 weights + FP8 KV cache"
+          extra_args:
+            - "--kv-cache-dtype"
+            - "fp8"
+
+      compatible_strategies:
+        - single_node_tp
+        - multi_node_tp
+        - multi_node_tp_pp
+
+      kv_offload_support:
+        offloading_cpu: verified
+        offloading_fs: verified
+
+      hardware_overrides:
+        xpu:
+          extra_args:
+            - "--enforce-eager"
+
+      strategy_overrides: {}
+
+      guide: |
+        ## Overview
+
+        Nemotron-3-Nano-4B is the smallest member of the Nemotron-3 hybrid-Mamba family.
+        It's tuned for low-latency reasoning, tool calling, and edge deployments — DGX Spark
+        and Jetson Thor are both supported alongside standard Hopper/Blackwell servers.
+
+        ## Prerequisites
+
+        - Hardware: 1x H100/H200/B200, DGX Spark, Jetson Thor, or Intel Arc Pro B60/B70
+        - vLLM >= 0.11.2 (0.28.0 recommended)
+        - Docker with NVIDIA Container Toolkit (recommended)
+
+        ### Pull Docker Image
+
+        ```bash
+        docker pull --platform linux/amd64 vllm/vllm-openai:v0.28.0
+        ```
+
+        Jetson Thor:
+
+        ```bash
+        docker pull ghcr.io/nvidia-ai-iot/vllm:latest-jetson-thor
+        ```
+
+        Intel XPU (B60 / B70):
+
+        ```bash
+        docker pull vllm/vllm-openai-xpu:latest
+        ```
+
+        ## Launch commands
+
+        BF16:
+
+        ```bash
+        wget https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/resolve/main/nano_v3_reasoning_parser.py
+
+        vllm serve nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16 \
+          --trust-remote-code \
+          --async-scheduling \
+          --max-model-len 262144 \
+          --tensor-parallel-size 1 \
+          --enable-auto-tool-choice \
+          --tool-call-parser qwen3_coder \
+          --reasoning-parser-plugin nano_v3_reasoning_parser.py \
+          --reasoning-parser nano_v3
+        ```
+
+        FP8:
+
+        ```bash
+        vllm serve nvidia/NVIDIA-Nemotron-3-Nano-4B-FP8 \
+          --trust-remote-code \
+          --async-scheduling \
+          --kv-cache-dtype fp8 \
+          --tensor-parallel-size 1
+        ```
+
+        ### Intel XPU (B60, B70)
+
+        Validated on 1× Intel Arc Pro B60 / B70 (B60 24 GB, B70 32 GB per card) with the
+        official vLLM XPU image `vllm/vllm-openai-xpu:latest`.
+
+        BF16:
+        ```bash
+        docker run --device /dev/dri \
+          -v /dev/dri/by-path:/dev/dri/by-path --shm-size=16g \
+          --privileged --ipc=host -p 8000:8000 \
+          -v ~/.cache/huggingface:/root/.cache/huggingface \
+          vllm/vllm-openai-xpu:latest \
+          nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16 \
+          --trust-remote-code \
+          --async-scheduling \
+          --kv-cache-dtype auto \
+          --tensor-parallel-size 1 \
+          --enforce-eager \
+          --enable-auto-tool-choice \
+          --tool-call-parser qwen3_coder \
+          --reasoning-parser-plugin nano_v3_reasoning_parser.py \
+          --reasoning-parser nano_v3 \
+          --max-model-len 8192
+        ```
+
+        FP8:
+        ```bash
+        docker run --device /dev/dri \
+          -v /dev/dri/by-path:/dev/dri/by-path --shm-size=16g \
+          --privileged --ipc=host -p 8000:8000 \
+          -v ~/.cache/huggingface:/root/.cache/huggingface \
+          vllm/vllm-openai-xpu:latest \
+          nvidia/NVIDIA-Nemotron-3-Nano-4B-FP8 \
+          --trust-remote-code \
+          --async-scheduling \
+          --kv-cache-dtype fp8 \
+          --tensor-parallel-size 1 \
+          --enforce-eager \
+          --max-model-len 8192
+        ```
+
+        ## Benchmarking
+
+        ```bash
+        vllm bench serve \
+          --model nvidia/NVIDIA-Nemotron-3-Nano-4B-FP8 \
+          --trust-remote-code \
+          --dataset-name random \
+          --random-input-len 1024 --random-output-len 1024 \
+          --num-warmups 20 \
+          --ignore-eos \
+          --max-concurrency 256 \
+          --num-prompts 1024
+        ```
+
+        ## References
+
+        - [Nemotron-3-Nano-4B-BF16](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16)
+        - [Nemotron-3-Nano-4B-FP8](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-FP8)
 
 tracking:
   status: live
