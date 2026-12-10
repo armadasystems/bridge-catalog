@@ -1,0 +1,36 @@
+snapshot_date: '2026-12-10'
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+path: recipes/models/openai/gpt-oss-20b.yaml
+sha256: 0a47cf3213b44f75bf81ae6750256845a1424d2bfa21b965098c2b66ed231637
+upstream:
+  model:
+    min_vllm_version: 0.10.1
+launched_on: []
+v1_recipe:
+  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  path: recipes/models/openai/gpt-oss-20b.yaml
+  sha256: 2987b8d8b36a975b903edd0f79e451181ced68c37a77d059d5bcd4e8cc2221ce
+  upstream_commit_date: '2026-11-14'
+  retrieved: '2026-12-07'
+recommendations:
+  toolCallParser: openai
+  reasoningParser: openai_gptoss
+  maxPositionEmbeddings: 131072
+  flags:
+  - --tool-call-parser
+  - openai
+  - --reasoning-parser
+  - openai_gptoss
+  - --enable-auto-tool-choice
+serve:
+  dType:
+  - auto
+  - bfloat16
+  - float
+  - float16
+  - float32
+  - half

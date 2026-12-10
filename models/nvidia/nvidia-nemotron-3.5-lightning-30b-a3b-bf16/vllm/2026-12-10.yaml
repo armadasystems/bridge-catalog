@@ -1,0 +1,45 @@
+snapshot_date: '2026-12-10'
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+path: recipes/models/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.yaml
+sha256: ccca244929dc0c6a498b181286bb3c7e4bbed7e6e54b945bf533e1f3ec8eb7bc
+upstream:
+  model:
+    min_vllm_version: 0.27.1
+    docker_image: vllm/vllm-openai:v0.28.0
+  variants:
+    default:
+      hardware_overrides:
+        dgx_spark_gb10:
+          docker_image: vllm/vllm-openai:nightly
+launched_on: []
+v1_recipe:
+  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  path: recipes/models/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.yaml
+  sha256: 50ca0b660a9468b893ba976055847849e8a5fba0b0e258a8edc0f348d792ca36
+  upstream_commit_date: '2026-11-14'
+  retrieved: '2026-12-07'
+variant: bf16
+recommendations:
+  toolCallParser: qwen3_coder
+  reasoningParser: nemotron_v3
+  maxPositionEmbeddings: 262144
+  flags:
+  - --mamba-backend
+  - flashinfer
+  - --enable-prefix-caching
+  - --max-num-batched-tokens
+  - '16384'
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - qwen3_coder
+  - --reasoning-parser
+  - nemotron_v3
+  - --moe-backend
+  - flashinfer_cutlass
+serve:
+  dType:
+  - auto

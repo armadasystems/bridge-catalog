@@ -1,8 +1,0 @@
-version: v0.34.0
-repo: vllm-project/vllm
-commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
-path: recipes/models/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16.yaml
-sha256: b43705b33ebca3927667ee697065b668179dacb7def71bf6bce2fd120057357d
-serve:
-  dType:
-  - auto

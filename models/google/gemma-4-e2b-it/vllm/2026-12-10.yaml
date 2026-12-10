@@ -1,0 +1,27 @@
+snapshot_date: '2026-12-10'
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+path: recipes/models/Google/gemma-4-E2B-it.yaml
+sha256: 27147d671b7caa90ed3ccb24d1e8344520ea1afd9f03c525e97efb26450172fd
+upstream:
+  model:
+    min_vllm_version: 0.19.1
+launched_on: []
+recommendations:
+  toolCallParser: gemma4
+  reasoningParser: gemma4
+  maxPositionEmbeddings: 131072
+  flags:
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - gemma4
+  - --chat-template
+  - examples/tool_chat_template_gemma4.jinja
+  - --reasoning-parser
+  - gemma4
+serve:
+  dType:
+  - auto

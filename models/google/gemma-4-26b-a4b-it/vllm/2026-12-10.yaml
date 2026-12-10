@@ -1,0 +1,40 @@
+snapshot_date: '2026-12-10'
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+path: recipes/models/Google/gemma-4-26B-A4B-it.yaml
+sha256: 03c568eb5fbe853892c708f7f174a0c98700a6dcb6b616984e245b2c8d0eac1e
+upstream:
+  model:
+    min_vllm_version: 0.25.0
+  variants:
+    nvidia_nvfp4:
+      hardware_overrides:
+        dgx_spark_gb10:
+          docker_image: eugr/spark-vllm:nightly-20260704
+          install:
+            pip: false
+launched_on: []
+v1_recipe:
+  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  path: recipes/models/Google/gemma-4-26B-A4B-it.yaml
+  sha256: b35ecfb1e74830af204d8fe7d46d58d3ef8e35b49f3ffc5203532d6c979abd1d
+  upstream_commit_date: '2026-11-14'
+  retrieved: '2026-12-07'
+recommendations:
+  toolCallParser: gemma4
+  reasoningParser: gemma4
+  maxPositionEmbeddings: 131072
+  flags:
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - gemma4
+  - --chat-template
+  - examples/tool_chat_template_gemma4.jinja
+  - --reasoning-parser
+  - gemma4
+serve:
+  dType:
+  - auto

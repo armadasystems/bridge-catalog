@@ -9,7 +9,7 @@ The canonical spelling stays in `huggingface.yaml` for links and serving.
 | --- | --- |
 | `huggingface.yaml` | Canonical repo ID, pinned commit, license, access, weight size, and checkpoint config. Keep `content` as the last block mapping. |
 | `armada.yaml` | Output filename, catalog text, sizing, research, launch evidence, and reviewed parser or license decisions. `v1Notes` and `v1Format` preserve output comments and formatting. |
-| `vllm/<release>.yaml` | Recipe repository, version, commit, path, SHA-256, optional variant, and serving settings. |
+| `vllm/<YYYY-MM-DD>.yaml` | vLLM recipe retrieval date, source pin, upstream version metadata, serving settings, and launch evidence. |
 
 `models/v1/` holds the generated Bridge files and is the directory read by
 Bridge and `scripts/export_catalog.py`. `armada.yaml` sets `catalog_filename`
@@ -55,14 +55,44 @@ set both overrides before building.
 
 ## Runtimes
 
-Keep runtime-specific files inside the checkpoint folder. `vllm/` holds
-vLLM recipe pins. A later PR will add `sglang/` and `nim/`.
+Keep runtime files in the checkpoint folder. The vLLM filename is the UTC
+date the recipe snapshot was retrieved. `snapshot_date` repeats that date
+inside the YAML. `source` has the same keys for every runtime.
+
+```yaml
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+```
+
+Quote dates in YAML. `upstream_commit_date` records the upstream commit's
+calendar date. For a registry image, `repo` is the registry path, `commit`
+is the image digest or release tag, and `upstream_commit_date` is the
+published date when available, otherwise `null`. The file also pins the
+recipe path and its SHA-256.
+
+`upstream` copies the recipe's version floors, optional nightly requirement,
+image references, and install overrides under their original field names.
+The schema has no maximum tested version. Keep `launched_on` empty until a
+real launch. A launch entry needs a `source` pointing to the log or test
+record. Add the launch date and version, commit, or image used. Include any
+observed serving settings in `settings`. Stable builds and nightlies can
+both be recorded. A copied upstream image is recipe guidance by itself.
+
+`recommendations` exposes the pinned recipe's parsers, context length, and
+flags to offline coverage. Build verifies both this mapping and `upstream`
+against the fetched recipe. The catalog's Bridge v1 projection retains its
+original embedded recipe when the main snapshot changed that recipe.
+`v1_recipe` records that older blob and its dates in the corresponding
+runtime file.
 
 ## Add a checkpoint
 
 Run `tools/add_model org/model` for a public Hugging Face checkpoint. The
 command creates a pinned `huggingface.yaml` and an `armada.yaml` draft. Supply
-`--recipe-path` to pin an upstream recipe for `v0.34.0`. The command takes
+`--recipe-path` to pin the current vLLM main recipe by retrieval date. The command takes
 the catalog location from the checkout containing the script.
 
 Intake reads architecture classes and `model_type` from `config.json`. It
@@ -103,26 +133,42 @@ the gate after review.
 
 ## Build and coverage
 
-Run `tools/build` to generate Bridge v1 for `v0.34.0`. Commit the source files
-with any generated changes. `tools/build --check` checks the tracked outputs
-for changes, missing files, or stale files. These commands use the dependencies
-in `scripts/requirements.txt`.
+Run `tools/build` to generate Bridge v1 and per-model source maps.
+Commit source files with any generated v1 changes. `tools/build --check`
+checks the tracked outputs for changes, missing files, or stale files.
+It also warns if a runtime source was retrieved more than
+`SOURCE_MAX_AGE_DAYS` days ago. The default in `scripts/build_models.py`
+is 30 days. These commands use `scripts/requirements.txt`.
 
 Run the tests with
 `uv run --isolated -q --python 3.12 --with-requirements scripts/requirements.txt --with tzdata==2026.6 python -m pytest scripts/tests -q`.
 PyArrow needs `tzdata` where the system has no time zone database.
 
-Run `tools/build --release v0.34.0 --coverage` to list configured, unsupported,
-missing, and research-required checkpoints. Set `targeted_releases` in
-`armada.yaml` to declare release intent. Coverage exits nonzero if a targeted
-release file is missing. Record a known incompatibility in
-`vllm/<release>.yaml` with `unsupported: true` and a nonempty `reason`.
+Run `tools/build --coverage` to list configured, unsupported, missing,
+and research-required checkpoints. It works offline. Use
+`--snapshot YYYY-MM-DD` with coverage to select another date.
+`tools/build --release v0.34.0 --coverage` is an alias for coverage of
+the default snapshot. Existing `targeted_releases: [v0.34.0]` entries
+still expect that snapshot. Use `targeted_snapshots` to declare other
+expected dates. Coverage exits nonzero if a targeted snapshot is missing.
+For a known incompatibility, put `unsupported: true` and a nonempty
+`reason` in the date-named file.
 
 ## Provenance
 
-Run `tools/build --provenance` to write a source map beside each built
-checkpoint at `provenance/v0.34.0.yaml`. `tools/build --check --provenance`
-checks the maps. Git ignores them. The builder fetches pinned recipes from
+Every build writes a source map beside each built checkpoint at
+`provenance/<YYYY-MM-DD>.yaml`. `tools/build --check --provenance`
+also checks the maps. Git ignores them.
+
+The maps and coverage list serving evidence with the source file and its
+dates. They rank checked launch evidence, template markers, recipe guidance,
+and model class in that order. A newer upstream date breaks ties within
+the same rank. Retrieval dates break remaining date ties. Coverage shows
+each disagreeing candidate. The source map also lists the inputs used in
+Bridge v1, including the pinned checkpoint or recipe for context, the
+catalog resource requirements, and any reviewed parser overrides.
+
+The builder fetches pinned recipes from
 GitHub, checks their SHA-256, and caches the verified bytes in
 `.cache/vllm-recipes/`. A populated cache supports offline builds. If checking
 a cached recipe fails, remove that cached file and rebuild to fetch it again.

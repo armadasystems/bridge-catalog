@@ -1,0 +1,36 @@
+snapshot_date: '2026-12-10'
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+path: recipes/models/Qwen/Qwen3.6-35B-A3B.yaml
+sha256: 0284d41edf5a56f50b53379d41262199e9d68e0841ee93b2c3f0d37822f142be
+upstream:
+  model:
+    min_vllm_version: 0.17.0
+  variants:
+    nvfp4:
+      min_vllm_version: 0.28.0
+      docker_image: vllm/vllm-openai:v0.28.0
+launched_on: []
+v1_recipe:
+  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  path: recipes/models/Qwen/Qwen3.6-35B-A3B.yaml
+  sha256: ff4b12c8e8e00fb42233ce0df8a43be2593f71fef72c1181e06e7de9b9501154
+  upstream_commit_date: '2026-11-14'
+  retrieved: '2026-12-07'
+recommendations:
+  toolCallParser: qwen3_coder
+  reasoningParser: qwen3
+  maxPositionEmbeddings: 262144
+  flags:
+  - --trust-remote-code
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - qwen3_coder
+  - --reasoning-parser
+  - qwen3
+serve:
+  dType:
+  - auto

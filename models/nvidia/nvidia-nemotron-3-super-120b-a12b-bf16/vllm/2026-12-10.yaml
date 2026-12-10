@@ -1,0 +1,39 @@
+snapshot_date: '2026-12-10'
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+path: recipes/models/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16.yaml
+sha256: 807d84e9abdca02c79f6d262cc30199fb8cfbe10c1a2cbee94d9da951c132f98
+upstream:
+  model:
+    min_vllm_version: 0.17.1
+launched_on: []
+v1_recipe:
+  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  path: recipes/models/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16.yaml
+  sha256: 8437665c8e908d60417303258c69057010f1547ffc24643ff54914992f071cfa
+  upstream_commit_date: '2026-11-14'
+  retrieved: '2026-12-07'
+recommendations:
+  toolCallParser: qwen3_coder
+  reasoningParser: nemotron_v3
+  maxPositionEmbeddings: 262144
+  flags:
+  - --trust-remote-code
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - qwen3_coder
+  - --reasoning-parser
+  - nemotron_v3
+  - --kv-cache-dtype
+  - fp8
+serve:
+  dType:
+  - auto
+  - bfloat16
+  - float
+  - float16
+  - float32
+  - half

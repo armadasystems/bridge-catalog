@@ -1,0 +1,31 @@
+snapshot_date: '2026-12-10'
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+path: recipes/models/mistralai/Mistral-Medium-3.5-128B.yaml
+sha256: b96017174bb8ff092710c99f1d5b750884e771864e9918b7035e05690e4e3f46
+upstream:
+  model:
+    min_vllm_version: 0.18.0
+launched_on: []
+recommendations:
+  toolCallParser: mistral
+  reasoningParser: mistral
+  maxPositionEmbeddings: 262144
+  flags:
+  - --tokenizer_mode
+  - mistral
+  - --config_format
+  - mistral
+  - --load_format
+  - mistral
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - mistral
+  - --reasoning-parser
+  - mistral
+serve:
+  dType:
+  - auto
