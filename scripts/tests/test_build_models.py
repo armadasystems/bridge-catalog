@@ -798,7 +798,11 @@ def test_build_writes_and_checks_per_field_provenance(catalog):
     assert provenance["fieldSources"]["logoUrl"] == f"{ORGANIZATIONS}#google.logoUrl"
     assert provenance["fieldSources"]["config.reasoningParser"] == "vllm.recipe parser flags"
     assert provenance["v1Serving"]["reasoningParser"]["source"]["upstream_commit_date"] == "2026-11-14"
-    assert provenance["servingEvidence"]["reasoningParser"][0]["source"]["retrieved"] == ACTIVE_SNAPSHOT
+    parsers = provenance["servingEvidence"]["reasoningParser"]
+    assert [(row["source"]["file"], row["source"]["retrieved"]) for row in parsers] == [
+        (str(GEMMA / SGLANG_PIN), SGLANG_PIN.stem),
+        (str(GEMMA / SNAPSHOT_PIN), ACTIVE_SNAPSHOT),
+    ]
     positions = provenance["servingEvidence"]["maxPositionEmbeddings"]
     assert positions[0]["value"] == 262144
     assert positions[0]["signal"] == "checkpoint config"
