@@ -1,4 +1,9 @@
 targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
+  sglang:
+    active: '2026-12-09'
 catalog_filename: gemma-4-12b-it.yaml
 catalog:
   name: "Gemma 4 12B IT"

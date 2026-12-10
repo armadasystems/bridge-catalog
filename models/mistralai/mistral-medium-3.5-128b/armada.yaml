@@ -1,4 +1,11 @@
 targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
+  sglang:
+    active: '2026-12-09'
+  nim:
+    active: '2.0.6-variant'
 catalog_filename: mistral-medium-3-5-128b.yaml
 catalog:
   name: "Mistral Medium 3.5 128B"

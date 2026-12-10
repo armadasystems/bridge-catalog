@@ -59,9 +59,24 @@ set both overrides before building.
 
 ## Runtimes
 
-Keep runtime files in the checkpoint folder. The vLLM filename is the UTC
-date the recipe snapshot was retrieved. `snapshot_date` repeats that date
-inside the YAML. `source` has the same keys for every runtime.
+Keep runtime files in the checkpoint folder. Each file holds one snapshot.
+The vLLM filename is the UTC date the recipe was retrieved.
+`snapshot_date` repeats that date inside the YAML. Set the active filename
+stem in `armada.yaml` and quote it.
+
+```yaml
+runtimes:
+  vllm:
+    active: '2026-12-07'
+  sglang:
+    active: '2026-12-09'
+  nim:
+    active: '2.1.7'
+```
+
+The builder reads only the active pin for each runtime and fails if the
+corresponding file is missing. Keep newer pins alongside the active file
+when the source bytes change. `source` has the same keys for every runtime.
 
 ```yaml
 source:
@@ -78,7 +93,8 @@ published date when available, otherwise `null`. The file also pins the
 recipe path and its SHA-256.
 
 `upstream` copies the recipe's version floors, optional nightly requirement,
-image references, and install overrides under their original field names.
+image references, install overrides, hardware status, and serve flags under
+their original field names.
 The schema has no maximum tested version. Keep `launched_on` empty until a
 real launch. A launch entry needs a `source` pointing to the log or test
 record. Add the launch date and version, commit, or image used. Include any
@@ -86,11 +102,11 @@ observed serving settings in `settings`. Stable builds and nightlies can
 both be recorded. A copied upstream image is recipe guidance by itself.
 
 `recommendations` exposes the pinned recipe's parsers, context length, and
-flags to offline coverage. Build verifies both this mapping and `upstream`
-against the fetched recipe. The catalog's Bridge v1 projection retains its
-original embedded recipe when the main snapshot changed that recipe.
-`v1_recipe` records that older blob and its dates in the corresponding
-runtime file.
+flags to offline coverage. `recipeContextLength` cites the vLLM recipe.
+`maxPositionEmbeddings` cites the pinned checkpoint config when it
+specifies a text position limit. Each key has a citation in
+`recommendation_sources`. Build verifies the values and citations against
+the active recipe and the checkpoint config.
 
 `huggingface.yaml` keeps source IDs in `ids`. Set `ids.huggingface` to the
 canonical `repo` value, including case. When there is a NIM, set
@@ -127,9 +143,9 @@ bytes. Launch evidence requires a separate test.
 
 Run `tools/add_model org/model` for a public Hugging Face checkpoint. The
 command creates a pinned `huggingface.yaml` with `ids.huggingface` and an
-`armada.yaml` draft. Supply
-`--recipe-path` to pin the current vLLM main recipe by retrieval date. The command takes
-the catalog location from the checkout containing the script.
+`armada.yaml` draft. Supply `--recipe-path` to pin the current vLLM main
+recipe by retrieval date and set its active pointer. The command takes the
+catalog location from the checkout containing the script.
 
 Intake reads architecture classes and `model_type` from `config.json`. It
 checks the pinned chat template for tool-call and reasoning markers and
@@ -176,7 +192,7 @@ It also warns if a runtime source was retrieved more than
 `SOURCE_MAX_AGE_DAYS` days ago. The default in `scripts/build_models.py`
 is 30 days. These commands use `scripts/requirements.txt`.
 
-Both commands validate the runtime files and compare pins against raw upstream
+Both commands validate the active runtime files and compare pins against raw upstream
 bytes or cached copies. The builder allows `raw.githubusercontent.com` for the
 vLLM and SGLang repositories and `api.ngc.nvidia.com` for NIM. Fetches reject
 redirects. Offline builds use the cached bytes in `.cache/vllm-recipes/`,
@@ -188,12 +204,14 @@ Run the tests with
 PyArrow needs `tzdata` where the system has no time zone database.
 
 Run `tools/build --coverage` to list configured, unsupported, missing,
-and research-required checkpoints, with a column for each runtime. It works offline. Use
-`--snapshot YYYY-MM-DD` with coverage to select another date.
-`tools/build --release v0.34.0 --coverage` is an alias for coverage of
-the default snapshot. Existing `targeted_releases: [v0.34.0]` entries
-still expect that snapshot. Use `targeted_snapshots` to declare other
-expected dates. Coverage exits nonzero if a targeted snapshot is missing.
+and research-required checkpoints. It works offline. The runtime table
+flags inactive SGLang and NIM pins. Coverage lists newer inactive vLLM
+pins and changes in the newest pin's version floors, nightly requirements,
+Docker images, hardware status, and serve flags. Use
+`--snapshot YYYY-MM-DD` with coverage to inspect entries on one date.
+`tools/build --release v0.34.0 --coverage` is an alias for active coverage.
+Use `targeted_snapshots` to declare dates expected in date-filtered coverage.
+Coverage exits nonzero if a targeted snapshot is missing.
 For a known incompatibility, put `unsupported: true` and a nonempty
 `reason` in the date-named file.
 

@@ -1,0 +1,81 @@
+snapshot_date: '2026-12-07'
+source:
+  repo: vllm-project/vllm
+  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  upstream_commit_date: '2026-11-14'
+  retrieved: '2026-12-07'
+path: recipes/models/openai/gpt-oss-20b.yaml
+sha256: 2987b8d8b36a975b903edd0f79e451181ced68c37a77d059d5bcd4e8cc2221ce
+upstream:
+  meta:
+    hardware:
+      h100: verified
+      h200: verified
+      b200: verified
+      mi300x: verified
+      mi325x: verified
+      mi355x: verified
+      arc_pro_b60: verified
+      arc_pro_b70: verified
+      xeon6: verified
+  model:
+    min_vllm_version: 0.10.1
+    base_args: []
+  hardware_overrides:
+    cpu:
+      extra_args:
+      - --max-num-batched-tokens
+      - '16384'
+      - --gpu-memory-utilization
+      - '0.8'
+    amd:
+      extra_args:
+      - --attention-backend
+      - ROCM_AITER_UNIFIED_ATTN
+      - -cc.pass_config.fuse_rope_kvcache=True
+      - -cc.use_inductor_graph_partition=True
+      - --block-size=64
+  features:
+    tool_calling:
+      args:
+      - --tool-call-parser
+      - openai
+      - --enable-auto-tool-choice
+    spec_decoding:
+      args:
+      - --speculative-config
+      - '{"model": "RedHatAI/gpt-oss-20b-speculator.eagle3", "num_speculative_tokens": 3, "method": "eagle3"}'
+  variants:
+    default:
+      supported_hardware:
+      - h100
+      - h200
+      - b200
+      - mi300x
+      - mi325x
+      - mi355x
+      - arc_pro_b60
+      - arc_pro_b70
+      - xeon6
+launched_on: []
+recommendations:
+  toolCallParser: openai
+  recipeContextLength: 131072
+  maxPositionEmbeddings: 131072
+  flags:
+  - --tool-call-parser
+  - openai
+  - --enable-auto-tool-choice
+recommendation_sources:
+  toolCallParser: recipes/models/openai/gpt-oss-20b.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.tool_calling.args
+  recipeContextLength: recipes/models/openai/gpt-oss-20b.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.context_length
+  maxPositionEmbeddings: ../huggingface.yaml#content.max_position_embeddings
+  flags: recipes/models/openai/gpt-oss-20b.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.tool_calling.args
+serve:
+  dType:
+  - auto
+  - bfloat16
+  - float
+  - float16
+  - float32
+  - half

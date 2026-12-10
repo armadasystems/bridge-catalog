@@ -7,26 +7,178 @@ source:
 path: recipes/models/Google/gemma-4-26B-A4B-it.yaml
 sha256: 03c568eb5fbe853892c708f7f174a0c98700a6dcb6b616984e245b2c8d0eac1e
 upstream:
+  meta:
+    hardware:
+      h100: verified
+      h200: verified
+      mi300x: verified
+      mi325x: verified
+      mi355x: verified
+      trillium: verified
+      ironwood: verified
+      xeon6: verified
+      dgx_spark_gb10: verified
+      dgx_station_gb300: verified
+      rtx_pro_6000: verified
+      rtx_5090: verified
+      arc_pro_b60: verified
+      arc_pro_b70: verified
   model:
     min_vllm_version: 0.25.0
+    base_args: []
+  hardware_overrides:
+    xpu:
+      extra_args:
+      - --attention-backend
+      - flash_attn
+      - --trust-remote-code
+      - --gpu-memory-utilization
+      - '0.9'
+      - --no-enable-prefix-caching
+      - --max-num-batched-tokens
+      - '8192'
+      - --max-model-len
+      - '5120'
+      - --tensor-parallel-size
+      - '4'
+  features:
+    tool_calling:
+      args:
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - gemma4
+      - --chat-template
+      - examples/tool_chat_template_gemma4.jinja
+    reasoning:
+      args:
+      - --reasoning-parser
+      - gemma4
+    text_only:
+      args:
+      - --language-model-only
+    spec_decoding:
+      modes:
+        mtp:
+          args:
+          - --speculative-config
+          - '{"model":"google/gemma-4-26B-A4B-it-assistant","num_speculative_tokens":4}'
+        eagle3:
+          args:
+          - --speculative-config
+          - '{"model": "RedHatAI/gemma-4-26B-A4B-it-speculator.eagle3", "num_speculative_tokens": 3, "method": "eagle3"}'
   variants:
+    default:
+      supported_hardware:
+      - h100
+      - h200
+      - mi300x
+      - mi325x
+      - mi355x
+      - trillium
+      - ironwood
+      - xeon6
+      - dgx_spark_gb10
+      - dgx_station_gb300
+      - rtx_pro_6000
+      - rtx_5090
+      - arc_pro_b60
+      - arc_pro_b70
+    fp8:
+      supported_hardware:
+      - h100
+      - h200
+      - dgx_spark_gb10
+      - dgx_station_gb300
+      - rtx_pro_6000
+      - rtx_5090
+      extra_args:
+      - --kv-cache-dtype
+      - fp8
+      hardware_overrides:
+        rtx_5090:
+          extra_args:
+          - --max-model-len
+          - '131072'
+          - --max-num-seqs
+          - '1'
+    nvfp4:
+      supported_hardware:
+      - dgx_spark_gb10
+      - dgx_station_gb300
+      - rtx_pro_6000
+      - rtx_5090
+      extra_args:
+      - --kv-cache-dtype
+      - fp8
+      hardware_overrides:
+        rtx_5090:
+          extra_args:
+          - --max-num-batched-tokens
+          - '4096'
+          - --max-num-seqs
+          - '4'
     nvidia_nvfp4:
+      supported_hardware:
+      - dgx_spark_gb10
+      - dgx_station_gb300
+      - rtx_pro_6000
       hardware_overrides:
         dgx_spark_gb10:
           docker_image: eugr/spark-vllm:nightly-20260704
           install:
             pip: false
+          extra_args:
+          - --gpu-memory-utilization
+          - '0.8'
+          - --max-model-len
+          - '262144'
+          - --max-num-seqs
+          - '8'
+          - --max-num-batched-tokens
+          - '8192'
+          - --enable-prefix-caching
+          - --load-format
+          - fastsafetensors
+        dgx_station_gb300:
+          extra_args:
+          - --max-model-len
+          - '262144'
+          - --max-num-seqs
+          - '64'
+          - --max-num-batched-tokens
+          - '8192'
+          - --enable-chunked-prefill
+          - --enable-prefix-caching
+          - --load-format
+          - fastsafetensors
+        rtx_pro_6000:
+          extra_args:
+          - --max-model-len
+          - '262144'
+          - --max-num-seqs
+          - '8'
+          - --max-num-batched-tokens
+          - '8192'
+          - --enable-prefix-caching
+          - --load-format
+          - fastsafetensors
+        rtx_5090:
+          extra_args:
+          - --kv-cache-dtype
+          - fp8
+          - --max-num-batched-tokens
+          - '4096'
+          - --enable-prefix-caching
+          - --enable-chunked-prefill
+          - --async-scheduling
+          - --max-num-seqs
+          - '4'
 launched_on: []
-v1_recipe:
-  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
-  path: recipes/models/Google/gemma-4-26B-A4B-it.yaml
-  sha256: b35ecfb1e74830af204d8fe7d46d58d3ef8e35b49f3ffc5203532d6c979abd1d
-  upstream_commit_date: '2026-11-14'
-  retrieved: '2026-12-07'
 recommendations:
   toolCallParser: gemma4
   reasoningParser: gemma4
-  maxPositionEmbeddings: 131072
+  recipeContextLength: 131072
+  maxPositionEmbeddings: 262144
   flags:
   - --enable-auto-tool-choice
   - --tool-call-parser
@@ -35,6 +187,12 @@ recommendations:
   - examples/tool_chat_template_gemma4.jinja
   - --reasoning-parser
   - gemma4
+recommendation_sources:
+  toolCallParser: recipes/models/Google/gemma-4-26B-A4B-it.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#features.tool_calling.args
+  reasoningParser: recipes/models/Google/gemma-4-26B-A4B-it.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#features.reasoning.args
+  recipeContextLength: recipes/models/Google/gemma-4-26B-A4B-it.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#model.context_length
+  maxPositionEmbeddings: ../huggingface.yaml#content.text_config.max_position_embeddings
+  flags: recipes/models/Google/gemma-4-26B-A4B-it.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#features.tool_calling.args, features.reasoning.args
 serve:
   dType:
   - auto

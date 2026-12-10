@@ -1,4 +1,9 @@
 targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
+  nim:
+    active: '1.12'
 catalog_filename: phi-4-mini-instruct.yaml
 catalog:
   name: "Phi-4 Mini Instruct"

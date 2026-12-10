@@ -1,4 +1,11 @@
 targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
+  sglang:
+    active: '2026-12-09'
+  nim:
+    active: '2.1.7'
 catalog_filename: nvidia-nemotron-3-super-120b-a12b-bf16.yaml
 catalog:
   name: NVIDIA Nemotron 3 Super 120B A12B (BF16)

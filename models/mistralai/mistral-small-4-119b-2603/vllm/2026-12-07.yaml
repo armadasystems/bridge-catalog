@@ -1,0 +1,66 @@
+snapshot_date: '2026-12-07'
+source:
+  repo: vllm-project/vllm
+  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  upstream_commit_date: '2026-11-14'
+  retrieved: '2026-12-07'
+path: recipes/models/mistralai/Mistral-Small-4-119B-2603.yaml
+sha256: 26834c0f419a438884847d881db3cf7a9d5af7c739baa2c9b305d84df143214e
+upstream:
+  model:
+    min_vllm_version: 0.20.0
+    base_args:
+    - --max-model-len
+    - '262144'
+  hardware_overrides:
+    amd:
+      extra_args:
+      - --no-enable-prefix-caching
+  features:
+    tool_calling:
+      args:
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - mistral
+    reasoning:
+      args:
+      - --reasoning-parser
+      - mistral
+    spec_decoding:
+      modes:
+        eagle:
+          args:
+          - --speculative-config
+          - '{"model":"mistralai/Mistral-Small-4-119B-2603-eagle","num_speculative_tokens":3,"method":"eagle","max_model_len":"65536"}'
+        dspark:
+          args:
+          - --speculative-config
+          - '{"model": "RedHatAI/Mistral-Small-4-119B-2603-speculator.dspark", "num_speculative_tokens": 7, "method": "dspark"}'
+        dflash:
+          args:
+          - --speculative-config
+          - '{"model": "RedHatAI/Mistral-Small-4-119B-2603.dflash", "num_speculative_tokens": 7, "method": "dflash"}'
+launched_on: []
+recommendations:
+  toolCallParser: mistral
+  reasoningParser: mistral
+  recipeContextLength: 262144
+  maxPositionEmbeddings: 1048576
+  flags:
+  - --max-model-len
+  - '262144'
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - mistral
+  - --reasoning-parser
+  - mistral
+recommendation_sources:
+  toolCallParser: recipes/models/mistralai/Mistral-Small-4-119B-2603.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.tool_calling.args
+  reasoningParser: recipes/models/mistralai/Mistral-Small-4-119B-2603.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.reasoning.args
+  recipeContextLength: recipes/models/mistralai/Mistral-Small-4-119B-2603.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.context_length
+  maxPositionEmbeddings: ../huggingface.yaml#content.text_config.max_position_embeddings
+  flags: recipes/models/mistralai/Mistral-Small-4-119B-2603.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.base_args, features.tool_calling.args, features.reasoning.args
+serve:
+  dType:
+  - auto
+  contextSource: recipeContextLength
