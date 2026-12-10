@@ -1,0 +1,91 @@
+snapshot_date: '2026-12-07'
+source:
+  repo: vllm-project/vllm
+  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  upstream_commit_date: '2026-11-14'
+  retrieved: '2026-12-07'
+path: recipes/models/meta-models/Muse-Glimmer-30B.yaml
+sha256: bb52b60ab42a71ac9b063d96afd6d9016d125c00ef572d16289ac09ce54efa76
+upstream:
+  meta:
+    hardware:
+      gb300: verified
+      dgx_spark_gb10: verified
+      mi300x: verified
+      mi325x: verified
+      mi355x: verified
+      arc_pro_b60: verified
+      arc_pro_b70: verified
+      rtx_5090: verified
+      rtx_5090_2x: verified
+  model:
+    min_vllm_version: 0.28.0
+    docker_image: vllm/vllm-openai:v0.28.0
+    install:
+      docker:
+        note: 'Recommended: the pinned image ships all dependencies'
+    base_args:
+    - --generation-config
+    - auto
+  hardware_overrides:
+    amd:
+      extra_args: []
+    xpu:
+      extra_args:
+      - --enforce-eager
+  features:
+    tool_calling:
+      args:
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - muse_glimmer
+    reasoning:
+      args:
+      - --reasoning-parser
+      - muse_glimmer
+    spec_decoding:
+      args:
+      - --max-num-seqs
+      - '32'
+      - --speculative-config
+      - '{"method": "dflash", "model": "meta-models/Muse-Glimmer-30B-assistant", "num_speculative_tokens": 15}'
+      hardware:
+        rtx_5090: unsupported
+  variants:
+    default:
+      hardware_overrides:
+        mi300x:
+          extra_args:
+          - --attention-backend
+          - ROCM_AITER_FA
+        mi325x:
+          extra_args:
+          - --attention-backend
+          - ROCM_AITER_FA
+        mi355x:
+          extra_args:
+          - --attention-backend
+          - ROCM_AITER_FA
+launched_on: []
+recommendations:
+  toolCallParser: muse_glimmer
+  reasoningParser: muse_glimmer
+  recipeContextLength: 131072
+  maxPositionEmbeddings: 131072
+  flags:
+  - --generation-config
+  - auto
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - muse_glimmer
+  - --reasoning-parser
+  - muse_glimmer
+recommendation_sources:
+  toolCallParser: recipes/models/meta-models/Muse-Glimmer-30B.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.tool_calling.args
+  reasoningParser: recipes/models/meta-models/Muse-Glimmer-30B.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.reasoning.args
+  recipeContextLength: recipes/models/meta-models/Muse-Glimmer-30B.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.context_length
+  maxPositionEmbeddings: ../huggingface.yaml#content.text_config.max_position_embeddings
+  flags: recipes/models/meta-models/Muse-Glimmer-30B.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.base_args, features.tool_calling.args, features.reasoning.args
+serve:
+  dType:
+  - auto

@@ -1,0 +1,96 @@
+snapshot_date: '2026-12-10'
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+path: recipes/models/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16.yaml
+sha256: d26842d6231f5846fd9316625a2c4da3af804dacef474508cf4a13ed4a47a7bf
+upstream:
+  meta:
+    hardware:
+      h100: verified
+      h200: verified
+      b200: verified
+      arc_pro_b60: verified
+      arc_pro_b70: verified
+  model:
+    min_vllm_version: 0.11.2
+    base_args:
+    - --trust-remote-code
+    - --async-scheduling
+  hardware_overrides:
+    xpu:
+      extra_args:
+      - --enforce-eager
+  features:
+    tool_calling:
+      args:
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - qwen3_coder
+    reasoning:
+      args:
+      - --reasoning-parser-plugin
+      - nano_v3_reasoning_parser.py
+      - --reasoning-parser
+      - nano_v3
+  variants:
+    default:
+      extra_args:
+      - --kv-cache-dtype
+      - auto
+      hardware_overrides:
+        arc_pro_b60:
+          extra_args:
+          - --max-model-len
+          - '8192'
+        arc_pro_b70:
+          extra_args:
+          - --max-model-len
+          - '8192'
+    fp8:
+      extra_args:
+      - --kv-cache-dtype
+      - fp8
+      hardware_overrides:
+        arc_pro_b60:
+          extra_args:
+          - --max-model-len
+          - '8192'
+        arc_pro_b70:
+          extra_args:
+          - --max-model-len
+          - '8192'
+launched_on: []
+recommendations:
+  toolCallParser: qwen3_coder
+  reasoningParser: nano_v3
+  recipeContextLength: 262144
+  maxPositionEmbeddings: 262144
+  flags:
+  - --trust-remote-code
+  - --async-scheduling
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - qwen3_coder
+  - --reasoning-parser-plugin
+  - nano_v3_reasoning_parser.py
+  - --reasoning-parser
+  - nano_v3
+  - --kv-cache-dtype
+  - auto
+recommendation_sources:
+  toolCallParser: recipes/models/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#features.tool_calling.args
+  reasoningParser: recipes/models/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#features.reasoning.args
+  recipeContextLength: recipes/models/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#model.context_length
+  maxPositionEmbeddings: ../huggingface.yaml#content.max_position_embeddings
+  flags: recipes/models/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#model.base_args, features.tool_calling.args, features.reasoning.args, variants.default.extra_args
+serve:
+  dType:
+  - auto
+  - bfloat16
+  - float
+  - float16
+  - float32
+  - half

@@ -1,0 +1,10 @@
+evidence:
+- https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/gemma4.py#L422-L510
+- https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/gemma4_unified.py#L298-L304
+architectures:
+  Gemma4ForConditionalGeneration: &gemma4
+    byLayerType:
+      sliding_attention: The per-layer window uses the checkpoint's sliding_window value.
+      full_attention: The layer has no per-layer sliding window.
+    sharedLayers: The last num_kv_shared_layers layers reuse KV from the latest earlier non-sharing layer of their attention type.
+  Gemma4UnifiedForConditionalGeneration: *gemma4

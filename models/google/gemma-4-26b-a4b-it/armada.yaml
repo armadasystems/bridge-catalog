@@ -1,0 +1,64 @@
+targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
+catalog_filename: gemma-4-26b-a4b-it.yaml
+catalog:
+  name: "Gemma 4 26B A4B IT"
+  description: A 25.2B parameter Gemma 4 Mixture-of-Experts model with 3.8B active parameters, for fast text generation,
+    coding and reasoning over text and image input, with a 262,144-token context window.
+  type: text-generation
+  version: 1.0.0
+  tags:
+  - vision
+  - video
+  - tool-calling
+  - reasoning
+  - moe
+  - staff-pick
+  - text
+  - chat
+  resourceRequirements:
+    minRequiredRamInGb: 16
+    minRequiredVramInGb: 67
+    requiredDiscSizeInGb: 53
+  tracking:
+    status: in-progress
+research:
+  makerCountry: United States
+  makerRegion: North America
+  sovereignAligned: true
+  sovereignReason: Google is based in the United States, and the weights use Apache 2.0, an open licence. Provisional
+    check, not a sovereignty certification.
+  makerEvidence: https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm
+  launchEvidence:
+    date: '2026-12-06'
+    image: vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+    gpuCount: 2
+    gpuType: H100
+    checkpointRevisionPrefix: 4d7ae498
+    parsers:
+      toolCallParser: gemma4
+    runs:
+      - readySeconds: 248
+        chat: pass
+        toolCall: pass
+        configuration: gemma4 tool parser without a chat template flag
+  testedImages:
+    h100: vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+v1Format:
+  recipeCopied: '2026-12-07'
+v1Notes: |
+  Evidence (read 6 Dec 2026):
+    weights and config: https://huggingface.co/google/gemma-4-26B-A4B-it/tree/4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    tags: config.json sets vision_config and video_token_id (audio_config is null); moe: config.json lists 128 experts; tool-calling only where toolCallParser is set below
+    reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/Google/gemma-4-26B-A4B-it.yaml
+    toolCallParser gemma4: launch-tested on vllm/vllm-openai:v0.34.0, Dec 2026: tool call parsed with the gemma4 parser and no --chat-template flag
+      (the v0.34.0 recipe adds --chat-template examples/tool_chat_template_gemma4.jinja; not needed in our test)
+      launch setup: 2 x H100 80 GB (tensor parallel 2), --max-model-len 32768, --gpu-memory-utilization 0.81, --max-num-seqs 256, other flags as Bridge renders them; one short chat and one tool call
+    minRequiredVramInGb = ceil((weights 48.067 + RoPE 0.375 + activation 2.241 + non-torch 0.51
+      + KV for one 262144-token request 8.323) GiB / 0.90) = 67
+      weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
+    requiredDiscSizeInGb = ceil(shard GiB 48.067 x 1.1)
+  Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+    non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification

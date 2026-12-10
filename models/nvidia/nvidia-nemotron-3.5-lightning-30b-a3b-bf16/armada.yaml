@@ -1,0 +1,62 @@
+targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
+catalog_filename: nvidia-nemotron-3-5-lightning-30b-a3b-bf16.yaml
+catalog:
+  name: "NVIDIA Nemotron 3.5 Lightning 30B A3B (BF16)"
+  description: A 30B parameter Mixture-of-Experts model with 3B active parameters, for building specialized AI
+    agents and for fine-tuning, with its default 262,144-token context window.
+  type: text-generation
+  version: 1.0.0
+  tags:
+  - tool-calling
+  - reasoning
+  - moe
+  - staff-pick
+  - text
+  - chat
+  resourceRequirements:
+    minRequiredRamInGb: 16
+    minRequiredVramInGb: 74
+    requiredDiscSizeInGb: 68
+  tracking:
+    status: in-progress
+research:
+  makerCountry: United States
+  makerRegion: North America
+  sovereignAligned: true
+  sovereignReason: NVIDIA is based in the United States, and the weights use OpenMDW 1.1, an open licence. Provisional
+    check, not a sovereignty certification.
+  makerEvidence: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm
+  launchEvidence:
+    date: '2026-12-06'
+    image: vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+    gpuCount: 2
+    gpuType: H100
+    checkpointRevisionPrefix: a9904d24
+    runs:
+      - readySeconds: 262
+        chat: pass
+        toolCall: pass
+        configuration: qwen3_coder tool parser
+  testedImages:
+    h100: vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+v1Format:
+  recipeCopied: '2026-12-07'
+v1Notes: |
+  Evidence (read 6 Dec 2026):
+    weights and config: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/tree/a9904d24bcc1d289a1950fa9d2b978c47cf903b9
+    tags: config.json has no vision or audio sub-config; moe: config.json lists 128 experts; tool-calling only where toolCallParser is set below
+    toolCallParser / reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.yaml
+    launch-tested on vLLM 0.34.0, Dec 2026: starts on vllm/vllm-openai:v0.34.0, clean chat answer, tool call parsed
+      launch setup: 2 x H100 80 GB (tensor parallel 2), --max-model-len 32768, --gpu-memory-utilization 0.81, --max-num-seqs 256, other flags as Bridge renders them; one short chat and one tool call
+    maxPositionEmbeddings 262144: the checkpoint default (config.json max_position_embeddings) and the v0.34.0 recipe
+      context_length (L25); the card says up to 1M tokens and 256K for a single H100 (card L53); 1M (recipe long_context,
+      L98-104) is not offered here
+    minRequiredVramInGb = ceil((weights 61.307 + RoPE 0.0 + activation 1.957 + non-torch 0.25
+      + KV for one 262144-token request 3.07) GiB / 0.90) = 74
+      weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
+    requiredDiscSizeInGb = ceil(shard GiB 61.307 x 1.1)
+  Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+    non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification

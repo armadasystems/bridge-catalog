@@ -1,0 +1,50 @@
+targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
+catalog_filename: mistral-medium-3-5-128b.yaml
+catalog:
+  name: "Mistral Medium 3.5 128B"
+  description: Mistral AI's 128B dense model with image input, tool calling and reasoning, in native FP8 with
+    a 262,144-token context window.
+  type: text-generation
+  version: 1.0.0
+  tags:
+  - vision
+  - tool-calling
+  - reasoning
+  - dense
+  - staff-pick
+  - text
+  - chat
+  resourceRequirements:
+    minRequiredRamInGb: 16
+    minRequiredVramInGb: 243
+    requiredDiscSizeInGb: 137
+  tracking:
+    status: in-progress
+research:
+  makerCountry: France
+  makerRegion: Europe
+  sovereignAligned: true
+  sovereignReason: Mistral is based in France, and the weights use a modified MIT licence that gives no rights
+    to a company with more than 20 million in monthly revenue. Provisional check, not a sovereignty certification.
+v1Format:
+  recipeCopied: '2026-12-07'
+v1Notes: |
+  Evidence (read 7 Dec 2026):
+    weights and config: https://huggingface.co/mistralai/Mistral-Medium-3.5-128B/tree/ff62230e1c990bdf05bbf6efa1c73fefe094ebf4
+    added 7 Dec 2026
+    architecture in vLLM v0.34.0: the repo has consolidated*.safetensors and params.json, so vLLM loads the Mistral format
+      (vllm/transformers_utils/config.py L934-943, model_loader/default_loader.py L170-178); params.json maps to PixtralForConditionalGeneration (vllm/transformers_utils/configs/mistral.py L104-115), registered at registry.py L599; config.json's Mistral3ForConditionalGeneration is registered at L555
+    tags: config.json sets vision_config; dense: config.json lists no experts; tool-calling only where toolCallParser is set below
+    parsers: toolCallParser mistral and reasoningParser mistral from the vLLM v0.34.0 recipe: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/mistralai/Mistral-Medium-3.5-128B.yaml
+      both registered in vLLM v0.34.0 (vllm/tool_parsers/__init__.py L173, vllm/reasoning/__init__.py L139)
+    vLLM verified (recipe meta.hardware): mi300x; not launch-tested by us
+    single node: the recipe recommends 8 x H200, 8 x MI300X or 4 x B200 (variant default, vram_minimum_gb 154)
+    minRequiredVramInGb = ceil((weights 124.43 + RoPE 0.0 + activation 5.25 + non-torch 0.335
+      + KV for one 262144-token request 88.0) GiB / 0.90) = 243
+      weights = consolidated*.safetensors bytes at the pinned commit (the set vLLM loads); overhead and KV from a vLLM 0.33 reference calibrated on H100
+    requiredDiscSizeInGb = ceil(shard GiB 124.43 x 1.1): the 3 consolidated*.safetensors file(s); vLLM skips the duplicate model-*.safetensors set
+  Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+    non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification

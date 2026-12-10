@@ -1,0 +1,89 @@
+snapshot_date: '2026-12-10'
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+path: recipes/models/openai/gpt-oss-120b.yaml
+sha256: d74260eb772a6c651430dec077aab6d800ba7f9a782860b05a9eecd6bccbd3f2
+upstream:
+  meta:
+    hardware:
+      h100: verified
+      h200: verified
+      b200: verified
+      mi300x: verified
+      mi325x: verified
+      mi355x: verified
+      ironwood: verified
+      arc_pro_b70: verified
+  model:
+    min_vllm_version: 0.10.1
+    base_args: []
+  hardware_overrides:
+    blackwell:
+      extra_args:
+      - --quantization-config.moe.activation
+      - mxfp8
+    amd:
+      extra_args:
+      - --attention-backend
+      - ROCM_AITER_UNIFIED_ATTN
+      - -cc.pass_config.fuse_rope_kvcache=True
+      - -cc.use_inductor_graph_partition=True
+      - --block-size=64
+    xpu:
+      extra_args:
+      - --block-size
+      - '64'
+      - --enforce-eager
+      - --disable-sliding-window
+      - --no-enable-prefix-caching
+      - --max-model-len
+      - '9216'
+      - --max-num-batched-tokens
+      - '9216'
+      - --gpu-memory-utilization
+      - '0.9'
+  features:
+    tool_calling:
+      args:
+      - --tool-call-parser
+      - openai
+      - --reasoning-parser
+      - openai_gptoss
+      - --enable-auto-tool-choice
+    spec_decoding:
+      args:
+      - --speculative-config
+      - '{"model":"nvidia/gpt-oss-120b-Eagle3-v3","num_speculative_tokens":7,"method":"eagle3","draft_tensor_parallel_size":1}'
+  variants:
+    amd_fp8:
+      supported_hardware:
+      - mi355x
+launched_on: []
+recommendations:
+  toolCallParser: openai
+  reasoningParser: openai_gptoss
+  recipeContextLength: 131072
+  maxPositionEmbeddings: 131072
+  flags:
+  - --tool-call-parser
+  - openai
+  - --reasoning-parser
+  - openai_gptoss
+  - --enable-auto-tool-choice
+recommendation_sources:
+  toolCallParser: recipes/models/openai/gpt-oss-120b.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#features.tool_calling.args
+  reasoningParser: recipes/models/openai/gpt-oss-120b.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#features.tool_calling.args
+  recipeContextLength: recipes/models/openai/gpt-oss-120b.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#model.context_length
+  maxPositionEmbeddings: ../huggingface.yaml#content.max_position_embeddings
+  flags: recipes/models/openai/gpt-oss-120b.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#features.tool_calling.args
+serve:
+  dType:
+  - auto
+  - bfloat16
+  - float
+  - float16
+  - float32
+  - half

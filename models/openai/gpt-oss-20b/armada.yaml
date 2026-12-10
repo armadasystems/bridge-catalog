@@ -1,0 +1,64 @@
+targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
+catalog_filename: gpt-oss-20b.yaml
+catalog:
+  name: GPT-OSS 20B
+  description: OpenAI's 20B open-weight reasoning model (MXFP4-quantized), designed to run on a single 16GB GPU.
+  type: text-generation
+  version: 1.0.0
+  tags:
+  - tool-calling
+  - reasoning
+  - moe
+  - staff-pick
+  - text
+  - chat
+  - open-weight
+  resourceRequirements:
+    minRequiredRamInGb: 6
+    minRequiredVramInGb: 22
+    requiredDiscSizeInGb: 16
+  tracking:
+    status: live
+    liveDate: 2026-06-15
+  securityScan: true
+research:
+  makerCountry: United States
+  makerRegion: North America
+  sovereignAligned: true
+  sovereignReason: OpenAI is based in the United States, and the weights use Apache 2.0, an open licence. Provisional
+    check, not a sovereignty certification.
+  makerEvidence: https://openai.com/policies/terms-of-use/
+  launchEvidence:
+    date: '2026-12-06'
+    image: vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+    gpuCount: 1
+    gpuType: H100
+    checkpointRevisionPrefix: 6cee5e81
+    runs:
+      - readySeconds: 129
+        chat: pass
+        toolCall: pass
+        configuration: Auto tool choice enabled with the openai tool parser
+      - readySeconds: 116
+        chat: pass
+        toolCall: no call (HTTP 200)
+        configuration: Serving configuration with tool calling flags omitted
+  testedImages:
+    h100: vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+  parserOverrides:
+    reasoningParser: openai_gptoss
+v1Format:
+  recipeCopied: '2026-12-07'
+  compactMetadata: true
+  securityScanAfterHfConfig: true
+v1Notes: |
+  Parsers (added Dec 2026):
+    reasoningParser: openai_gptoss is registered in vLLM v0.34.0 (vllm/reasoning/__init__.py L71); the in-tree v0.34.0 recipe names only the openai tool parser
+  Tags (added Dec 2026):
+    revision: pinned 7 Dec 2026 to the commit main pointed to (was main)
+    tags: config.json has no vision or audio sub-config; moe: config.json lists 32 experts; tool-calling only where toolCallParser is set below
+  Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+    non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification

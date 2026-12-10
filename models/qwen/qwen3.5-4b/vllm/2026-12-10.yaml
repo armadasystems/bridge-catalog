@@ -1,0 +1,76 @@
+snapshot_date: '2026-12-10'
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+path: recipes/models/Qwen/Qwen3.5-4B.yaml
+sha256: ec2784915ad1eebf4cd00fd6794305fb3ad886360a7fce5fbe023206a6166e49
+upstream:
+  meta:
+    hardware:
+      xeon6: verified
+      arc_pro_b60: verified
+      arc_pro_b70: verified
+  model:
+    min_vllm_version: 0.17.0
+    base_args:
+    - --trust-remote-code
+  features:
+    tool_calling:
+      args:
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - qwen3_coder
+    reasoning:
+      args:
+      - --reasoning-parser
+      - qwen3
+    spec_decoding:
+      args:
+      - --speculative-config
+      - '{"method":"mtp","num_speculative_tokens":1}'
+    text_only:
+      args:
+      - --language-model-only
+    long_context:
+      args:
+      - --hf-overrides
+      - '{"text_config": {"rope_parameters": {"mrope_interleaved": true, "mrope_section": [11, 11, 10], "rope_type": "yarn", "rope_theta": 10000000, "partial_rotary_factor": 0.25, "factor": 4.0, "original_max_position_embeddings": 262144}}}'
+      - --max-model-len
+      - '1010000'
+  variants:
+    fp8:
+      supported_hardware:
+      - arch:sm90
+      - arch:sm100
+      - arch:sm103
+      - arch:gfx942
+      - arch:gfx950
+      - arc_pro_b60
+      - arc_pro_b70
+      extra_args:
+      - --kv-cache-dtype
+      - fp8
+launched_on: []
+recommendations:
+  toolCallParser: qwen3_coder
+  reasoningParser: qwen3
+  recipeContextLength: 262144
+  maxPositionEmbeddings: 262144
+  flags:
+  - --trust-remote-code
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - qwen3_coder
+  - --reasoning-parser
+  - qwen3
+recommendation_sources:
+  toolCallParser: recipes/models/Qwen/Qwen3.5-4B.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#features.tool_calling.args
+  reasoningParser: recipes/models/Qwen/Qwen3.5-4B.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#features.reasoning.args
+  recipeContextLength: recipes/models/Qwen/Qwen3.5-4B.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#model.context_length
+  maxPositionEmbeddings: ../huggingface.yaml#content.text_config.max_position_embeddings
+  flags: recipes/models/Qwen/Qwen3.5-4B.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#model.base_args, features.tool_calling.args, features.reasoning.args
+serve:
+  dType:
+  - auto

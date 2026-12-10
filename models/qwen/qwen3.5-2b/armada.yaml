@@ -1,0 +1,61 @@
+targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
+catalog_filename: qwen3-5-2b.yaml
+catalog:
+  name: "Qwen3.5 2B"
+  description: A 2B parameter vision-language model for prototyping, task-specific fine-tuning and research, with
+    a 262,144-token context window.
+  type: text-generation
+  version: 1.0.0
+  tags:
+  - vision
+  - video
+  - tool-calling
+  - reasoning
+  - dense
+  - staff-pick
+  - text
+  - chat
+  resourceRequirements:
+    minRequiredRamInGb: 8
+    minRequiredVramInGb: 12
+    requiredDiscSizeInGb: 5
+  tracking:
+    status: in-progress
+research:
+  makerCountry: China
+  makerRegion: Asia
+  sovereignAligned: false
+  sovereignReason: Qwen is based in China, outside North America and Europe. Provisional check, not a sovereignty
+    certification.
+  makerEvidence: https://data.alibabagroup.com/ir_filings/SEC/BABA/000119312526231755/baba-20260331.htm
+  launchEvidence:
+    date: '2026-12-06'
+    image: vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+    gpuCount: 1
+    gpuType: H100
+    checkpointRevisionPrefix: 15852e8c
+    runs:
+      - readySeconds: 84
+        chat: pass
+        toolCall: pass
+        configuration: Standard serving configuration
+  testedImages:
+    h100: vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+v1Format:
+  recipeCopied: '2026-12-07'
+v1Notes: |
+  Evidence (read 6 Dec 2026):
+    weights and config: https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc
+    tags: config.json sets vision_config and video_token_id; dense: config.json lists no experts; tool-calling only where toolCallParser is set below
+    toolCallParser / reasoningParser: vLLM v0.34.0 recipe for this model: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/Qwen/Qwen3.5-2B.yaml
+    launch-tested on vLLM 0.34.0, Dec 2026: starts on vllm/vllm-openai:v0.34.0, clean chat answer, tool call parsed
+      launch setup: 1 x H100 80 GB, --max-model-len 32768, --gpu-memory-utilization 0.81, --max-num-seqs 256, other flags as Bridge renders them; one short chat and one tool call
+    minRequiredVramInGb = ceil((weights 4.236 + RoPE 0.0 + activation 2.181 + non-torch 0.47
+      + KV for one 262144-token request 3.065) GiB / 0.90) = 12
+      weights = safetensors shard bytes at the pinned commit; overhead and KV from a vLLM 0.33 reference calibrated on H100
+    requiredDiscSizeInGb = ceil(shard GiB 4.236 x 1.1)
+  Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+    non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification

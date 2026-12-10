@@ -1,0 +1,55 @@
+targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
+catalog_filename: mistral-small-4.yaml
+catalog:
+  name: "Mistral Small 4 119B (FP8)"
+  description: Mistral's 119B sparse MoE model (128 routed experts, 4 active per token) with vision input, shipped
+    FP8-quantized, offered here with a 262,144-token context window (the model supports 1M).
+  type: text-generation
+  version: 1.0.0
+  tags:
+  - vision
+  - tool-calling
+  - reasoning
+  - moe
+  - staff-pick
+  - text
+  - chat
+  - conversational
+  - instruction-following
+  resourceRequirements:
+    minRequiredRamInGb: 16
+    minRequiredVramInGb: 135
+    requiredDiscSizeInGb: 124
+  tracking:
+    status: live
+    liveDate: 2026-09-10
+  securityScan: true
+research:
+  makerCountry: France
+  makerRegion: Europe
+  sovereignAligned: true
+  sovereignReason: Mistral is based in France, and the weights use Apache 2.0, an open licence. Provisional check,
+    not a sovereignty certification.
+v1Format:
+  recipeCopied: '2026-12-07'
+v1Notes: |
+  Evidence (read 7 Dec 2026):
+    weights and config: https://huggingface.co/mistralai/Mistral-Small-4-119B-2603/tree/7ecb947bde3885a67436a956c76681660eb32456
+    revision pinned 7 Dec 2026 (was main)
+    architecture in vLLM v0.34.0: the repo has consolidated*.safetensors and params.json, so vLLM loads the Mistral format
+      (vllm/transformers_utils/config.py L934-943, model_loader/default_loader.py L170-178); params.json maps to PixtralForConditionalGeneration (vllm/transformers_utils/configs/mistral.py L104-115), registered at registry.py L599; config.json's Mistral3ForConditionalGeneration is registered at L555
+    tags: config.json sets vision_config; moe: config.json lists 128 experts; tool-calling only where toolCallParser is set below
+    parsers: toolCallParser mistral and reasoningParser mistral from the vLLM v0.34.0 recipe: https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/mistralai/Mistral-Small-4-119B-2603.yaml
+      both registered in vLLM v0.34.0 (vllm/tool_parsers/__init__.py L173, vllm/reasoning/__init__.py L139)
+    vLLM verified (recipe meta.hardware): none listed; not launch-tested by us
+    single node: the recipe sets TP 2 (strategy_overrides single_node_tp) and recommends 2 x B200 or H200, or MI300X (variant default, vram_minimum_gb 143)
+    maxPositionEmbeddings 262144: the recipe context_length and --max-model-len (was 1048576, the config.json text_config.max_position_embeddings)
+    minRequiredVramInGb = ceil((weights 112.622 + RoPE 0.0 + activation 2.142 + non-torch 0.335
+      + KV for one 262144-token request 5.625) GiB / 0.90) = 135
+      weights = consolidated*.safetensors bytes at the pinned commit (the set vLLM loads); overhead and KV from a vLLM 0.33 reference calibrated on H100
+    requiredDiscSizeInGb = ceil(shard GiB 112.622 x 1.1): the 7 consolidated*.safetensors file(s); vLLM skips the duplicate model-*.safetensors set
+  Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+    non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification

@@ -1,0 +1,42 @@
+snapshot_date: '2026-12-07'
+source:
+  repo: vllm-project/vllm
+  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  upstream_commit_date: '2026-11-14'
+  retrieved: '2026-12-07'
+path: recipes/models/microsoft/Phi-4-mini-instruct.yaml
+sha256: 7a91ea440239b6ec1f59fa315bc9f60a8cfa2851c47fcac3d4a46319db509e8b
+upstream:
+  meta:
+    hardware:
+      h100: verified
+  model:
+    min_vllm_version: 0.7.0
+    base_args: []
+  features:
+    text_only:
+      args:
+      - --language-model-only
+    encoder_parallel:
+      args:
+      - --mm-encoder-tp-mode
+      - data
+  variants:
+    multimodal:
+      min_vllm_version: 0.8.0
+      extra_args:
+      - --trust-remote-code
+    fp8:
+      extra_args:
+      - --kv-cache-dtype
+      - fp8
+launched_on: []
+recommendations:
+  recipeContextLength: 131072
+  maxPositionEmbeddings: 131072
+recommendation_sources:
+  recipeContextLength: recipes/models/microsoft/Phi-4-mini-instruct.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.context_length
+  maxPositionEmbeddings: ../huggingface.yaml#content.max_position_embeddings
+serve:
+  dType:
+  - auto

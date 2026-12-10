@@ -1,0 +1,199 @@
+snapshot_date: '2026-12-10'
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+path: recipes/models/Qwen/Qwen3.8-27B.yaml
+sha256: fb17a0bb56335bf5a1a7b955b2afcbf3f022e4369d7fe7c1585963590fd2e292
+upstream:
+  meta:
+    hardware:
+      gb300: verified
+      b200: verified
+      rtx_5090: verified
+      rtx_5090_2x: verified
+      rtx_pro_6000: verified
+      dgx_spark_gb10: verified
+      arc_pro_b60: verified
+      arc_pro_b70: verified
+      mi300x: verified
+      mi325x: verified
+  model:
+    min_vllm_version: 0.17.0
+    docker_image: vllm/vllm-openai:qwen38
+    base_args: []
+  hardware_overrides:
+    xpu:
+      extra_args:
+      - --enforce-eager
+  features:
+    tool_calling:
+      args:
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - qwen3_coder
+    reasoning:
+      args:
+      - --reasoning-parser
+      - qwen3
+    spec_decoding:
+      modes:
+        mtp:
+          args:
+          - --speculative-config
+          - '{"method":"mtp","num_speculative_tokens":3}'
+        qwen3_5_mtp:
+          args:
+          - --speculative-config
+          - '{"method":"qwen3_5_mtp","num_speculative_tokens":3,"enforce_eager":true}'
+        dflash:
+          args:
+          - --speculative-config
+          - '{"method":"dflash","model":"incoai/Qwen3.8-27B-DFlash2","num_speculative_tokens":7}'
+        dspark:
+          args:
+          - --speculative-config
+          - '{"method":"dspark","model":"RedHatAI/Qwen3.8-27B-speculator.dspark","num_speculative_tokens":8}'
+    text_only:
+      args:
+      - --language-model-only
+    encoder_parallel:
+      args:
+      - --mm-encoder-tp-mode
+      - data
+    long_context:
+      args:
+      - --hf-overrides
+      - '{"text_config": {"rope_parameters": {"mrope_interleaved": true, "mrope_section": [11, 11, 10], "rope_type": "yarn", "rope_theta": 10000000, "partial_rotary_factor": 0.25, "factor": 4.0, "original_max_position_embeddings": 262144}}}'
+      - --max-model-len
+      - '1000000'
+  variants:
+    default:
+      hardware_overrides:
+        rtx_pro_6000:
+          extra_args:
+          - --max-num-seqs
+          - '8'
+        dgx_spark_gb10:
+          extra_args:
+          - --max-num-seqs
+          - '8'
+          - --gpu-memory-utilization
+          - '0.8'
+    fp8:
+      supported_hardware:
+      - h100
+      - h200
+      - b200
+      - b300
+      - gb200
+      - gb300
+      - mi300x
+      - mi325x
+      - mi355x
+      - rtx_5090
+      - rtx_5090_2x
+      hardware_overrides:
+        mi300x:
+          docker_image: vllm/vllm-openai-rocm:nightly
+          extra_args: &id001
+          - --attention-backend
+          - ROCM_AITER_FA
+          - --kv-cache-dtype
+          - fp8
+        mi325x:
+          docker_image: vllm/vllm-openai-rocm:nightly
+          extra_args: *id001
+    nvfp4:
+      supported_hardware:
+      - b200
+      - b300
+      - gb200
+      - gb300
+      - rtx_5090
+      - rtx_5090_2x
+      hardware_overrides:
+        rtx_5090:
+          extra_args:
+          - --max-model-len
+          - '32768'
+          - --kv-cache-dtype
+          - fp8
+          - --enforce-eager
+    nvfp4_nvidia:
+      supported_hardware:
+      - rtx_pro_6000
+      - dgx_spark_gb10
+      hardware_overrides:
+        dgx_spark_gb10:
+          extra_args:
+          - --kv-cache-dtype
+          - fp8
+          - --gpu-memory-utilization
+          - '0.7'
+          - --max-model-len
+          - '262144'
+          - --max-num-seqs
+          - '8'
+          - --max-num-batched-tokens
+          - '8192'
+          - --enable-chunked-prefill
+          - --async-scheduling
+          - --enable-prefix-caching
+          - --load-format
+          - fastsafetensors
+        rtx_pro_6000:
+          extra_args:
+          - --kv-cache-dtype
+          - fp8
+          - --max-model-len
+          - '262144'
+          - --max-num-seqs
+          - '8'
+          - --max-num-batched-tokens
+          - '8192'
+          - --enable-chunked-prefill
+          - --async-scheduling
+          - --enable-prefix-caching
+    int4:
+      supported_hardware:
+      - h100
+      - h200
+      - b200
+      - b300
+      - gb200
+      - gb300
+      - rtx_5090
+      - rtx_5090_2x
+    mxfp4:
+      supported_hardware:
+      - h100
+      - h200
+      - b200
+      - b300
+      - gb200
+      - gb300
+      - rtx_5090
+      - rtx_5090_2x
+launched_on: []
+recommendations:
+  toolCallParser: qwen3_coder
+  reasoningParser: qwen3
+  recipeContextLength: 262144
+  maxPositionEmbeddings: 262144
+  flags:
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - qwen3_coder
+  - --reasoning-parser
+  - qwen3
+recommendation_sources:
+  toolCallParser: recipes/models/Qwen/Qwen3.8-27B.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#features.tool_calling.args
+  reasoningParser: recipes/models/Qwen/Qwen3.8-27B.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#features.reasoning.args
+  recipeContextLength: recipes/models/Qwen/Qwen3.8-27B.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#model.context_length
+  maxPositionEmbeddings: ../huggingface.yaml#content.text_config.max_position_embeddings
+  flags: recipes/models/Qwen/Qwen3.8-27B.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#features.tool_calling.args, features.reasoning.args
+serve:
+  dType:
+  - auto

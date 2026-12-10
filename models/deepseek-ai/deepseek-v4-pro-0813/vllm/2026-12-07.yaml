@@ -1,0 +1,161 @@
+snapshot_date: '2026-12-07'
+source:
+  repo: vllm-project/vllm
+  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  upstream_commit_date: '2026-11-14'
+  retrieved: '2026-12-07'
+path: recipes/models/deepseek-ai/DeepSeek-V4-Pro.yaml
+sha256: 7606dcd5ae92ea5f9e423c01dc3d843fe04ccc374d0899ebc817aa5a435f445e
+upstream:
+  meta:
+    hardware:
+      h200: verified
+      b200: verified
+      gb200: verified
+      b300: verified
+      gb300: verified
+      mi300x: unsupported
+      mi325x: unsupported
+      mi355x: verified
+  model:
+    min_vllm_version: 0.20.0
+    docker_image:
+      amd: vllm/vllm-openai-rocm:nightly
+    base_args:
+    - --trust-remote-code
+    - --kv-cache-dtype
+    - fp8
+    - --block-size
+    - '256'
+  hardware_overrides:
+    hopper:
+      extra_args:
+      - --max-model-len
+      - '800000'
+      - --max-num-seqs
+      - '512'
+      - --disable-flashinfer-autotune
+      - --compilation-config
+      - '{"mode": 0, "cudagraph_mode": "FULL_DECODE_ONLY"}'
+    blackwell:
+      extra_args:
+      - --attention_config.indexer_kv_dtype=mxfp4
+    amd:
+      extra_args:
+      - --distributed-executor-backend
+      - mp
+      - --max-num-seqs
+      - '512'
+      - --max-num-batched-tokens
+      - '8192'
+      - --compilation-config
+      - '{"mode": 3, "cudagraph_mode": "FULL_DECODE_ONLY"}'
+  features:
+    tool_calling:
+      args:
+      - --tokenizer-mode
+      - deepseek_v4
+      - --tool-call-parser
+      - deepseek_v4
+      - --enable-auto-tool-choice
+    reasoning:
+      args:
+      - --reasoning-parser
+      - deepseek_v4
+    spec_decoding:
+      modes:
+        mtp:
+          args:
+          - --speculative-config
+          - '{"method":"mtp","num_speculative_tokens":2}'
+        dspark:
+          args:
+          - --speculative-config
+          - '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"probabilistic"}'
+  variants:
+    default:
+      min_vllm_version: 0.25.0
+      hardware_overrides:
+        blackwell:
+          extra_args:
+          - --moe-backend
+          - deep_gemm_mega_moe
+    fp8:
+      hardware_overrides:
+        blackwell:
+          extra_args:
+          - --moe-backend
+          - deep_gemm_mega_moe
+    nvfp4:
+      hardware_overrides:
+        blackwell:
+          extra_args:
+          - --moe-backend
+          - flashinfer_cutedsl
+    dspark:
+      min_vllm_version: 0.25.0
+      hardware_overrides:
+        blackwell:
+          extra_args:
+          - --moe-backend
+          - deep_gemm_mega_moe
+  presets:
+    b200_agentx_tp:
+      image: vllm/vllm-openai:nightly-8e2beaa3bff595577a069d49d96bde9074294ec2@sha256:3207cb99c0f59b92f7d47a74da8c6eb5467565d811a4f8d9df51df5188f59c70
+      points:
+        c4:
+          image: vllm/vllm-openai@sha256:d428631bb917a33d22308265d1b8be91522f862bf9fd133bee62dde3313664ae
+        c10:
+          image: vllm/vllm-openai@sha256:d428631bb917a33d22308265d1b8be91522f862bf9fd133bee62dde3313664ae
+    b200_agentx_dep:
+      image: vllm/vllm-openai:nightly-8e2beaa3bff595577a069d49d96bde9074294ec2@sha256:3207cb99c0f59b92f7d47a74da8c6eb5467565d811a4f8d9df51df5188f59c70
+      points:
+        tp2dp4_c48:
+          image: vllm/vllm-openai@sha256:d428631bb917a33d22308265d1b8be91522f862bf9fd133bee62dde3313664ae
+        tp2dp4_c64:
+          image: vllm/vllm-openai@sha256:d428631bb917a33d22308265d1b8be91522f862bf9fd133bee62dde3313664ae
+    mi355x_agentx_tp:
+      image:
+        vllm: vllm/vllm-openai-rocm:nightly-e4a5b5537344b103ed10de7764378ef09604ef3d
+        model_revision: 72e1d3230f6c080a530b0a1d46f8eb4602340597
+        pip:
+        - Pillow
+        - fastapi
+        - uvicorn
+    mi355x_agentx_dpa:
+      image:
+        vllm: vllm/vllm-openai-rocm:nightly-e4a5b5537344b103ed10de7764378ef09604ef3d
+        model_revision: 72e1d3230f6c080a530b0a1d46f8eb4602340597
+        pip:
+        - Pillow
+        - fastapi
+        - uvicorn
+        - vllm-router==0.1.14
+launched_on: []
+recommendations:
+  toolCallParser: deepseek_v4
+  reasoningParser: deepseek_v4
+  recipeContextLength: 1048576
+  maxPositionEmbeddings: 1048576
+  flags:
+  - --trust-remote-code
+  - --kv-cache-dtype
+  - fp8
+  - --block-size
+  - '256'
+  - --tokenizer-mode
+  - deepseek_v4
+  - --tool-call-parser
+  - deepseek_v4
+  - --enable-auto-tool-choice
+  - --reasoning-parser
+  - deepseek_v4
+recommendation_sources:
+  toolCallParser: recipes/models/deepseek-ai/DeepSeek-V4-Pro.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.tool_calling.args
+  reasoningParser: recipes/models/deepseek-ai/DeepSeek-V4-Pro.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.reasoning.args
+  recipeContextLength: recipes/models/deepseek-ai/DeepSeek-V4-Pro.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.context_length
+  maxPositionEmbeddings: ../huggingface.yaml#content.max_position_embeddings
+  flags: recipes/models/deepseek-ai/DeepSeek-V4-Pro.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.base_args, features.tool_calling.args, features.reasoning.args
+serve:
+  dType:
+  - auto

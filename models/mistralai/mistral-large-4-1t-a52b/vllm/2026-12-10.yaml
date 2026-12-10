@@ -1,0 +1,116 @@
+snapshot_date: '2026-12-10'
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+path: recipes/models/mistralai/Mistral-Large-4-1T-A52B.yaml
+sha256: 8efa15a950537c2224138c7b72c070c73deb99d8d3dc1dbf6336b5019007274a
+upstream:
+  meta:
+    hardware:
+      gb300: verified
+      b300: verified
+      b200: verified
+      h200: verified
+      mi350x: verified
+      mi355x: verified
+      mi325x: verified
+  model:
+    min_vllm_version: 0.34.0
+    docker_image:
+      nvidia: vllm/vllm-openai:v0.34.0
+      amd: vllm/vllm-openai-rocm:v0.34.0
+    base_args:
+    - --tokenizer-mode
+    - mistral
+    - --config-format
+    - mistral
+    - --load-format
+    - mistral
+    - --max-model-len
+    - '262144'
+    - --max-num-batched-tokens
+    - '8192'
+    - --max-num-seqs
+    - '128'
+  features:
+    tool_calling:
+      args:
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - mistral
+    reasoning:
+      args:
+      - --reasoning-parser
+      - mistral
+    spec_decoding:
+      modes:
+        dspark:
+          args:
+          - --speculative-config
+          - '{"method":"dspark","num_speculative_tokens":3}'
+        dspark_probabilistic:
+          args:
+          - --speculative-config
+          - '{"method":"dspark","num_speculative_tokens":3,"draft_sample_method":"probabilistic"}'
+          hardware:
+            mi325x: unsupported
+            mi300x: unsupported
+    text_only:
+      args:
+      - --language-model-only
+  variants:
+    default:
+      supported_hardware:
+      - gb300
+      - b300
+      - b200
+    fp8:
+      supported_hardware:
+      - gb300
+      - b300
+      - h200
+      - mi350x
+      - mi355x
+      - mi325x
+      - mi300x
+    mxfp4:
+      supported_hardware:
+      - mi350x
+      - mi355x
+launched_on: []
+variant: fp8
+recommendations:
+  toolCallParser: mistral
+  reasoningParser: mistral
+  recipeContextLength: 1048576
+  maxPositionEmbeddings: 1048576
+  flags:
+  - --tokenizer-mode
+  - mistral
+  - --config-format
+  - mistral
+  - --load-format
+  - mistral
+  - --max-model-len
+  - '262144'
+  - --max-num-batched-tokens
+  - '8192'
+  - --max-num-seqs
+  - '128'
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - mistral
+  - --reasoning-parser
+  - mistral
+recommendation_sources:
+  toolCallParser: recipes/models/mistralai/Mistral-Large-4-1T-A52B.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#features.tool_calling.args
+  reasoningParser: recipes/models/mistralai/Mistral-Large-4-1T-A52B.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#features.reasoning.args
+  recipeContextLength: recipes/models/mistralai/Mistral-Large-4-1T-A52B.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#model.context_length
+  maxPositionEmbeddings: ../huggingface.yaml#content.text_config.max_position_embeddings
+  flags: recipes/models/mistralai/Mistral-Large-4-1T-A52B.yaml@6886c6a90947e96cc31fcfd68ad7c9e03e534612#model.base_args, features.tool_calling.args, features.reasoning.args
+serve:
+  dType:
+  - auto
+  contextSource: recipeMaxModelLen

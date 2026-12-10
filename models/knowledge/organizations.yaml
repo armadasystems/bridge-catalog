@@ -1,0 +1,44 @@
+# logoUrl values are pinned avatarUrl values from the Hugging Face organization overview API.
+deepseek-ai:
+  modelProvider: DeepSeek
+  company: DeepSeek
+  logoUrl: https://cdn-avatars.huggingface.co/v1/production/uploads/6538815d1bdb3c40db94fbfa/xMBly9PUMphrFVMxLX4kq.png
+google:
+  modelProvider: Google
+  company: Google
+  logoUrl: https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/WtA3YYitedOr9n02eHfJe.png
+meta-models:
+  modelProvider: Meta
+  company: Meta
+  logoUrl: https://cdn-avatars.huggingface.co/v1/production/uploads/64c115d1f661ace7c4022432/EbzfQisFJBEcKWDWLyV5O.png
+microsoft:
+  modelProvider: Microsoft
+  company: Microsoft
+  logoUrl: https://cdn-avatars.huggingface.co/v1/production/uploads/1583646260758-5e64858c87403103f9f1055d.png
+mistralai:
+  modelProvider: Mistral
+  company: Mistral AI
+  companySource: https://legal.mistral.ai/terms/privacy-policy/
+  logoUrl: https://cdn-avatars.huggingface.co/v1/production/uploads/634c17653d11eaedd88b314d/9OgyfKstSZtbmsmuG8MbU.png
+nvidia:
+  modelProvider: NVIDIA
+  company: NVIDIA
+  logoUrl: https://cdn-avatars.huggingface.co/v1/production/uploads/65df9200dc3292a8983e5017/Vs5FPVCH-VZBipV3qKTuy.png
+openai:
+  modelProvider: OpenAI
+  company: OpenAI
+  logoUrl: https://cdn-avatars.huggingface.co/v1/production/uploads/68783facef79a05727260de3/UPX5RQxiPGA-ZbBmArIKq.png
+Qwen:
+  modelProvider: Qwen
+  company: Alibaba Cloud
+  companySource: https://huggingface.co/Qwen
+  logoUrl: https://cdn-avatars.huggingface.co/v1/production/uploads/6215ca5692c0ecfba9186921/hrRM50-6XcdWgg2AKpENG.jpeg
+RedHatAI:
+  modelProvider: Red Hat AI
+  company: Red Hat
+  companySource: https://access.redhat.com/ai/system-card/red-hat-ai-inference
+  logoUrl: https://cdn-avatars.huggingface.co/v1/production/uploads/60466e4b4f40b01b66151416/cdABRow21BL0sl1vSVTPk.png
+unsloth:
+  modelProvider: Unsloth
+  company: Unsloth
+  logoUrl: https://cdn-avatars.huggingface.co/v1/production/uploads/62ecdc18b72a69615d6bd857/E4lkPz1TZNLzIFr_dR273.png

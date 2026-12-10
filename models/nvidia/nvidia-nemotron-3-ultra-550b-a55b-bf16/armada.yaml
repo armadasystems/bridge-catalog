@@ -1,0 +1,46 @@
+targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
+catalog_filename: nvidia-nemotron-3-ultra-550b-a55b-bf16.yaml
+catalog:
+  name: NVIDIA Nemotron 3 Ultra 550B A55B (BF16)
+  description: NVIDIA's flagship 561B hybrid Mamba-Transformer MoE model (55B active params) for enterprise reasoning
+    and chat, with a 256K context window.
+  type: text-generation
+  version: 1.0.0
+  tags:
+  - tool-calling
+  - reasoning
+  - moe
+  - staff-pick
+  - text
+  - chat
+  - conversational
+  resourceRequirements:
+    minRequiredRamInGb: 16
+    minRequiredVramInGb: 1052
+    requiredDiscSizeInGb: 1122
+  tracking:
+    status: live
+    liveDate: 2026-07-10
+  licenseOverride:
+    value: nvidia-nemotron-open-model-license
+    reason: 'PR #33 retains this catalog label. The pinned Hub card lists the license in the Hugging Face source.'
+research:
+  makerCountry: United States
+  makerRegion: North America
+  sovereignAligned: true
+  sovereignReason: NVIDIA is based in the United States, and the weights use NVIDIA Nemotron Open Model License,
+    an open licence. Provisional check, not a sovereignty certification.
+  makerEvidence: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm
+v1Format:
+  recipeCopied: '2026-12-07'
+v1Notes: |
+  Parsers (added Dec 2026):
+    toolCallParser / reasoningParser: vLLM v0.34.0 recipe for this model (features.tool_calling, features.reasoning): https://github.com/vllm-project/vllm/blob/v0.34.0/recipes/models/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16.yaml
+  Tags (added Dec 2026):
+    revision: pinned 7 Dec 2026 to the commit main pointed to (was main)
+    tags: config.json has no vision or audio sub-config; moe: config.json lists 512 experts; tool-calling only where toolCallParser is set below
+  Sovereign (added Dec 2026): sovereignAligned = maker in North America or Europe and a weight licence that is not
+    non-commercial or research-only (the Model Catalog's provisional rule); not a sovereignty certification
