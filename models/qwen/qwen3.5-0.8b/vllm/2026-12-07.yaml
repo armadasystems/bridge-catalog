@@ -1,0 +1,56 @@
+snapshot_date: '2026-12-07'
+source:
+  repo: vllm-project/vllm
+  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  upstream_commit_date: '2026-11-14'
+  retrieved: '2026-12-07'
+path: recipes/models/Qwen/Qwen3.5-0.8B.yaml
+sha256: 35c2d1ccda51a7356991554cae4ca32644864507887ea1fa9ecc945ba296d469
+upstream:
+  meta:
+    hardware:
+      arc_pro_b60: verified
+      arc_pro_b70: verified
+  model:
+    min_vllm_version: 0.17.0
+    base_args:
+    - --trust-remote-code
+  hardware_overrides:
+    xpu:
+      extra_args:
+      - --enforce-eager
+  features:
+    tool_calling:
+      args:
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - qwen3_coder
+    reasoning:
+      args:
+      - --reasoning-parser
+      - qwen3
+    text_only:
+      args:
+      - --language-model-only
+launched_on: []
+recommendations:
+  toolCallParser: qwen3_coder
+  reasoningParser: qwen3
+  recipeContextLength: 262144
+  maxPositionEmbeddings: 262144
+  flags:
+  - --trust-remote-code
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - qwen3_coder
+  - --reasoning-parser
+  - qwen3
+recommendation_sources:
+  toolCallParser: recipes/models/Qwen/Qwen3.5-0.8B.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.tool_calling.args
+  reasoningParser: recipes/models/Qwen/Qwen3.5-0.8B.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.reasoning.args
+  recipeContextLength: recipes/models/Qwen/Qwen3.5-0.8B.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.context_length
+  maxPositionEmbeddings: ../huggingface.yaml#content.text_config.max_position_embeddings
+  flags: recipes/models/Qwen/Qwen3.5-0.8B.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.base_args, features.tool_calling.args, features.reasoning.args
+serve:
+  dType:
+  - auto

@@ -1,4 +1,7 @@
 targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
 catalog_filename: mistral-large-4-1t-a52b.yaml
 catalog:
   name: "Mistral Large 4 1T A52B"

@@ -1,4 +1,7 @@
 targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
 catalog_filename: deepseek-v4-pro-0813.yaml
 catalog:
   name: "DeepSeek V4 Pro (0813)"

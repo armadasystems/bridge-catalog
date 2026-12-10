@@ -1,0 +1,73 @@
+snapshot_date: '2026-12-07'
+source:
+  repo: vllm-project/vllm
+  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  upstream_commit_date: '2026-11-14'
+  retrieved: '2026-12-07'
+path: recipes/models/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16.yaml
+sha256: b43705b33ebca3927667ee697065b668179dacb7def71bf6bce2fd120057357d
+upstream:
+  meta:
+    hardware:
+      h100: verified
+      h200: verified
+      b200: verified
+  model:
+    min_vllm_version: 0.20.0
+    install:
+      pip:
+        command: uv pip install "vllm[audio]==0.28.0"
+        note: Pinned to 0.28.0 with the audio extra (required for audio + use_audio_in_video).
+    base_args:
+    - --trust-remote-code
+    - --max-model-len
+    - '131072'
+    - --media-io-kwargs
+    - '{"video": {"num_frames": 512, "fps": 1}}'
+    - --video-pruning-rate
+    - '0.5'
+  features:
+    tool_calling:
+      args:
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - qwen3_coder
+    reasoning:
+      args:
+      - --reasoning-parser
+      - nemotron_v3
+  variants:
+    fp8:
+      extra_args:
+      - --kv-cache-dtype
+      - fp8
+    nvfp4:
+      extra_args:
+      - --kv-cache-dtype
+      - fp8
+launched_on: []
+recommendations:
+  toolCallParser: qwen3_coder
+  reasoningParser: nemotron_v3
+  recipeContextLength: 262144
+  flags:
+  - --trust-remote-code
+  - --max-model-len
+  - '131072'
+  - --media-io-kwargs
+  - '{"video": {"num_frames": 512, "fps": 1}}'
+  - --video-pruning-rate
+  - '0.5'
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - qwen3_coder
+  - --reasoning-parser
+  - nemotron_v3
+recommendation_sources:
+  toolCallParser: recipes/models/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.tool_calling.args
+  reasoningParser: recipes/models/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.reasoning.args
+  recipeContextLength: recipes/models/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.context_length
+  flags: recipes/models/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.base_args, features.tool_calling.args, features.reasoning.args
+serve:
+  dType:
+  - auto

@@ -3,6 +3,7 @@
 
 import argparse
 from datetime import UTC, date, datetime
+from difflib import SequenceMatcher
 from hashlib import sha256
 from http.client import HTTPException
 from pathlib import Path
@@ -17,7 +18,6 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 V1_RECIPE_RELEASE = "v0.34.0"
-DEFAULT_SNAPSHOT = "2026-12-10"
 SOURCE_MAX_AGE_DAYS = 30
 SOURCE_FIELDS = ("repo", "commit", "upstream_commit_date", "retrieved")
 VLLM_REPO = "vllm-project/vllm"
@@ -33,9 +33,11 @@ PROVIDER_FIELDS = ("modelProvider", "logoUrl")
 ORGANIZATIONS = Path("models/knowledge/organizations.yaml")
 SERVING_SIGNALS = (
     "exact checkpoint launch test", "base_model launch test", "chat-template markers",
-    "tokenizer format", "recipe", "class only",
+    "tokenizer format", "checkpoint config", "recipe", "class only",
 )
-SERVING_FIELDS = ("toolCallParser", "reasoningParser", "maxPositionEmbeddings", "recommendedGpus", "flags")
+SERVING_FIELDS = (
+    "toolCallParser", "reasoningParser", "maxPositionEmbeddings", "recipeContextLength", "recommendedGpus", "flags",
+)
 PARSER_FLAGS = {
     "--tool-call-parser": "toolCallParser",
     "--reasoning-parser": "reasoningParser",
@@ -294,8 +296,11 @@ def warn_stale_source(source, manifest):
 
 def validate_recipe_pin(pin, snapshot):
     fields(
-        pin, ("snapshot_date", "source", "path", "sha256", "upstream", "launched_on", "serve", "recommendations"),
-        ("variant", "v1_recipe", "fallback_reason"),
+        pin, (
+            "snapshot_date", "source", "path", "sha256", "upstream", "launched_on", "serve",
+            "recommendations", "recommendation_sources",
+        ),
+        ("variant", "fallback_reason"),
     )
     if pin["snapshot_date"] != snapshot:
         raise ValueError("snapshot_date must match the vLLM filename")
@@ -310,14 +315,12 @@ def validate_recipe_pin(pin, snapshot):
         if not isinstance(reason, str) or not reason.strip():
             raise ValueError("fallback_reason must be a nonempty string")
     validate_recipe_ref(source["commit"], pin)
-    if "v1_recipe" in pin:
-        legacy = pin["v1_recipe"]
-        fields(legacy, ("commit", "path", "sha256", "upstream_commit_date", "retrieved"))
-        validate_recipe_ref(legacy["commit"], legacy)
-        calendar_date(legacy["upstream_commit_date"], "v1_recipe.upstream_commit_date")
-        calendar_date(legacy["retrieved"], "v1_recipe.retrieved")
     if not isinstance(pin["upstream"], dict) or not isinstance(pin["recommendations"], dict):
         raise ValueError("upstream and recommendations must be mappings")
+    sources = pin["recommendation_sources"]
+    fields(sources, pin["recommendations"])
+    if any(not isinstance(source, str) or not source.strip() for source in sources.values()):
+        raise ValueError("recommendation_sources entries must be nonempty strings")
     launches = pin["launched_on"]
     if not isinstance(launches, list):
         raise ValueError("launched_on must be a list")
@@ -379,14 +382,35 @@ def recipe_version_fields(upstream):
         return {key: mapping[key] for key in keys if key in mapping}
 
     result = {}
-    if model := copy_fields(upstream["model"], keys):
+    if meta := copy_fields(upstream.get("meta", {}), ("hardware",)):
+        result["meta"] = meta
+    if model := copy_fields(upstream["model"], (*keys, "base_args")):
         result["model"] = model
+    if overrides := {
+        name: projection
+        for name, override in upstream.get("hardware_overrides", {}).items()
+        if (projection := copy_fields(override, ("docker_image", "extra_args")))
+    }:
+        result["hardware_overrides"] = overrides
+    features = {}
+    for name, feature in upstream.get("features", {}).items():
+        modes = {
+            mode: projection for mode, settings in feature.get("modes", {}).items()
+            if (projection := copy_fields(settings, ("args", "hardware")))
+        }
+        projection = copy_fields(feature, ("args", "hardware"))
+        if modes:
+            projection["modes"] = modes
+        if projection:
+            features[name] = projection
+    if features:
+        result["features"] = features
     variants = {}
     for name, variant in upstream.get("variants", {}).items():
-        projection = copy_fields(variant, keys)
+        projection = copy_fields(variant, (*keys, "supported_hardware", "extra_args"))
         overrides = {}
         for gpu, override in variant.get("hardware_overrides", {}).items():
-            if metadata := copy_fields(override, ("docker_image", "install")):
+            if metadata := copy_fields(override, ("docker_image", "install", "extra_args")):
                 overrides[gpu] = metadata
         if overrides:
             projection["hardware_overrides"] = overrides
@@ -411,19 +435,23 @@ def recipe_version_fields(upstream):
     return result
 
 
-def recipe_args(upstream, variant, repo):
+def recipe_arg_sources(upstream, variant, repo):
     model = upstream["model"]
+    selected = variant or "default"
     selection = upstream.get("variants", {}).get("default", {}) if variant is None else upstream["variants"][variant]
     if selection.get("model_id", model["model_id"]).lower() != repo.lower():
         raise ValueError("vLLM recipe variant does not match the Hugging Face repo")
 
     features = upstream.get("features", {})
-    args = list(model.get("base_args") or [])
+    groups = {"model.base_args": model.get("base_args")}
     for feature in ("tool_calling", "reasoning"):
-        args.extend(features.get(feature, {}).get("args") or [])
-    args.extend(selection.get("extra_args") or [])
+        groups[f"features.{feature}.args"] = features.get(feature, {}).get("args")
+    groups[f"variants.{selected}.extra_args"] = selection.get("extra_args")
+    return {field: args for field, args in groups.items() if args}
 
-    return args
+
+def recipe_args(upstream, variant, repo):
+    return [arg for group in recipe_arg_sources(upstream, variant, repo).values() for arg in group]
 
 
 def recipe_parsers(upstream, variant, repo):
@@ -431,14 +459,39 @@ def recipe_parsers(upstream, variant, repo):
     return {PARSER_FLAGS[flag]: value for flag, value in argument_values(args, PARSER_FLAGS).items()}
 
 
-def recipe_recommendations(upstream, variant, repo):
-    args = recipe_args(upstream, variant, repo)
-    settings = {PARSER_FLAGS[flag]: value for flag, value in argument_values(args, PARSER_FLAGS).items()}
+def add_checkpoint_position(config, settings, sources):
+    for prefix, section in (("content", config), ("content.text_config", config.get("text_config") or {})):
+        value = section.get("max_position_embeddings")
+        if type(value) is int and value > 0:
+            settings["maxPositionEmbeddings"] = value
+            sources["maxPositionEmbeddings"] = f"../huggingface.yaml#{prefix}.max_position_embeddings"
+            return
+
+
+def recipe_recommendations(upstream, variant, repo, config, path, commit):
+    reference = f"{path}@{commit}"
+    settings = {}
+    sources = {}
+    groups = recipe_arg_sources(upstream, variant, repo)
+    located_args = [(field, arg) for field, group in groups.items() for arg in group]
+    args = [arg for _, arg in located_args]
+    parsers = argument_values(args, PARSER_FLAGS)
+    for index, (field, arg) in enumerate(located_args):
+        flag, equals, _ = arg.partition("=")
+        if flag in parsers:
+            value_field = field if equals else located_args[index + 1][0]
+            citation = field if field == value_field else f"{field}, {value_field}"
+            key = PARSER_FLAGS[flag]
+            settings[key] = parsers[flag]
+            sources[key] = f"{reference}#{citation}"
     if "context_length" in upstream["model"]:
-        settings["maxPositionEmbeddings"] = upstream["model"]["context_length"]
+        settings["recipeContextLength"] = upstream["model"]["context_length"]
+        sources["recipeContextLength"] = f"{reference}#model.context_length"
+    add_checkpoint_position(config, settings, sources)
     if args:
         settings["flags"] = args
-    return settings
+        sources["flags"] = f"{reference}#{', '.join(groups)}"
+    return settings, sources
 
 
 def argument_values(args, flags):
@@ -482,7 +535,7 @@ def build_model(hf, armada, recipe, upstream, identity):
         ("catalog_filename", "catalog", "research", "v1Format"),
         (
             "v1Notes", "targeted_releases", "targeted_snapshots", "base_model", "baseModelReview", "status", "parserSuggestions",
-            "architectureReview", "research_required",
+            "architectureReview", "research_required", "runtimes",
         ),
     )
     catalog = armada["catalog"]
@@ -583,8 +636,8 @@ def metadata_text(hf, hf_content, armada, recipe, recipe_content):
     hf_block = "  hfConfig:\n" + indent(dump_yaml(hf_header) + weight_comment + weights + hf_content, "    ", keep_indent)
 
     path = recipe["path"]
-    version = recipe.get("v1_recipe", recipe["source"])["commit"]
-    if recipe["snapshot_date"] == DEFAULT_SNAPSHOT and V1_RECIPE_RELEASE in armada.get("targeted_releases", ()):
+    version = recipe["source"]["commit"]
+    if recipe["snapshot_date"] == style["recipeCopied"] and V1_RECIPE_RELEASE in armada.get("targeted_releases", ()):
         version = V1_RECIPE_RELEASE
     recipe_header = {
         "source": VLLM_REPO,
@@ -651,17 +704,28 @@ def serving_reports(root, entries, configured, alternatives=None):
         research = armada.get("research", {})
         candidates = {}
 
-        def record(settings, signal, trace):
+        def record(settings, signal, trace, citations=None):
             for field in SERVING_FIELDS:
                 if field in settings:
+                    source = trace | {"evidence": citations[field]} if citations else trace
                     candidates.setdefault(field, []).append({
-                        "value": settings[field], "signal": signal, "source": trace,
+                        "value": settings[field], "signal": signal, "source": source,
                     })
 
         recipe = configured.get(entry)
         if recipe:
             file = relative / "vllm" / f"{recipe['snapshot_date']}.yaml"
-            record(recipe["recommendations"], "recipe", source_trace(file, recipe["source"]))
+            settings = recipe["recommendations"].copy()
+            citations = recipe["recommendation_sources"]
+            if "maxPositionEmbeddings" in settings:
+                position = {"maxPositionEmbeddings": settings.pop("maxPositionEmbeddings")}
+                checkpoint = {"commit": hf["revision"], "retrieved": hf["copied"]}
+                record(
+                    position, "checkpoint config", source_trace(relative / "huggingface.yaml", checkpoint), citations,
+                )
+            record(
+                settings, "recipe", source_trace(file, recipe["source"]), citations,
+            )
             for launch in recipe["launched_on"]:
                 record(
                     launch.get("settings", {}), "exact checkpoint launch test",
@@ -733,7 +797,7 @@ def print_serving_setting(entry, field, description, trace):
 def v1_serving_sources(root, entry, armada, recipe, hf):
     path = entry.relative_to(root)
     recipe_file = path / "vllm" / f"{recipe['snapshot_date']}.yaml"
-    recipe_source = source_trace(recipe_file, recipe.get("v1_recipe", recipe["source"]))
+    recipe_source = source_trace(recipe_file, recipe["source"])
     hf_source = source_trace(path / "huggingface.yaml", {"retrieved": hf["copied"], "commit": hf["revision"]})
     catalog_source = source_trace(path / "armada.yaml")
     research = armada["research"]
@@ -802,7 +866,6 @@ def provenance_text(root, entry, armada, recipe, body, identity_sources, evidenc
         sources[f"metadata.{field}"] = f"armada.research.{field}"
     if "securityScan" in armada["catalog"]:
         sources["metadata.securityScan"] = "armada.catalog.securityScan"
-    v1_ref = "vllm.v1_recipe" if "v1_recipe" in recipe else "vllm"
     sources.update({
         "metadata.hfConfig.source": "builder constant",
         "metadata.hfConfig.repo": "huggingface.repo",
@@ -814,10 +877,10 @@ def provenance_text(root, entry, armada, recipe, body, identity_sources, evidenc
         "metadata.hfConfig.content": "huggingface.content",
         "metadata.vllmRecipe.source": "vllm.source.repo",
         "metadata.vllmRecipe.version": "v1 recipe reference",
-        "metadata.vllmRecipe.path": f"{v1_ref}.path",
+        "metadata.vllmRecipe.path": "vllm.path",
         "metadata.vllmRecipe.url": "v1 recipe reference",
         "metadata.vllmRecipe.copied": "armada.v1Format.recipeCopied",
-        "metadata.vllmRecipe.recipe": f"vllm recipe pinned by {v1_ref}.sha256",
+        "metadata.vllmRecipe.recipe": "vllm recipe pinned by vllm.sha256",
         "tracking": "armada.catalog.tracking",
     })
     if "recipeNote" in research:
@@ -864,6 +927,14 @@ def load_entries(root, organizations):
         check_string_list(snapshots, f"{entry}: targeted_snapshots")
         for snapshot in snapshots:
             calendar_date(snapshot, f"{entry}: targeted snapshot")
+        try:
+            runtimes = armada.get("runtimes", {})
+            fields(runtimes, (), ("vllm",))
+            for runtime, settings in runtimes.items():
+                fields(settings, ("active",))
+                calendar_date(settings["active"], f"runtimes.{runtime}.active")
+        except ValueError as exc:
+            raise ValueError(f"{manifest.relative_to(root)}: {exc}") from exc
         entries[entry] = armada
         providers[entry] = hf["repo"]
     if not entries:
@@ -884,56 +955,125 @@ def load_entries(root, organizations):
     return entries, providers
 
 
-def snapshot_coverage(root, entries, snapshot, check=False, build=False):
+def read_vllm_pin(directory, manifest):
+    calendar_date(manifest.stem, "vLLM filename")
+    pin = read_yaml(manifest, directory)
+    if "unsupported" in pin:
+        fields(pin, ("unsupported", "reason"))
+        reason = pin["reason"]
+        if pin["unsupported"] is not True or not isinstance(reason, str) or not reason.strip():
+            raise ValueError("an unsupported snapshot requires unsupported: true and a nonempty reason")
+    else:
+        validate_recipe_pin(pin, manifest.stem)
+    return pin
+
+
+def runtime_active_file(root, entry, armada, runtime):
+    directory = source_directory(entry / runtime, entry)
+    active = armada.get("runtimes", {}).get(runtime)
+    if active is None:
+        if any(directory.glob("*.yaml")):
+            manifest = (entry / "armada.yaml").relative_to(root)
+            raise ValueError(f"{manifest}: missing runtimes.{runtime}.active")
+        return directory, None
+    manifest = directory / f"{active['active']}.yaml"
+    if not path_within(manifest, directory).is_file():
+        raise ValueError(f"{manifest.relative_to(root)}: missing active {runtime} file")
+    return directory, manifest
+
+
+def snapshot_coverage(root, entries, snapshot, coverage=False, check=False):
     configured = {}
     unsupported = {}
     missing = {}
     research = []
+    history = {}
     for entry, armada in entries.items():
-        directory = source_directory(entry / "vllm", entry)
-        available = {}
-        for manifest in sorted(directory.glob("*.yaml")):
-            try:
-                calendar_date(manifest.stem, "vLLM filename")
-                pin = read_yaml(manifest, directory)
-                if "unsupported" in pin:
-                    fields(pin, ("unsupported", "reason"))
-                    reason = pin["reason"]
-                    if pin["unsupported"] is not True or not isinstance(reason, str) or not reason.strip():
-                        raise ValueError("an unsupported snapshot requires unsupported: true and a nonempty reason")
-                else:
-                    validate_recipe_pin(pin, manifest.stem)
-                    if check:
-                        label = manifest.relative_to(root)
-                        warn_stale_source(pin["source"], label)
-                        if "v1_recipe" in pin:
-                            warn_stale_source(pin["v1_recipe"], f"{label} (v1_recipe)")
-                available[manifest.stem] = pin
-            except (ValueError, OSError, yaml.YAMLError) as exc:
-                raise ValueError(f"{manifest.relative_to(root)}: {exc}") from exc
         if armada.get("research_required"):
             research.append(entry)
             continue
-        targeted = snapshot in armada.get("targeted_snapshots", ()) or (
-            snapshot == DEFAULT_SNAPSHOT and V1_RECIPE_RELEASE in armada.get("targeted_releases", ())
+        directory, active = runtime_active_file(root, entry, armada, "vllm")
+        files = sorted(directory.glob("*.yaml")) if coverage else ([active] if active else [])
+        pins = {}
+        for manifest in files:
+            try:
+                pin = read_vllm_pin(directory, manifest)
+                if check and "source" in pin:
+                    warn_stale_source(pin["source"], manifest.relative_to(root))
+                pins[manifest.stem] = pin
+            except (ValueError, OSError, yaml.YAMLError) as exc:
+                raise ValueError(f"{manifest.relative_to(root)}: {exc}") from exc
+        if coverage and active:
+            newer = [date for date in pins if date > active.stem]
+            if newer:
+                history[entry] = (active.stem, newer, pins[active.stem], pins[newer[-1]])
+        selected = pins.get(snapshot or (active.stem if active else None))
+        targeted = (
+            snapshot in armada.get("targeted_snapshots", ()) if snapshot
+            else V1_RECIPE_RELEASE in armada.get("targeted_releases", ())
         )
-        selected = available.get(snapshot)
-        if selected is None and available and build and not targeted:
-            selected = available[max(available)]
         if selected is None:
             missing[entry] = targeted
         elif "unsupported" in selected:
             unsupported[entry] = selected["reason"].strip()
         else:
             configured[entry] = selected
-    return configured, unsupported, missing, research
+    return configured, unsupported, missing, research, history
+
+
+SNAPSHOT_DIFF_FIELDS = {
+    "min_vllm_version", "nightly_required", "docker_image", "hardware", "supported_hardware",
+    "base_args", "args", "extra_args",
+}
+
+
+def snapshot_fields(mapping, prefix="", include=False):
+    projected = {}
+    for key, value in mapping.items():
+        field = f"{prefix}{key}"
+        selected = include or key in SNAPSHOT_DIFF_FIELDS
+        if isinstance(value, dict):
+            projected.update(snapshot_fields(value, f"{field}.", selected))
+        elif selected:
+            projected[field] = value
+    return projected
+
+
+def snapshot_field_change(before, after):
+    if isinstance(before, list) and isinstance(after, list):
+        old = [repr(item) for item in before]
+        new = [repr(item) for item in after]
+        changes = []
+        for operation, start, stop, first, last in SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+            if operation != "equal":
+                changes.extend(f"-{item}" for item in old[start:stop])
+                changes.extend(f"+{item}" for item in new[first:last])
+        return " ".join(changes)
+    return f"{before!r} -> {after!r}"
+
+
+def print_snapshot_history(history):
+    print(f"\nInactive newer vLLM snapshots ({len(history)}):")
+    for entry, (active, newer, before, after) in history.items():
+        print(f"  {entry.parent.name}/{entry.name}: active {active}; inactive {', '.join(newer)}")
+        if "unsupported" in before or "unsupported" in after:
+            old, new = (pin.get("reason", "configured") for pin in (before, after))
+            print(f"    support: {old} -> {new}")
+            continue
+        old = snapshot_fields(before["upstream"])
+        new = snapshot_fields(after["upstream"])
+        changes = [field for field in sorted(old.keys() | new.keys()) if old.get(field) != new.get(field)]
+        for field in changes:
+            print(f"    {field}: {snapshot_field_change(old.get(field), new.get(field))}")
+        if not changes:
+            print("    No changes to version floors, nightly requirements, Docker images, hardware, or serve flags.")
 
 
 def print_coverage(snapshot, configured, unsupported, missing, research):
     def label(entry):
         return f"{entry.parent.name}/{entry.name}"
 
-    print(f"vLLM snapshot {snapshot}")
+    print(f"vLLM snapshot {snapshot}" if snapshot else "Active vLLM snapshots")
     print(f"Configured ({len(configured)}):")
     for entry in configured:
         print(f"  {label(entry)}")
@@ -960,17 +1100,15 @@ def build_catalog(root, entries, configured, providers, write_provenance, eviden
             upstream, recipe_content = read_recipe(recipe, root / RECIPE_CACHE, recipe["source"]["commit"])
             if recipe["upstream"] != recipe_version_fields(upstream):
                 raise ValueError("upstream version fields differ from the pinned vLLM recipe")
-            if recipe["recommendations"] != recipe_recommendations(upstream, recipe.get("variant"), hf["repo"]):
-                raise ValueError("recommendations differ from the pinned vLLM recipe")
-            v1 = recipe
-            if "v1_recipe" in recipe:
-                legacy = recipe["v1_recipe"]
-                upstream, recipe_content = read_recipe(legacy, root / RECIPE_CACHE, legacy["commit"])
-                v1 = recipe | {"path": legacy["path"]}
+            settings, sources = recipe_recommendations(
+                upstream, recipe.get("variant"), hf["repo"], hf["content"], recipe["path"], recipe["source"]["commit"],
+            )
+            if recipe["recommendations"] != settings or recipe["recommendation_sources"] != sources:
+                raise ValueError("recommendations or their sources differ from the pinned vLLM recipe and checkpoint")
             identity, identity_sources = catalog_attribution(armada, providers[entry])
-            body = build_model(hf, armada, v1, upstream, identity)
+            body = build_model(hf, armada, recipe, upstream, identity)
             result[root / "models/v1" / armada["catalog_filename"]] = yaml_text(
-                body, hf, hf_content, armada, v1, recipe_content,
+                body, hf, hf_content, armada, recipe, recipe_content,
             )
             if write_provenance:
                 traces[entry / "provenance" / f"{recipe['snapshot_date']}.yaml"] = provenance_text(
@@ -1004,17 +1142,18 @@ def main(argv=None, root=ROOT):
     mode.add_argument("--check", action="store_true", help="compare with existing output without writing")
     mode.add_argument("--coverage", action="store_true", help="list local runtime coverage without fetching")
     selection = parser.add_mutually_exclusive_group()
-    selection.add_argument("--snapshot", help=f"snapshot for --coverage (default: {DEFAULT_SNAPSHOT})")
-    selection.add_argument("--release", choices=(V1_RECIPE_RELEASE,), help="legacy alias for the default snapshot")
+    selection.add_argument("--snapshot", help="inspect a particular snapshot date with --coverage")
+    selection.add_argument("--release", choices=(V1_RECIPE_RELEASE,), help="legacy alias for active snapshots")
     parser.add_argument("--provenance", action="store_true", help="with --check, compare per-entry source maps")
     args = parser.parse_args(argv)
-    snapshot = args.snapshot or DEFAULT_SNAPSHOT
-    try:
-        calendar_date(snapshot, "--snapshot")
-    except ValueError as exc:
-        parser.error(str(exc))
-    if args.snapshot and not args.coverage:
-        parser.error("--snapshot requires --coverage")
+    snapshot = args.snapshot
+    if snapshot is not None:
+        try:
+            calendar_date(snapshot, "--snapshot")
+        except ValueError as exc:
+            parser.error(str(exc))
+        if not args.coverage:
+            parser.error("--snapshot requires --coverage")
     if args.coverage and args.provenance:
         parser.error("--provenance requires a build or --check")
 
@@ -1022,15 +1161,16 @@ def main(argv=None, root=ROOT):
         root = Path(root).resolve()
         models = root / "models"
         entries, providers = load_entries(root, read_organizations(root))
-        configured, unsupported, missing, research = snapshot_coverage(
-            root, entries, snapshot, check=args.check, build=not args.coverage,
+        configured, unsupported, missing, research, history = snapshot_coverage(
+            root, entries, snapshot, coverage=args.coverage, check=args.check,
         )
         write_provenance = not args.check or args.provenance
         evidence = serving_reports(root, entries, configured) if write_provenance or args.coverage else {}
         if args.coverage:
             print_coverage(snapshot, configured, unsupported, missing, research)
+            print_snapshot_history(history)
             print_serving_coverage(evidence)
-            if snapshot == DEFAULT_SNAPSHOT:
+            if snapshot is None:
                 print_v1_coverage(root, entries, configured)
             return int(any(missing.values()))
         if research:
@@ -1038,10 +1178,10 @@ def main(argv=None, root=ROOT):
             raise ValueError(f"cannot publish {paths}: new architecture, needs research")
         if any(missing.values()):
             paths = [
-                str(entry.relative_to(root) / "vllm" / f"{snapshot}.yaml")
+                str(entry.relative_to(root) / "armada.yaml")
                 for entry, targeted in missing.items() if targeted
             ]
-            raise ValueError("missing snapshot file for targeted entries: " + ", ".join(paths))
+            raise ValueError("missing runtimes.vllm.active for targeted entries: " + ", ".join(paths))
         generated, traces = build_catalog(root, entries, configured, providers, write_provenance, evidence)
         output = models / "v1"
         path_within(output, models)

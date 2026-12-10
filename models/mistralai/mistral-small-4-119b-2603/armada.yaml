@@ -1,4 +1,7 @@
 targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
 catalog_filename: mistral-small-4.yaml
 catalog:
   name: "Mistral Small 4 119B (FP8)"

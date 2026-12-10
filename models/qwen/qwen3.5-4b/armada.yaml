@@ -1,4 +1,7 @@
 targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
 catalog_filename: qwen3-5-4b.yaml
 catalog:
   name: "Qwen3.5 4B"

@@ -16,7 +16,7 @@ from urllib.request import Request, build_opener
 import yaml
 
 from build_models import (
-    HF_REPO, PROVIDER_FIELDS, RESERVED_ORGS, ROOT, VLLM_REPO, NoRedirect, argument_values,
+    HF_REPO, PROVIDER_FIELDS, RESERVED_ORGS, ROOT, VLLM_REPO, NoRedirect, add_checkpoint_position, argument_values,
     attribution, catalog_filename, dump_yaml, fetch_recipe, iter_model_dirs, model_dir,
     path_within, read_organizations, read_yaml, recipe_args, recipe_parsers,
     recipe_recommendations, recipe_url, recipe_version_fields, write_file,
@@ -219,6 +219,7 @@ def recipe_pin(repo, path, variant):
     load_format = {"auto": "auto", "mistral": "mistral", "hf": "hf", "safetensors": "hf", "fastsafetensors": "hf"}
     if value not in load_format:
         raise ValueError("unsupported recipe load format")
+    recommendations, sources = recipe_recommendations(upstream, variant, repo, {}, path, commit)
     pin = {
         "snapshot_date": retrieved,
         "source": {
@@ -231,7 +232,8 @@ def recipe_pin(repo, path, variant):
         "sha256": sha256(raw).hexdigest(),
         "upstream": recipe_version_fields(upstream),
         "launched_on": [],
-        "recommendations": recipe_recommendations(upstream, variant, repo),
+        "recommendations": recommendations,
+        "recommendation_sources": sources,
         "serve": {"dType": ["auto"]},
     }
     if variant is not None:
@@ -319,6 +321,8 @@ def new_entry(root, repo, filename):
 def write_entry(entry, hf, draft, recipe):
     rendered = {"huggingface.yaml": dump_yaml(hf).encode("utf-8")}
     if recipe:
+        add_checkpoint_position(hf["content"], recipe["recommendations"], recipe["recommendation_sources"])
+        draft["runtimes"] = {"vllm": {"active": recipe["snapshot_date"]}}
         rendered[f"vllm/{recipe['snapshot_date']}.yaml"] = dump_yaml(recipe).encode("utf-8")
     rendered["armada.yaml"] = dump_yaml(draft).encode("utf-8")
     # Reserve the new folder exclusively and write the build marker last.

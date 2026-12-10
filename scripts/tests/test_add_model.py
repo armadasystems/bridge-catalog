@@ -134,6 +134,8 @@ variants:
     add_model.main([REPO, "--revision", REVISION,
                     "--recipe-path", RECIPE_PATH, "--recipe-variant", "quantized"], root=root)
     recipe = root / f"{MODEL_PATH}/vllm/2026-12-10.yaml"
+    draft = yaml.safe_load((root / MODEL_PATH / "armada.yaml").read_text())
+    assert draft["runtimes"] == {"vllm": {"active": "2026-12-10"}}
     assert yaml.safe_load(recipe.read_text()) == {
         "snapshot_date": "2026-12-10",
         "source": {
@@ -144,9 +146,15 @@ variants:
         },
         "path": RECIPE_PATH,
         "sha256": sha256(upstream).hexdigest(),
-        "upstream": {"model": {"min_vllm_version": "0.35.0", "nightly_required": True}},
+        "upstream": {
+            "model": {
+                "min_vllm_version": "0.35.0", "nightly_required": True, "base_args": ["--load-format", "mistral"],
+            },
+            "variants": {"quantized": {"extra_args": ["--load_format", "safetensors"]}},
+        },
         "launched_on": [],
         "recommendations": {"flags": ["--load-format", "mistral", "--load_format", "safetensors"]},
+        "recommendation_sources": {"flags": f"{RECIPE_PATH}@{RECIPE_COMMIT}#model.base_args, variants.quantized.extra_args"},
         "serve": {"dType": ["auto"]},
         "variant": "quantized",
     }

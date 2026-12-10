@@ -1,0 +1,73 @@
+snapshot_date: '2026-12-07'
+source:
+  repo: vllm-project/vllm
+  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  upstream_commit_date: '2026-11-14'
+  retrieved: '2026-12-07'
+path: recipes/models/mistralai/Mistral-Medium-3.5-128B.yaml
+sha256: b96017174bb8ff092710c99f1d5b750884e771864e9918b7035e05690e4e3f46
+upstream:
+  meta:
+    hardware:
+      mi300x: verified
+  model:
+    min_vllm_version: 0.18.0
+    base_args:
+    - --tokenizer_mode
+    - mistral
+    - --config_format
+    - mistral
+    - --load_format
+    - mistral
+  hardware_overrides:
+    amd:
+      extra_args:
+      - --no-enable-prefix-caching
+  features:
+    tool_calling:
+      args:
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - mistral
+    reasoning:
+      args:
+      - --reasoning-parser
+      - mistral
+    text_only:
+      args:
+      - --language-model-only
+    encoder_parallel:
+      args:
+      - --mm-encoder-tp-mode
+      - data
+    spec_decoding:
+      args:
+      - --speculative-config
+      - '{"model":"mistralai/Mistral-Medium-3.5-128B-EAGLE","num_speculative_tokens":3,"method":"eagle","max_model_len":"65536"}'
+launched_on: []
+recommendations:
+  toolCallParser: mistral
+  reasoningParser: mistral
+  recipeContextLength: 262144
+  maxPositionEmbeddings: 262144
+  flags:
+  - --tokenizer_mode
+  - mistral
+  - --config_format
+  - mistral
+  - --load_format
+  - mistral
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - mistral
+  - --reasoning-parser
+  - mistral
+recommendation_sources:
+  toolCallParser: recipes/models/mistralai/Mistral-Medium-3.5-128B.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.tool_calling.args
+  reasoningParser: recipes/models/mistralai/Mistral-Medium-3.5-128B.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.reasoning.args
+  recipeContextLength: recipes/models/mistralai/Mistral-Medium-3.5-128B.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.context_length
+  maxPositionEmbeddings: ../huggingface.yaml#content.text_config.max_position_embeddings
+  flags: recipes/models/mistralai/Mistral-Medium-3.5-128B.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.base_args, features.tool_calling.args, features.reasoning.args
+serve:
+  dType:
+  - auto

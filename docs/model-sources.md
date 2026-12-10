@@ -55,9 +55,20 @@ set both overrides before building.
 
 ## Runtimes
 
-Keep runtime files in the checkpoint folder. The vLLM filename is the UTC
-date the recipe snapshot was retrieved. `snapshot_date` repeats that date
-inside the YAML. `source` has the same keys for every runtime.
+Keep runtime files in the checkpoint folder. Each file holds one snapshot.
+The vLLM filename is the UTC date the recipe was retrieved.
+`snapshot_date` repeats that date inside the YAML. Set the active filename
+stem in `armada.yaml` and quote it.
+
+```yaml
+runtimes:
+  vllm:
+    active: '2026-12-07'
+```
+
+The builder reads only the active pin for each runtime and fails if the
+corresponding file is missing. Keep newer pins alongside the active file
+when the source bytes change. `source` has the same keys for every runtime.
 
 ```yaml
 source:
@@ -74,7 +85,8 @@ published date when available, otherwise `null`. The file also pins the
 recipe path and its SHA-256.
 
 `upstream` copies the recipe's version floors, optional nightly requirement,
-image references, and install overrides under their original field names.
+image references, install overrides, hardware status, and serve flags under
+their original field names.
 The schema has no maximum tested version. Keep `launched_on` empty until a
 real launch. A launch entry needs a `source` pointing to the log or test
 record. Add the launch date and version, commit, or image used. Include any
@@ -82,18 +94,19 @@ observed serving settings in `settings`. Stable builds and nightlies can
 both be recorded. A copied upstream image is recipe guidance by itself.
 
 `recommendations` exposes the pinned recipe's parsers, context length, and
-flags to offline coverage. Build verifies both this mapping and `upstream`
-against the fetched recipe. The catalog's Bridge v1 projection retains its
-original embedded recipe when the main snapshot changed that recipe.
-`v1_recipe` records that older blob and its dates in the corresponding
-runtime file.
+flags to offline coverage. `recipeContextLength` cites the vLLM recipe.
+`maxPositionEmbeddings` cites the pinned checkpoint config when it
+specifies a text position limit. Each key has a citation in
+`recommendation_sources`. Build verifies the values and citations against
+the active recipe and the checkpoint config.
 
 ## Add a checkpoint
 
 Run `tools/add_model org/model` for a public Hugging Face checkpoint. The
 command creates a pinned `huggingface.yaml` and an `armada.yaml` draft. Supply
-`--recipe-path` to pin the current vLLM main recipe by retrieval date. The command takes
-the catalog location from the checkout containing the script.
+`--recipe-path` to pin the current vLLM main recipe by retrieval date and
+set its active pointer. The command takes the catalog location from the
+checkout containing the script.
 
 Intake reads architecture classes and `model_type` from `config.json`. It
 checks the pinned chat template for tool-call and reasoning markers and
@@ -145,12 +158,13 @@ Run the tests with
 PyArrow needs `tzdata` where the system has no time zone database.
 
 Run `tools/build --coverage` to list configured, unsupported, missing,
-and research-required checkpoints. It works offline. Use
-`--snapshot YYYY-MM-DD` with coverage to select another date.
-`tools/build --release v0.34.0 --coverage` is an alias for coverage of
-the default snapshot. Existing `targeted_releases: [v0.34.0]` entries
-still expect that snapshot. Use `targeted_snapshots` to declare other
-expected dates. Coverage exits nonzero if a targeted snapshot is missing.
+and research-required checkpoints. It works offline. It lists newer
+inactive vLLM pins and changes in the newest pin's version floors, nightly
+requirements, Docker images, hardware status, and serve flags. Use
+`--snapshot YYYY-MM-DD` with coverage to inspect entries on one date.
+`tools/build --release v0.34.0 --coverage` is an alias for active coverage.
+Use `targeted_snapshots` to declare dates expected in date-filtered coverage.
+Coverage exits nonzero if a targeted snapshot is missing.
 For a known incompatibility, put `unsupported: true` and a nonempty
 `reason` in the date-named file.
 

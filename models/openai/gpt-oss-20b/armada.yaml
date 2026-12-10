@@ -1,4 +1,7 @@
 targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
 catalog_filename: gpt-oss-20b.yaml
 catalog:
   name: GPT-OSS 20B

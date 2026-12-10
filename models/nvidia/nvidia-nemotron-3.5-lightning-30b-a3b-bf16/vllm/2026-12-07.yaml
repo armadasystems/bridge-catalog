@@ -1,0 +1,149 @@
+snapshot_date: '2026-12-07'
+source:
+  repo: vllm-project/vllm
+  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  upstream_commit_date: '2026-11-14'
+  retrieved: '2026-12-07'
+path: recipes/models/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.yaml
+sha256: 50ca0b660a9468b893ba976055847849e8a5fba0b0e258a8edc0f348d792ca36
+upstream:
+  meta:
+    hardware:
+      h100: verified
+      dgx_spark_gb10: verified
+      rtx_pro_6000: verified
+      dgx_station_gb300: verified
+  model:
+    min_vllm_version: 0.27.1
+    docker_image: vllm/vllm-openai:v0.28.0
+    base_args:
+    - --mamba-backend
+    - flashinfer
+    - --mamba-cache-mode
+    - align
+    - --enable-prefix-caching
+    - --max-num-batched-tokens
+    - '16384'
+  features:
+    reasoning:
+      args:
+      - --reasoning-parser
+      - nemotron_v3
+    tool_calling:
+      args:
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - qwen3_coder
+    mamba_fast_ssm_cache:
+      args:
+      - --mamba-ssm-cache-dtype
+      - float16
+      - --enable-mamba-cache-stochastic-rounding
+      - --mamba-cache-philox-rounds
+      - '5'
+    spec_decoding:
+      modes:
+        dspark:
+          args:
+          - --speculative-config
+          - '{"method":"dspark","model":"nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark","num_speculative_tokens":3}'
+        mtp:
+          args:
+          - --speculative-config
+          - '{"method":"mtp","num_speculative_tokens":3}'
+        dflash:
+          args:
+          - --speculative-config
+          - '{"method":"dflash","model":"nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DFlash","num_speculative_tokens":3,"attention_backend":"FLASHINFER"}'
+    long_context:
+      args:
+      - --max-model-len
+      - '1048576'
+  variants:
+    default:
+      extra_args:
+      - --kv-cache-dtype
+      - fp8
+      - --moe-backend
+      - marlin
+      hardware_overrides:
+        hopper:
+          extra_args:
+          - --quantization
+          - modelopt_fp4
+          - --moe-backend
+          - humming
+          - --linear-backend
+          - humming
+          - --mamba-ssu-algorithm
+          - horizontal
+          - --async-scheduling
+          - --max-num-seqs
+          - '256'
+          - --max-num-batched-tokens
+          - '32768'
+        dgx_spark_gb10:
+          docker_image: vllm/vllm-openai:nightly
+          extra_args:
+          - --gpu-memory-utilization
+          - '0.7'
+          - --load-format
+          - fastsafetensors
+        rtx_pro_6000:
+          extra_args:
+          - --attention-backend
+          - FLASHINFER
+          - --linear-backend
+          - marlin
+          - --attention-config
+          - '{"use_trtllm_attention":true}'
+          - --enable-flashinfer-autotune
+          - --mamba-cache-mode
+          - none
+          - --async-scheduling
+          - --enable-chunked-prefill
+          - --load-format
+          - instanttensor
+          - --safetensors-load-strategy
+          - prefetch
+        dgx_station_gb300:
+          extra_args:
+          - --attention-backend
+          - flashinfer
+          - --enable-chunked-prefill
+          - --async-scheduling
+    bf16:
+      extra_args:
+      - --moe-backend
+      - flashinfer_cutlass
+launched_on: []
+variant: bf16
+recommendations:
+  toolCallParser: qwen3_coder
+  reasoningParser: nemotron_v3
+  recipeContextLength: 262144
+  maxPositionEmbeddings: 262144
+  flags:
+  - --mamba-backend
+  - flashinfer
+  - --mamba-cache-mode
+  - align
+  - --enable-prefix-caching
+  - --max-num-batched-tokens
+  - '16384'
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - qwen3_coder
+  - --reasoning-parser
+  - nemotron_v3
+  - --moe-backend
+  - flashinfer_cutlass
+recommendation_sources:
+  toolCallParser: recipes/models/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.tool_calling.args
+  reasoningParser: recipes/models/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#features.reasoning.args
+  recipeContextLength: recipes/models/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.context_length
+  maxPositionEmbeddings: ../huggingface.yaml#content.max_position_embeddings
+  flags: recipes/models/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.yaml@62d4bc3c7e33b1b6c906e233e6af2d3506c482ca#model.base_args, features.tool_calling.args, features.reasoning.args, variants.bf16.extra_args
+serve:
+  dType:
+  - auto

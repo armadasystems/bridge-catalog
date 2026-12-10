@@ -1,4 +1,7 @@
 targeted_releases: [v0.34.0]
+runtimes:
+  vllm:
+    active: '2026-12-07'
 catalog_filename: gemma-4-e4b-it.yaml
 catalog:
   name: "Gemma 4 E4B IT"
