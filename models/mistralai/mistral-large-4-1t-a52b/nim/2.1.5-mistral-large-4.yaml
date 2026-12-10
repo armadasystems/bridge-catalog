@@ -1,0 +1,38 @@
+version: "2.1.5-mistral-large-4"
+source:
+  repo: nvcr.io/nim/nvidia/vllm-model-free-nim-experimental
+  commit: '2.1.5-mistral-large-4'
+  upstream_commit_date: '2026-10-29'
+  retrieved: '2026-12-09'
+path: /v2/repos/nim/nvidia/vllm-model-free-nim-experimental/tags/2.1.5-mistral-large-4
+sourceUrl: https://api.ngc.nvidia.com/v2/repos/nim/nvidia/vllm-model-free-nim-experimental/tags/2.1.5-mistral-large-4
+sha256: c6e4459dcac6d8dce5f46e823c4b625f975d0d10a985b4fbb3ea7e035e2153cf
+sharedExperimental: true
+profileSourceUrl: https://docs.nvidia.com/nim/large-language-models/2.1.5/reference/support-matrix#mistral-large-4
+serve:
+  validation: from NVIDIA NGC and NIM docs, not tested
+  choices:
+    - gpu: NVIDIA-H200
+      inferenceBackend: null
+      precision: nvfp4
+      tensorParallelSize: 8
+    - gpu: NVIDIA-B200
+      inferenceBackend: null
+      precision: nvfp4
+      tensorParallelSize: 8
+    - gpu: NVIDIA-GB200
+      inferenceBackend: null
+      precision: nvfp4
+      tensorParallelSize: 8
+    - gpu: NVIDIA-B200
+      inferenceBackend: null
+      precision: fp8
+      tensorParallelSize: 8
+    - gpu: NVIDIA-GB200
+      inferenceBackend: null
+      precision: fp8
+      tensorParallelSize: 8
+    - gpu: NVIDIA-VR200
+      inferenceBackend: null
+      precision: fp8
+      tensorParallelSize: 8

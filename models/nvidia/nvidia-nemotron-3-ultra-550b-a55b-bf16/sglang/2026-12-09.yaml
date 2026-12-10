@@ -1,0 +1,24 @@
+version: '2026-12-09'
+source:
+  repo: sgl-project/sglang
+  commit: '1b038d9e6295fff5a71423bfbaf1fa1316162617'
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-09'
+path: docs/cookbook/autoregressive/NVIDIA/Nemotron3-Ultra.mdx
+sha256: ab546d5d1cdcf7d4f18f47498849d81e5f8bb44934b9d5159b50d1fdf63ff709
+sources:
+  command:
+    path: docs/cookbook/autoregressive/NVIDIA/Nemotron3-Ultra.mdx
+    sha256: ab546d5d1cdcf7d4f18f47498849d81e5f8bb44934b9d5159b50d1fdf63ff709
+serve:
+  choices:
+    - modelId: nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16
+      gpu: NVIDIA-B200
+      tensorParallelSize: 8
+      toolCallParser: qwen3_coder
+      reasoningParser: nemotron_3
+      command: >-
+        python3 -m sglang.launch_server --model-path nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16 --trust-remote-code
+        --tp 8 --mamba-radix-cache-strategy extra_buffer --attention-backend trtllm_mha --tool-call-parser
+        qwen3_coder --reasoning-parser nemotron_3
+      validation: from SGLang cookbook, not tested

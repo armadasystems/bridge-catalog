@@ -1,4 +1,7 @@
 repo: mistralai/Mistral-Large-4-1T-A52B
+ids:
+  huggingface: mistralai/Mistral-Large-4-1T-A52B
+  ngc_nim: nim/nvidia/vllm-model-free-nim-experimental
 revision: 6c0166e17ab8a3d504ff1553804abec9fb0993dc
 license: other
 requiresAuth: false

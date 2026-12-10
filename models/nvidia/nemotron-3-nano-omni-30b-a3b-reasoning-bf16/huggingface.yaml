@@ -1,4 +1,7 @@
 repo: nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16
+ids:
+  huggingface: nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16
+  ngc_nim: nim/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
 revision: e5e9932441de940c9a62185c870ea5bcd4cd24e2
 license: nvidia-open-model-agreement
 requiresAuth: false

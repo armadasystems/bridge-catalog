@@ -1,4 +1,7 @@
 repo: openai/gpt-oss-120b
+ids:
+  huggingface: openai/gpt-oss-120b
+  ngc_nim: nim/openai/gpt-oss-120b
 revision: b5c939de8f754692c1647ca79fbf85e8c1e70f8a
 license: apache-2.0
 requiresAuth: false

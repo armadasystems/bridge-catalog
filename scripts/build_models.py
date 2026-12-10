@@ -8,6 +8,7 @@ from hashlib import sha256
 from http.client import HTTPException
 from pathlib import Path
 import re
+import shlex
 import sys
 from tempfile import NamedTemporaryFile
 from textwrap import indent
@@ -22,8 +23,13 @@ SOURCE_MAX_AGE_DAYS = 30
 SOURCE_FIELDS = ("repo", "commit", "upstream_commit_date", "retrieved")
 VLLM_REPO = "vllm-project/vllm"
 RECIPE_CACHE = Path(".cache/vllm-recipes")
+SGLANG_REPO = "sgl-project/sglang"
+SGLANG_CACHE = Path(".cache/sglang-sources")
+NIM_CACHE = Path(".cache/nim-metadata")
 MODEL_PART = r"[A-Za-z0-9][A-Za-z0-9._-]*"
 HF_REPO = re.compile(rf"(?P<org>{MODEL_PART})/(?P<model>{MODEL_PART})")
+NGC_NIM = re.compile(r"nim/(?P<team>[a-z0-9][a-z0-9-]*)/(?P<name>[a-z0-9][a-z0-9.-]*)")
+NIM_TAG = re.compile(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?(?:-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?")
 RESERVED_ORGS = ("v1", "knowledge")
 RELEASE = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+(?:rc[0-9]+|-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?")
 CATALOG_FIELDS = (
@@ -336,29 +342,43 @@ def validate_recipe_pin(pin, snapshot):
 
 def validate_recipe_ref(commit, pin):
     recipe_url(commit, pin["path"])
-    digest = pin["sha256"]
+    validate_digest(pin["sha256"], "vLLM recipe")
+
+
+def validate_digest(digest, label):
     if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
-        raise ValueError("expected a lowercase SHA-256 for the vLLM recipe")
+        raise ValueError(f"expected a lowercase SHA-256 for the {label}")
+
+
+def read_pinned_source(url, digest, cached, label):
+    cache = cached.parent
+    try:
+        raw = path_within(cached, cache).read_bytes()
+    except FileNotFoundError:
+        try:
+            raw = fetch_recipe(url)
+        except (OSError, HTTPException) as exc:
+            raise ValueError(
+                f"{label} unavailable from {url}: {exc}. "
+                f"No cached {'recipe' if label == 'vLLM recipe' else 'source'} at {cached}. "
+                "Connect to the source or restore the cache."
+            ) from exc
+        source = url
+    else:
+        source = cached
+    actual = sha256(raw).hexdigest()
+    if actual != digest:
+        raise ValueError(f"{label} SHA-256 mismatch for {source}: expected {digest}, got {actual}")
+    if source == url:
+        write_file(cached, raw, cache)
+    return raw
 
 
 def read_recipe(pin, cache, commit):
     digest = pin["sha256"]
     cached = cache / f"{digest}.yaml"
-    try:
-        raw = path_within(cached, cache).read_bytes()
-    except FileNotFoundError:
-        url = recipe_url(commit, pin["path"])
-        try:
-            raw = fetch_recipe(url)
-        except (OSError, HTTPException) as exc:
-            raise ValueError(
-                f"vLLM recipe unavailable from {url}: {exc}. "
-                f"No cached recipe at {cached}. Connect to GitHub or restore the cache."
-            ) from exc
-        verify_recipe(raw, digest, url)
-        write_file(cached, raw, cache)
-    else:
-        verify_recipe(raw, digest, cached)
+    url = recipe_url(commit, pin["path"])
+    raw = read_pinned_source(url, digest, cached, "vLLM recipe")
 
     upstream = yaml.safe_load(raw)
     if not isinstance(upstream, dict):
@@ -369,10 +389,123 @@ def read_recipe(pin, cache, commit):
     return upstream, "recipe:\n" + indent(content, "  ", keep_indent)
 
 
-def verify_recipe(raw, expected, source):
-    actual = sha256(raw).hexdigest()
-    if actual != expected:
-        raise ValueError(f"vLLM recipe SHA-256 mismatch for {source}: expected {expected}, got {actual}")
+def ngc_nim_id(value):
+    return isinstance(value, str) and NGC_NIM.fullmatch(value) and ".." not in value
+
+
+def source_ids(hf):
+    # Snapshots created before the runtime folders only have the top-level repo.
+    ids = hf.get("ids", {"huggingface": hf["repo"]})
+    fields(ids, ("huggingface",), ("ngc_nim",))
+    if ids["huggingface"] != hf["repo"]:
+        raise ValueError("ids.huggingface must match the Hugging Face repo")
+    if "ngc_nim" in ids and not ngc_nim_id(ids["ngc_nim"]):
+        raise ValueError("ids.ngc_nim must be an NGC NIM path (nim/team/name)")
+    return ids
+
+
+def check_text_fields(mapping, keys):
+    for key in keys:
+        value = mapping[key]
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{key} must be a nonempty string")
+
+
+def check_parallelism(choice, key):
+    if key in choice and (type(choice[key]) is not int or choice[key] < 1):
+        raise ValueError(f"{key} must be a positive integer")
+
+
+def serve_choices(serve, required=()):
+    fields(serve, ("choices", *required))
+    choices = serve["choices"]
+    if not isinstance(choices, list) or not choices:
+        raise ValueError("serve.choices must be a nonempty list")
+    return choices
+
+
+def validate_sglang_pin(pin, version, hf_repo):
+    fields(pin, ("version", "source", "path", "sha256", "sources", "serve"))
+    calendar_date(version, "SGLang filename")
+    source = pin["source"]
+    validate_source(source)
+    if source["repo"] != SGLANG_REPO or pin["version"] != version:
+        raise ValueError(f"expected SGLang repository {SGLANG_REPO} and version {version}")
+    if source["retrieved"] != version:
+        raise ValueError("SGLang filename must match source.retrieved")
+    commit = source["commit"]
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("expected a SGLang commit of 40 lowercase hex characters")
+    fields(pin["sources"], ("command",))
+    command = pin["sources"]["command"]
+    fields(command, ("path", "sha256"))
+    page_pattern = r"docs/cookbook/(?:[\w.-]+/)*[\w.-]+\.mdx"
+    snippet_pattern = r"docs/src/snippets/(?:[\w.-]+/)*[\w.-]+\.jsx"
+    sources = []
+    for source, pattern in ((pin, page_pattern), (command, f"(?:{page_pattern}|{snippet_pattern})")):
+        path, digest = source["path"], source["sha256"]
+        if not isinstance(path, str) or ".." in path or not re.fullmatch(pattern, path, flags=re.ASCII):
+            raise ValueError("invalid SGLang cookbook or command source path")
+        validate_digest(digest, "SGLang source")
+        sources.append((f"https://raw.githubusercontent.com/{SGLANG_REPO}/{commit}/{path}", digest))
+    for choice in serve_choices(pin["serve"]):
+        required = ("modelId", "toolCallParser", "reasoningParser", "command", "validation")
+        fields(choice, required, ("gpu", "tensorParallelSize", "image"))
+        check_text_fields(choice, choice.keys() - {"tensorParallelSize"})
+        if choice["modelId"] != hf_repo or choice["validation"] != "from SGLang cookbook, not tested":
+            raise ValueError("SGLang choices require the Hugging Face repo ID and untested cookbook attribution")
+        check_parallelism(choice, "tensorParallelSize")
+    return sources
+
+
+def validate_nim_pin(pin, version, ngc_id):
+    fields(
+        pin, ("version", "source", "path", "sourceUrl", "sha256", "serve"),
+        ("sharedExperimental", "profileSourceUrl"),
+    )
+    shared = pin.get("sharedExperimental", False)
+    if type(shared) is not bool or ("profileSourceUrl" in pin) != shared:
+        raise ValueError("shared experimental NIMs require a profileSourceUrl")
+    if not NIM_TAG.fullmatch(version) or pin["version"] != version:
+        raise ValueError("NIM version must match the filename and use a numbered container tag")
+    source = pin["source"]
+    validate_source(source, allow_unknown_commit_date=True)
+    if source["commit"] != version:
+        raise ValueError("NIM source.commit must match the pinned image tag")
+    if not ngc_nim_id(ngc_id) or source["repo"] != f"nvcr.io/{ngc_id}":
+        raise ValueError("NIM repo must match ids.ngc_nim")
+    path = f"/v2/{ngc_id}/{version}/metadata"
+    validation = "from NVIDIA NIM Metadata API, not tested"
+    if shared:
+        path = f"/v2/repos/{ngc_id}/tags/{version}"
+        validation = "from NVIDIA NGC and NIM docs, not tested"
+        docs = pin["profileSourceUrl"]
+        if not isinstance(docs, str) or not docs.startswith("https://docs.nvidia.com/nim/"):
+            raise ValueError("offer NVIDIA NIM docs as the shared profile source")
+    url = f"https://api.ngc.nvidia.com{path}"
+    if pin["path"] != path or pin["sourceUrl"] != url:
+        raise ValueError("expected the allowlisted NGC metadata URL for the pinned image and tag")
+    validate_digest(pin["sha256"], "NIM metadata")
+    serve = pin["serve"]
+    choices = serve_choices(serve, ("validation",))
+    if serve["validation"] != validation:
+        raise ValueError("NIM choices require untested upstream attribution")
+    for choice in choices:
+        if shared:
+            fields(choice, ("gpu", "precision", "tensorParallelSize", "inferenceBackend"), ("pipelineParallelSize",))
+        else:
+            fields(
+                choice, ("profileId", "tensorParallelSize", "inferenceBackend"),
+                ("gpu", "precision", "pipelineParallelSize"),
+            )
+            validate_digest(choice["profileId"], "NIM profile ID")
+        text_fields = choice.keys() - {"tensorParallelSize", "pipelineParallelSize"}
+        if choice["inferenceBackend"] is None:
+            text_fields.remove("inferenceBackend")
+        check_text_fields(choice, text_fields)
+        check_parallelism(choice, "tensorParallelSize")
+        check_parallelism(choice, "pipelineParallelSize")
+    return [(url, pin["sha256"])]
 
 
 def recipe_version_fields(upstream):
@@ -528,7 +661,7 @@ def build_model(hf, armada, recipe, upstream, identity):
     fields(
         hf,
         ("repo", "revision", "license", "requiresAuth", "copied", "weightsBytes", "safetensorsFiles", "content"),
-        ("checkpointPublisher",),
+        ("checkpointPublisher", "ids"),
     )
     fields(
         armada,
@@ -929,10 +1062,15 @@ def load_entries(root, organizations):
             calendar_date(snapshot, f"{entry}: targeted snapshot")
         try:
             runtimes = armada.get("runtimes", {})
-            fields(runtimes, (), ("vllm",))
+            fields(runtimes, (), ("vllm", "sglang", "nim"))
             for runtime, settings in runtimes.items():
                 fields(settings, ("active",))
-                calendar_date(settings["active"], f"runtimes.{runtime}.active")
+                active = settings["active"]
+                if runtime == "nim":
+                    if not isinstance(active, str) or not NIM_TAG.fullmatch(active):
+                        raise ValueError("runtimes.nim.active must be a numbered NIM image tag")
+                else:
+                    calendar_date(active, f"runtimes.{runtime}.active")
         except ValueError as exc:
             raise ValueError(f"{manifest.relative_to(root)}: {exc}") from exc
         entries[entry] = armada
@@ -953,6 +1091,85 @@ def load_entries(root, organizations):
         check_string_list(bases, f"{entry}: checkpointSignature.baseModels")
         _, providers[entry] = attribution(organizations, providers[entry], bases)
     return entries, providers
+
+
+def runtime_coverage(root, entries, coverage, check):
+    rows = {}
+    recommendations = {}
+    for entry, armada in entries.items():
+        hf = read_yaml(entry / "huggingface.yaml", entry)
+        ids = source_ids(hf)
+        runtimes = {"sglang": [], "nim": []}
+        recommendations[entry] = []
+        for runtime, cache, extension in (
+            ("sglang", SGLANG_CACHE, ""),
+            ("nim", NIM_CACHE, ".json"),
+        ):
+            directory, manifest = runtime_active_file(root, entry, armada, runtime)
+            if manifest is None:
+                continue
+            file = manifest.relative_to(root)
+            try:
+                pin = read_yaml(manifest, directory)
+                version = manifest.stem
+                if runtime == "sglang":
+                    sources = validate_sglang_pin(pin, version, ids["huggingface"])
+                    evidence = f"{pin['sources']['command']['path']}@{pin['source']['commit']}"
+                else:
+                    sources = validate_nim_pin(pin, version, ids.get("ngc_nim"))
+                    evidence = pin.get("profileSourceUrl", pin["sourceUrl"])
+                    if pin.get("sharedExperimental"):
+                        version += " (shared experimental)"
+                    backends = {
+                        choice["inferenceBackend"] or "backend absent" for choice in pin["serve"]["choices"]
+                    }
+                    version += f" ({', '.join(sorted(backends))})"
+                if not coverage:
+                    for url, digest in sources:
+                        cached = root / cache / f"{digest}{extension}"
+                        read_pinned_source(url, digest, cached, f"{runtime} source")
+                if check:
+                    warn_stale_source(pin["source"], file)
+                trace = source_trace(file, pin["source"], evidence=evidence)
+                recommendations[entry].extend((settings, trace) for settings in runtime_recommendations(runtime, pin))
+                runtimes[runtime].append(version)
+                if coverage:
+                    runtimes[runtime].extend(
+                        f"{path.stem} (inactive)" for path in sorted(directory.glob("*.yaml")) if path != manifest
+                    )
+            except (ValueError, OSError, yaml.YAMLError) as exc:
+                raise ValueError(f"{file}: {exc}") from exc
+        rows[entry] = runtimes
+    return rows, recommendations
+
+
+def runtime_recommendations(runtime, pin):
+    choices = pin["serve"]["choices"]
+    if runtime == "nim":
+        profiles = []
+        for choice in choices:
+            if "gpu" in choice:
+                count = choice["tensorParallelSize"] * choice.get("pipelineParallelSize", 1)
+                profile = {"gpu": choice["gpu"], "count": count}
+                if profile not in profiles:
+                    profiles.append(profile)
+        if profiles:
+            yield {"recommendedGpus": profiles}
+        return
+
+    for choice in choices:
+        settings = {field: choice[field] for field in PARSER_FLAGS.values()}
+        if "gpu" in choice or "tensorParallelSize" in choice:
+            settings["recommendedGpus"] = {"gpu": choice.get("gpu"), "count": choice.get("tensorParallelSize")}
+        command = shlex.split(choice["command"])
+        flags_at = next((idx for idx, word in enumerate(command) if word.startswith("--")), len(command))
+        flags = command[flags_at:]
+        if flags:
+            settings["flags"] = flags
+        context = argument_values(flags, ("--context-length",)).get("--context-length")
+        if context and context.isdecimal() and int(context) > 0:
+            settings["recipeContextLength"] = int(context)
+        yield settings
 
 
 def read_vllm_pin(directory, manifest):
@@ -1069,7 +1286,7 @@ def print_snapshot_history(history):
             print("    No changes to version floors, nightly requirements, Docker images, hardware, or serve flags.")
 
 
-def print_coverage(snapshot, configured, unsupported, missing, research):
+def print_coverage(snapshot, configured, unsupported, missing, research, runtimes):
     def label(entry):
         return f"{entry.parent.name}/{entry.name}"
 
@@ -1087,6 +1304,18 @@ def print_coverage(snapshot, configured, unsupported, missing, research):
     for entry in research:
         print(f"  {label(entry)}: new architecture, needs research")
 
+    vllm = (
+        dict.fromkeys(configured, "configured")
+        | dict.fromkeys(unsupported, "unsupported")
+        | {entry: "missing (targeted)" if targeted else "missing (optional)" for entry, targeted in missing.items()}
+        | dict.fromkeys(research, "research required")
+    )
+    print("\n| Model | vllm | sglang | nim |")
+    print("| --- | --- | --- | --- |")
+    for entry, pins in runtimes.items():
+        sglang = ", ".join(pins["sglang"]) or "missing"
+        nim = ", ".join(pins["nim"]) or "missing"
+        print(f"| {label(entry)} | {vllm[entry]} | {sglang} | {nim} |")
 
 def build_catalog(root, entries, configured, providers, write_provenance, evidence):
     result = {}
@@ -1164,10 +1393,11 @@ def main(argv=None, root=ROOT):
         configured, unsupported, missing, research, history = snapshot_coverage(
             root, entries, snapshot, coverage=args.coverage, check=args.check,
         )
+        runtimes, alternatives = runtime_coverage(root, entries, coverage=args.coverage, check=args.check)
         write_provenance = not args.check or args.provenance
-        evidence = serving_reports(root, entries, configured) if write_provenance or args.coverage else {}
+        evidence = serving_reports(root, entries, configured, alternatives) if write_provenance or args.coverage else {}
         if args.coverage:
-            print_coverage(snapshot, configured, unsupported, missing, research)
+            print_coverage(snapshot, configured, unsupported, missing, research, runtimes)
             print_snapshot_history(history)
             print_serving_coverage(evidence)
             if snapshot is None:

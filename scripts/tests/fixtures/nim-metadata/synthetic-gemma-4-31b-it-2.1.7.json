@@ -1,0 +1,8 @@
+{
+  "_comment": "Synthetic NGC metadata fixture for gemma-4-31b-it.",
+  "profiles": [
+    {
+      "inference_backend": "synthetic-backend"
+    }
+  ]
+}

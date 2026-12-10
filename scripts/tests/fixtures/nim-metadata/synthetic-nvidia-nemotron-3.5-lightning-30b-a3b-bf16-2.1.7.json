@@ -1,0 +1,8 @@
+{
+  "_comment": "Synthetic NGC metadata fixture for nvidia-nemotron-3.5-lightning-30b-a3b-bf16.",
+  "profiles": [
+    {
+      "inference_backend": "synthetic-backend"
+    }
+  ]
+}

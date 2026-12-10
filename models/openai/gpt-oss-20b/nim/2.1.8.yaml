@@ -1,0 +1,82 @@
+version: "2.1.8"
+source:
+  repo: nvcr.io/nim/openai/gpt-oss-20b
+  commit: '2.1.8'
+  upstream_commit_date: '2026-12-04'
+  retrieved: '2026-12-09'
+path: /v2/nim/openai/gpt-oss-20b/2.1.8/metadata
+sourceUrl: https://api.ngc.nvidia.com/v2/nim/openai/gpt-oss-20b/2.1.8/metadata
+sha256: 118193019ab13732403c7182381c03ef9e5fc4b39026786ff76bb481e46ec290
+serve:
+  validation: from NVIDIA NIM Metadata API, not tested
+  choices:
+    - profileId: 11095fa882d4bcccb1ac5f4ba05c26607643b5217c79802d5a82cb5a2db40a6e
+      inferenceBackend: vllm
+      gpu: NVIDIA-GB300
+      precision: mxfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 11d1938a5182717401e7b0b6f787f0ce00ba5fb1099b1f0d48595de48462e742
+      inferenceBackend: vllm
+      precision: mxfp4
+      tensorParallelSize: 8
+      pipelineParallelSize: 1
+    - profileId: 264eba31b4c9dd1ff2aa0d4c049e51cb034d0a9642d6c8e1d84b8243d3b8790b
+      inferenceBackend: vllm
+      gpu: NVIDIA-GB200
+      precision: mxfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 3b4562b9c5d42cf1b20ecda41da0133444963163ca277351b22e5df5fc00bdf6
+      inferenceBackend: vllm
+      precision: mxfp4
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: 5048a4f87ba1e0bf84727696b0f01750ec04326ba5d997e08c2d42fac4fd3684
+      inferenceBackend: vllm
+      gpu: NVIDIA-H200
+      precision: mxfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 6ff1f1a8c9f97834d387a8a11f9ae19464acd84b9d82fe75d40d1391b8d851a8
+      inferenceBackend: vllm
+      precision: mxfp4
+      tensorParallelSize: 4
+      pipelineParallelSize: 1
+    - profileId: 7db6e396117dddf743fb5cf3171bee34b315aa18713513c3bf9be75d14136216
+      inferenceBackend: vllm
+      precision: mxfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: a25299d735870fc22c876022fcb55856975ed1032ea938b547d24aa7dd6b89dc
+      inferenceBackend: vllm
+      precision: mxfp4
+      tensorParallelSize: 8
+      pipelineParallelSize: 1
+    - profileId: a71c762c3cf0fdc64ffa85918028e0af6d6abf2fb879a4d363e582778af2c5a7
+      inferenceBackend: vllm
+      precision: mxfp4
+      tensorParallelSize: 4
+      pipelineParallelSize: 1
+    - profileId: acd099ef9871a67c435251720c67f6f3b7e39fd8a6df68eaf4094b614d09425f
+      inferenceBackend: vllm
+      gpu: NVIDIA-A100-SXM4-80GB
+      precision: mxfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: e813ebaa3d51d4fce82fc4902a331ff4e14c07bee717afe7345b0c171ef65fd4
+      inferenceBackend: vllm
+      gpu: NVIDIA-B200
+      precision: mxfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: fae37bce3214316228c139b8d7e65a6262ea2f0d3603b2eb2c0bbc5a423e6d28
+      inferenceBackend: vllm
+      precision: mxfp4
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: ffb895dd3b44e9334593df21a84d6aa3cff4c753c4064a939817874beae5da19
+      inferenceBackend: vllm
+      precision: mxfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1

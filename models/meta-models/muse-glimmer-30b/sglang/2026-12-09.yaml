@@ -1,0 +1,24 @@
+version: '2026-12-09'
+source:
+  repo: sgl-project/sglang
+  commit: '1b038d9e6295fff5a71423bfbaf1fa1316162617'
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-09'
+path: docs/cookbook/autoregressive/Meta/MuseGlimmer.mdx
+sha256: 0eef1501751fae7efd55d542e42c596d42c0cb525da637cd6051c3a2eec28906
+sources:
+  command:
+    path: docs/src/snippets/configs/meta-models/muse-glimmer.jsx
+    sha256: 861eb713903708363eb97cab56fa5a4c71159babf961a67165ecd2bb19ad4483
+serve:
+  choices:
+    - modelId: meta-models/Muse-Glimmer-30B
+      gpu: NVIDIA-H200
+      tensorParallelSize: 1
+      image: lmsysorg/sglang:dev-muse-glimmer
+      toolCallParser: muse
+      reasoningParser: muse
+      command: >-
+        sglang serve --model-path meta-models/Muse-Glimmer-30B --reasoning-parser muse --tool-call-parser
+        muse --mem-fraction-static 0.85 --host 0.0.0.0 --port 30000
+      validation: from SGLang cookbook, not tested

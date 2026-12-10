@@ -1,0 +1,23 @@
+version: '2026-12-09'
+source:
+  repo: sgl-project/sglang
+  commit: '1b038d9e6295fff5a71423bfbaf1fa1316162617'
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-09'
+path: docs/cookbook/autoregressive/Qwen/Qwen3.6.mdx
+sha256: cfba3892d41ccf3a5e989f53b82616cb16af937cbaf1d18c7e61f60eeae972ca
+sources:
+  command:
+    path: docs/src/snippets/autoregressive/qwen36-deployment.jsx
+    sha256: 3938130e214baa830dafe2e92399da97a9197dc63dbe8dc7711da9bb70388ab0
+serve:
+  choices:
+    - modelId: Qwen/Qwen3.6-35B-A3B
+      gpu: NVIDIA-H200
+      tensorParallelSize: 1
+      toolCallParser: qwen3_coder
+      reasoningParser: qwen3
+      command: >-
+        sglang serve --model-path Qwen/Qwen3.6-35B-A3B --reasoning-parser qwen3 --tool-call-parser qwen3_coder
+        --mem-fraction-static 0.8
+      validation: from SGLang cookbook, not tested

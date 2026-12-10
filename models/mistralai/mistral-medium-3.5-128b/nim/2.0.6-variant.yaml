@@ -1,0 +1,20 @@
+version: "2.0.6-variant"
+source:
+  repo: nvcr.io/nim/mistralai/mistral-medium-3.5-128b
+  commit: '2.0.6-variant'
+  upstream_commit_date: null
+  retrieved: '2026-12-09'
+path: /v2/nim/mistralai/mistral-medium-3.5-128b/2.0.6-variant/metadata
+sourceUrl: https://api.ngc.nvidia.com/v2/nim/mistralai/mistral-medium-3.5-128b/2.0.6-variant/metadata
+sha256: 2c9b0cfc55c30f0b34f689e09c147105c08ddbd8fdd96ee8681597225e4ea24e
+serve:
+  validation: from NVIDIA NIM Metadata API, not tested
+  choices:
+    - profileId: d12a2cd6396a8a244aba1025355cb334a594349702d7b419c4781adaab4a91c7
+      inferenceBackend: vllm
+      precision: fp8
+      tensorParallelSize: 4
+    - profileId: f00188cd5a1695b10ddbec960e0f52563893522f318217b08443f581dea1f2ad
+      inferenceBackend: vllm
+      precision: fp8
+      tensorParallelSize: 2

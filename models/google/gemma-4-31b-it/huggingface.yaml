@@ -1,4 +1,7 @@
 repo: google/gemma-4-31B-it
+ids:
+  huggingface: google/gemma-4-31B-it
+  ngc_nim: nim/google/gemma-4-31b-it
 revision: 842da3794eaa0b77d5f08bae87a17459d91ff475
 license: apache-2.0
 requiresAuth: false

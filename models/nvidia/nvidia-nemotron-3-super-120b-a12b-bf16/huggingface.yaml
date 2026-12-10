@@ -1,4 +1,7 @@
 repo: nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16
+ids:
+  huggingface: nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16
+  ngc_nim: nim/nvidia/nemotron-3-super-120b-a12b
 revision: 2dc98e2afe4face0e4ce40972a915c45368bd34a
 license: nvidia-nemotron-open-model-license
 requiresAuth: false

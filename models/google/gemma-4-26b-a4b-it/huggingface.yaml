@@ -1,4 +1,7 @@
 repo: google/gemma-4-26B-A4B-it
+ids:
+  huggingface: google/gemma-4-26B-A4B-it
+  ngc_nim: nim/google/gemma-4-26b-a4b-it
 revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
 license: apache-2.0
 requiresAuth: false

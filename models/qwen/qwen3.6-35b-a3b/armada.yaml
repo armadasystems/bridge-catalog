@@ -2,6 +2,10 @@ targeted_releases: [v0.34.0]
 runtimes:
   vllm:
     active: '2026-12-07'
+  sglang:
+    active: '2026-12-09'
+  nim:
+    active: '1.7.1-variant'
 catalog_filename: qwen3-6-35b-a3b.yaml
 catalog:
   name: "Qwen3.6 35B A3B"

@@ -1,0 +1,8 @@
+{
+  "_comment": "Synthetic NGC metadata fixture for nemotron-3-nano-omni-30b-a3b-reasoning-bf16.",
+  "profiles": [
+    {
+      "inference_backend": "synthetic-backend"
+    }
+  ]
+}

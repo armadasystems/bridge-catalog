@@ -1,4 +1,7 @@
 repo: meta-models/Muse-Glimmer-30B
+ids:
+  huggingface: meta-models/Muse-Glimmer-30B
+  ngc_nim: nim/meta/muse-glimmer
 revision: 1297fd7dfeac4598948a5d15886968435c81c2b7
 license: apache-2.0
 requiresAuth: false

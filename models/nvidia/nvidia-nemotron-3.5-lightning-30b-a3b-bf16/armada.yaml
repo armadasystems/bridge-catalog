@@ -2,6 +2,10 @@ targeted_releases: [v0.34.0]
 runtimes:
   vllm:
     active: '2026-12-07'
+  sglang:
+    active: '2026-12-09'
+  nim:
+    active: '2.1.7'
 catalog_filename: nvidia-nemotron-3-5-lightning-30b-a3b-bf16.yaml
 catalog:
   name: "NVIDIA Nemotron 3.5 Lightning 30B A3B (BF16)"

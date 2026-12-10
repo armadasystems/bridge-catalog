@@ -7,9 +7,13 @@ The canonical spelling stays in `huggingface.yaml` for links and serving.
 
 | File | Contents |
 | --- | --- |
-| `huggingface.yaml` | Canonical repo ID, pinned commit, license, access, weight size, and checkpoint config. Keep `content` as the last block mapping. |
+| `huggingface.yaml` | Canonical repo ID, pinned commit, license, access, source IDs, weight size, and checkpoint config. |
 | `armada.yaml` | Output filename, catalog text, sizing, research, launch evidence, and reviewed parser or license decisions. `v1Notes` and `v1Format` preserve output comments and formatting. |
 | `vllm/<YYYY-MM-DD>.yaml` | vLLM recipe retrieval date, source pin, upstream version metadata, serving settings, and launch evidence. |
+| `sglang/<YYYY-MM-DD>.yaml` | Cookbook and command-source pins, parser choices, and example serving flags. |
+| `nim/<tag>.yaml` | NGC image and tag, metadata pin, and profiles with backend, precision, tensor parallelism, and GPU. |
+
+Keep `content` as the last block mapping in `huggingface.yaml`.
 
 `models/v1/` holds the generated Bridge files and is the directory read by
 Bridge and `scripts/export_catalog.py`. `armada.yaml` sets `catalog_filename`
@@ -64,6 +68,10 @@ stem in `armada.yaml` and quote it.
 runtimes:
   vllm:
     active: '2026-12-07'
+  sglang:
+    active: '2026-12-09'
+  nim:
+    active: '2.1.7'
 ```
 
 The builder reads only the active pin for each runtime and fails if the
@@ -100,13 +108,44 @@ specifies a text position limit. Each key has a citation in
 `recommendation_sources`. Build verifies the values and citations against
 the active recipe and the checkpoint config.
 
+`huggingface.yaml` keeps source IDs in `ids`. Set `ids.huggingface` to the
+canonical `repo` value, including case. When there is a NIM, set
+`ids.ngc_nim` to its NGC path in `org/team/name` form, without a registry
+hostname or tag. Gemma 4 26B uses these IDs.
+
+```yaml
+ids:
+  huggingface: google/gemma-4-26B-A4B-it
+  ngc_nim: nim/google/gemma-4-26b-a4b-it
+```
+
+- `sglang/` pins the cookbook page and its command source at the same
+  `sgl-project/sglang` commit, with a SHA-256 for each raw file. An inline
+  command uses the cookbook page for both pins. `2026-12-09.yaml` names the
+  snapshot by its retrieval date. The serving choices include the command and
+  parser settings from the guide.
+
+- `nim/` uses the NGC image tag as the filename and stores the SHA-256 of
+  the tagged metadata response. Profiles record the precision, tensor
+  parallelism, and GPU when the response names one. Each profile's
+  `inferenceBackend` comes from NGC's `inference_backend` field. A null
+  value means the field is absent from the response. For the shared
+  experimental Mistral Large 4 image, `sharedExperimental` marks the image
+  and the pin checks NGC's tag metadata. `profileSourceUrl` links to the
+  NVIDIA support matrix for its profiles. The tag response has no profiles,
+  so their backend values are null.
+
+Record an upstream serving choice as `from <source>, not tested` until
+there is launch evidence for that choice. A matching pin verifies the source
+bytes. Launch evidence requires a separate test.
+
 ## Add a checkpoint
 
 Run `tools/add_model org/model` for a public Hugging Face checkpoint. The
-command creates a pinned `huggingface.yaml` and an `armada.yaml` draft. Supply
-`--recipe-path` to pin the current vLLM main recipe by retrieval date and
-set its active pointer. The command takes the catalog location from the
-checkout containing the script.
+command creates a pinned `huggingface.yaml` with `ids.huggingface` and an
+`armada.yaml` draft. Supply `--recipe-path` to pin the current vLLM main
+recipe by retrieval date and set its active pointer. The command takes the
+catalog location from the checkout containing the script.
 
 Intake reads architecture classes and `model_type` from `config.json`. It
 checks the pinned chat template for tool-call and reasoning markers and
@@ -153,14 +192,22 @@ It also warns if a runtime source was retrieved more than
 `SOURCE_MAX_AGE_DAYS` days ago. The default in `scripts/build_models.py`
 is 30 days. These commands use `scripts/requirements.txt`.
 
+Both commands validate the active runtime files and compare pins against raw upstream
+bytes or cached copies. The builder allows `raw.githubusercontent.com` for the
+vLLM and SGLang repositories and `api.ngc.nvidia.com` for NIM. Fetches reject
+redirects. Offline builds use the cached bytes in `.cache/vllm-recipes/`,
+`.cache/sglang-sources/`, and `.cache/nim-metadata/`. If an NGC tag starts
+returning different bytes, review the metadata before updating its SHA-256.
+
 Run the tests with
 `uv run --isolated -q --python 3.12 --with-requirements scripts/requirements.txt --with tzdata==2026.6 python -m pytest scripts/tests -q`.
 PyArrow needs `tzdata` where the system has no time zone database.
 
 Run `tools/build --coverage` to list configured, unsupported, missing,
-and research-required checkpoints. It works offline. It lists newer
-inactive vLLM pins and changes in the newest pin's version floors, nightly
-requirements, Docker images, hardware status, and serve flags. Use
+and research-required checkpoints. It works offline. The runtime table
+flags inactive SGLang and NIM pins. Coverage lists newer inactive vLLM
+pins and changes in the newest pin's version floors, nightly requirements,
+Docker images, hardware status, and serve flags. Use
 `--snapshot YYYY-MM-DD` with coverage to inspect entries on one date.
 `tools/build --release v0.34.0 --coverage` is an alias for active coverage.
 Use `targeted_snapshots` to declare dates expected in date-filtered coverage.
@@ -193,5 +240,7 @@ a cached recipe fails, remove that cached file and rebuild to fetch it again.
 /models/*/*/huggingface.yaml
 /models/*/*/armada.yaml
 /models/*/*/vllm/*.yaml
+/models/*/*/sglang/*.yaml
+/models/*/*/nim/*.yaml
 /models/knowledge/*.yaml
 ```

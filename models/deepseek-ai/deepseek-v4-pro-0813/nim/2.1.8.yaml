@@ -1,0 +1,30 @@
+version: "2.1.8"
+source:
+  repo: nvcr.io/nim/deepseek-ai/deepseek-v4-pro-0813
+  commit: '2.1.8'
+  upstream_commit_date: '2026-12-08'
+  retrieved: '2026-12-09'
+path: /v2/nim/deepseek-ai/deepseek-v4-pro-0813/2.1.8/metadata
+sourceUrl: https://api.ngc.nvidia.com/v2/nim/deepseek-ai/deepseek-v4-pro-0813/2.1.8/metadata
+sha256: 45888346ad8065eed8467c2d3648a082521b37e2cbcf6d0692ff4ca3a144bbd4
+serve:
+  validation: from NVIDIA NIM Metadata API, not tested
+  choices:
+    - profileId: 2cf4354f85b674da421b1f0c0edd95df85ba08d69d7243a7300f5b76d310c917
+      inferenceBackend: sglang
+      gpu: NVIDIA-H200
+      precision: fp8
+      tensorParallelSize: 8
+      pipelineParallelSize: 1
+    - profileId: 3131b30475eb1f687de6355aaf57a0d928e68c53444b6f670d09d0f2e9d24a5b
+      inferenceBackend: sglang
+      gpu: NVIDIA-B200
+      precision: nvfp4
+      tensorParallelSize: 8
+      pipelineParallelSize: 1
+    - profileId: 6781367e209b806aead6a9e31bbc3494895c6396b90700a71b5a7787a8274bb3
+      inferenceBackend: sglang
+      gpu: NVIDIA-H200
+      precision: nvfp4
+      tensorParallelSize: 8
+      pipelineParallelSize: 1

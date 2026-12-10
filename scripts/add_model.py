@@ -181,6 +181,7 @@ def fetch_checkpoint(repo, revision, load_format, tokenizer_mode, copied, organi
     signature = checkpoint_signature(config, templates, tokenizer_format, lineage)
     snapshot = {
         "repo": model_id,
+        "ids": {"huggingface": model_id},
         "revision": pinned,
         "license": license_id,
         "requiresAuth": bool(model["gated"]),

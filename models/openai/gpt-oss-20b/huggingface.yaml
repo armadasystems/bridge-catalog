@@ -1,4 +1,7 @@
 repo: openai/gpt-oss-20b
+ids:
+  huggingface: openai/gpt-oss-20b
+  ngc_nim: nim/openai/gpt-oss-20b
 revision: 6cee5e81ee83917806bbde320786a8fb61efebee
 license: apache-2.0
 requiresAuth: false

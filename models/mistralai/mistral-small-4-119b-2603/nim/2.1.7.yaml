@@ -1,0 +1,79 @@
+version: "2.1.7"
+source:
+  repo: nvcr.io/nim/mistralai/mistral-small-4-119b-2603
+  commit: '2.1.7'
+  upstream_commit_date: '2026-11-17'
+  retrieved: '2026-12-09'
+path: /v2/nim/mistralai/mistral-small-4-119b-2603/2.1.7/metadata
+sourceUrl: https://api.ngc.nvidia.com/v2/nim/mistralai/mistral-small-4-119b-2603/2.1.7/metadata
+sha256: f533f3b526d23e37b6999e549652bf71bd6161b2afa402326b0c7d45c4db154b
+serve:
+  validation: from NVIDIA NIM Metadata API, not tested
+  choices:
+    - profileId: 112304abe071b7282b9242e0cac89798814ddb0c683dce8c72988a1bcc57663d
+      inferenceBackend: vllm
+      gpu: NVIDIA-H100-NVL
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: 24022e99911eebe68a3788b0e6b69625b584ae5a5b2b23411175cd5a1173f41c
+      inferenceBackend: vllm
+      precision: nvfp4
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: 257fb141e169546870ff5faf86c037388d7c5359ef4d9da1f514fa1bc61edc71
+      inferenceBackend: vllm
+      precision: nvfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 4392ab363b0669f026c0ccaac4f50125164b72aaae94c694e671918e5bbc8706
+      inferenceBackend: vllm
+      precision: fp8
+      tensorParallelSize: 4
+      pipelineParallelSize: 1
+    - profileId: 4d3613f9c28ab0fb978461c561b66bc651a590e2ef1fdd17db9984487489bea3
+      inferenceBackend: vllm
+      gpu: NVIDIA-H100-80GB-HBM3
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: 4e05027e29f59de23583dd890e84b5891f9cbe2f28e6d491fd729fc64ac3d3ae
+      inferenceBackend: vllm
+      precision: nvfp4
+      tensorParallelSize: 4
+      pipelineParallelSize: 1
+    - profileId: 57fe176b357c7885331377a02fa047f6653e4ece4e0ecb3b6ca7aa000379f824
+      inferenceBackend: vllm
+      precision: fp8
+      tensorParallelSize: 1
+      pipelineParallelSize: 1
+    - profileId: 8248c014278f84f7b1fb40d2fada74630bafa22c0fe8233a33623020c032af73
+      inferenceBackend: vllm
+      precision: fp8
+      tensorParallelSize: 8
+      pipelineParallelSize: 1
+    - profileId: 8340e2405b0e2c489116770466fb7968de41f3f8f9f4103682478027192ca699
+      inferenceBackend: vllm
+      gpu: NVIDIA-A100-SXM4-80GB
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: abad104de7ad19522795d87d6f9d2868d4bd88fc38f9b3d50949b4fc97005cf8
+      inferenceBackend: vllm
+      precision: fp8
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: cc3a82b7f3fcacbec1b393a4b30b72b6b92acf5064f8414e0861156f1c3211d6
+      inferenceBackend: vllm
+      gpu: NVIDIA-B200
+      precision: nvfp4
+      tensorParallelSize: 2
+      pipelineParallelSize: 1
+    - profileId: eb4d9a3492cd266e0d98b7ead31ce24d42044818ee17db411aa4d6dfb71f644e
+      inferenceBackend: vllm
+      precision: nvfp4
+      tensorParallelSize: 8
+      pipelineParallelSize: 1
+    - profileId: f4cc54b9846b5927d42b36d5fc32930fffb40c8f4b3d60462c1f276786121ece
+      inferenceBackend: vllm
+      gpu: NVIDIA-GB300
+      precision: nvfp4
+      tensorParallelSize: 1
+      pipelineParallelSize: 1

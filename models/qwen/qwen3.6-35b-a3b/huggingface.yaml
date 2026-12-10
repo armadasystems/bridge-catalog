@@ -1,4 +1,7 @@
 repo: Qwen/Qwen3.6-35B-A3B
+ids:
+  huggingface: Qwen/Qwen3.6-35B-A3B
+  ngc_nim: nim/qwen/qwen3.6-35b-a3b
 revision: 345d467b117d1fd5eda9b879a5988de9ae5f47a7
 license: apache-2.0
 requiresAuth: false

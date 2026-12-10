@@ -1,0 +1,8 @@
+{
+  "_comment": "Synthetic NGC metadata fixture for qwen3.8-27b.",
+  "profiles": [
+    {
+      "inference_backend": "synthetic-backend"
+    }
+  ]
+}

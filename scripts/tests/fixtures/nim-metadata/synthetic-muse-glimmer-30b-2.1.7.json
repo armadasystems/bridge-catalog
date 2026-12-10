@@ -1,0 +1,8 @@
+{
+  "_comment": "Synthetic NGC metadata fixture for muse-glimmer-30b.",
+  "profiles": [
+    {
+      "inference_backend": "synthetic-backend"
+    }
+  ]
+}

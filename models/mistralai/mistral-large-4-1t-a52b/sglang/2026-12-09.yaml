@@ -1,0 +1,24 @@
+version: '2026-12-09'
+source:
+  repo: sgl-project/sglang
+  commit: '1b038d9e6295fff5a71423bfbaf1fa1316162617'
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-09'
+path: docs/cookbook/autoregressive/Mistral/Mistral-Large-4.mdx
+sha256: 889d31749c95bb31c7220281ec2fc557bda5c4dfbc18a568b1429e3fcb1a46da
+sources:
+  command:
+    path: docs/src/snippets/configs/mistralai/mistral-large-4.jsx
+    sha256: 8ee938beff49f6434abf9a8bc421b3b382733163249b89b1ea43b57bfdbc2d4b
+serve:
+  choices:
+    - modelId: mistralai/Mistral-Large-4-1T-A52B
+      gpu: NVIDIA-B300
+      tensorParallelSize: 8
+      image: lmsysorg/sglang:mistral-large-4
+      toolCallParser: auto
+      reasoningParser: auto
+      command: >-
+        sglang serve --model-path mistralai/Mistral-Large-4-1T-A52B --tp-size 8 --mem-fraction-static
+        0.85 --reasoning-parser auto --tool-call-parser auto --host 0.0.0.0 --port 30000
+      validation: from SGLang cookbook, not tested

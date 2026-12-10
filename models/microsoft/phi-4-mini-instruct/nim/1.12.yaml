@@ -1,0 +1,20 @@
+version: "1.12"
+source:
+  repo: nvcr.io/nim/microsoft/phi-4-mini-instruct
+  commit: '1.12'
+  upstream_commit_date: null
+  retrieved: '2026-12-09'
+path: /v2/nim/microsoft/phi-4-mini-instruct/1.12/metadata
+sourceUrl: https://api.ngc.nvidia.com/v2/nim/microsoft/phi-4-mini-instruct/1.12/metadata
+sha256: c03e83878c30a2420cf88cd090cec684a5094fcec7bde7bace710ec216c91795
+serve:
+  validation: from NVIDIA NIM Metadata API, not tested
+  choices:
+    - profileId: 44026b1064a7d6c39d4065d0e4b76e6b4a08bf48d104d165d91eb989cb3f7866
+      inferenceBackend: vllm
+      precision: bf16
+      tensorParallelSize: 2
+    - profileId: 8f2185ae7ddb4fce3f2a1fc3bc6f7d4245afa218b962a10fff9c0d9ae37bf36b
+      inferenceBackend: vllm
+      precision: bf16
+      tensorParallelSize: 1
