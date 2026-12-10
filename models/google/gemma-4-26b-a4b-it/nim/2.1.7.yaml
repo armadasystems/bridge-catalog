@@ -1,5 +1,9 @@
 version: "2.1.7"
-repo: nvcr.io/nim/google/gemma-4-26b-a4b-it
+source:
+  repo: nvcr.io/nim/google/gemma-4-26b-a4b-it
+  commit: '2.1.7'
+  upstream_commit_date: '2026-11-17'
+  retrieved: '2026-12-09'
 path: /v2/nim/google/gemma-4-26b-a4b-it/2.1.7/metadata
 sourceUrl: https://api.ngc.nvidia.com/v2/nim/google/gemma-4-26b-a4b-it/2.1.7/metadata
 sha256: 5f823c3e9e45d5258d622dcb308e0571d10b646d61260b4f6574747f680d50e9

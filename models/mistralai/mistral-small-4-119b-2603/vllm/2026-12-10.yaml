@@ -1,0 +1,28 @@
+snapshot_date: '2026-12-10'
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+path: recipes/models/mistralai/Mistral-Small-4-119B-2603.yaml
+sha256: 26834c0f419a438884847d881db3cf7a9d5af7c739baa2c9b305d84df143214e
+upstream:
+  model:
+    min_vllm_version: 0.20.0
+launched_on: []
+recommendations:
+  toolCallParser: mistral
+  reasoningParser: mistral
+  maxPositionEmbeddings: 262144
+  flags:
+  - --max-model-len
+  - '262144'
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - mistral
+  - --reasoning-parser
+  - mistral
+serve:
+  dType:
+  - auto
+  contextSource: recipeContextLength

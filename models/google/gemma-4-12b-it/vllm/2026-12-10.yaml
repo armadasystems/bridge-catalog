@@ -1,0 +1,32 @@
+snapshot_date: '2026-12-10'
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+path: recipes/models/Google/gemma-4-12B-it.yaml
+sha256: b44fef3fb0d95cd43a791b876b10df5d512ecfc1f223f6589e672591eda97856
+upstream:
+  model:
+    min_vllm_version: 0.23.0
+    docker_image: vllm/vllm-openai:gemma4-unified
+    install:
+      docker: {}
+      pip: {}
+launched_on: []
+recommendations:
+  toolCallParser: gemma4
+  reasoningParser: gemma4
+  maxPositionEmbeddings: 131072
+  flags:
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - gemma4
+  - --chat-template
+  - examples/tool_chat_template_gemma4.jinja
+  - --reasoning-parser
+  - gemma4
+serve:
+  dType:
+  - auto
+  contextSource: recipeContextLength

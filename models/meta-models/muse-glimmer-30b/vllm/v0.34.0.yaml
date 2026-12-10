@@ -1,8 +1,0 @@
-version: v0.34.0
-repo: vllm-project/vllm
-commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
-path: recipes/models/meta-models/Muse-Glimmer-30B.yaml
-sha256: bb52b60ab42a71ac9b063d96afd6d9016d125c00ef572d16289ac09ce54efa76
-serve:
-  dType:
-  - auto

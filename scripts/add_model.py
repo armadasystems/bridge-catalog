@@ -16,15 +16,16 @@ from urllib.request import Request, build_opener
 import yaml
 
 from build_models import (
-    HF_REPO, PROVIDER_FIELDS, RESERVED_ORGS, ROOT, VLLM_REPO, VLLM_VERSION, NoRedirect,
-    argument_values, attribution, catalog_filename, dump_yaml, fetch_recipe, iter_model_dirs,
-    model_dir, path_within, read_organizations, read_yaml, recipe_parsers, recipe_url, write_file,
+    HF_REPO, PROVIDER_FIELDS, RESERVED_ORGS, ROOT, VLLM_REPO, NoRedirect, argument_values,
+    attribution, catalog_filename, dump_yaml, fetch_recipe, iter_model_dirs, model_dir,
+    path_within, read_organizations, read_yaml, recipe_args, recipe_parsers,
+    recipe_recommendations, recipe_url, recipe_version_fields, write_file,
 )
 from model_knowledge import checkpoint_signature, model_suggestions
 
 HF = "https://huggingface.co"
 REVISION = r"[0-9a-f]{40}"
-VLLM_COMMIT = "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca"
+VLLM_MAIN = f"https://api.github.com/repos/{VLLM_REPO}/commits/main"
 
 
 def hf_url(url):
@@ -199,19 +200,16 @@ def fetch_checkpoint(repo, revision, load_format, tokenizer_mode, copied, organi
 
 
 def recipe_pin(repo, path, variant):
-    url = recipe_url(VLLM_COMMIT, path)
-    raw = fetch_recipe(url)
+    snapshot = json.loads(fetch_recipe(VLLM_MAIN))
+    commit = snapshot["sha"]
+    commit_date = datetime.fromisoformat(snapshot["commit"]["committer"]["date"]).date().isoformat()
+    raw = fetch_recipe(recipe_url(commit, path))
+    retrieved = datetime.now(timezone.utc).date().isoformat()
     upstream = yaml.safe_load(raw)
     if not isinstance(upstream, dict):
         raise ValueError("expected the vLLM recipe to be a YAML mapping")
     parsers = recipe_parsers(upstream, variant, repo)
-    variants = upstream.get("variants", {})
-    selection = variants.get("default", {}) if variant is None else variants[variant]
-    args = list(upstream["model"].get("base_args") or [])
-    features = upstream.get("features", {})
-    for feature in ("tool_calling", "reasoning"):
-        args.extend(features.get(feature, {}).get("args") or [])
-    args.extend(selection.get("extra_args") or [])
+    args = recipe_args(upstream, variant, repo)
     load_flag = "--load-format"
     normalized = [
         arg.replace("--load_format", load_flag, 1) if arg.split("=", 1)[0] == "--load_format" else arg
@@ -223,11 +221,18 @@ def recipe_pin(repo, path, variant):
     if value not in load_format:
         raise ValueError("unsupported recipe load format")
     pin = {
-        "version": VLLM_VERSION,
-        "repo": VLLM_REPO,
-        "commit": VLLM_COMMIT,
+        "snapshot_date": retrieved,
+        "source": {
+            "repo": VLLM_REPO,
+            "commit": commit,
+            "upstream_commit_date": commit_date,
+            "retrieved": retrieved,
+        },
         "path": path,
         "sha256": sha256(raw).hexdigest(),
+        "upstream": recipe_version_fields(upstream),
+        "launched_on": [],
+        "recommendations": recipe_recommendations(upstream, variant, repo),
         "serve": {"dType": ["auto"]},
     }
     if variant is not None:
@@ -315,7 +320,7 @@ def new_entry(root, repo, filename):
 def write_entry(entry, hf, draft, recipe):
     rendered = {"huggingface.yaml": dump_yaml(hf).encode("utf-8")}
     if recipe:
-        rendered[f"vllm/{recipe['version']}.yaml"] = dump_yaml(recipe).encode("utf-8")
+        rendered[f"vllm/{recipe['snapshot_date']}.yaml"] = dump_yaml(recipe).encode("utf-8")
     rendered["armada.yaml"] = dump_yaml(draft).encode("utf-8")
     # Reserve the new folder exclusively and write the build marker last.
     entry.parent.mkdir(exist_ok=True)
@@ -333,7 +338,7 @@ def main(argv=None, root=ROOT):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repo", help="public Hugging Face org/model")
     parser.add_argument("--revision", help="full commit SHA (defaults to resolving main once)")
-    parser.add_argument("--recipe-path", help=f"optional upstream recipe path for {VLLM_VERSION}")
+    parser.add_argument("--recipe-path", help="optional recipe path in the current vLLM main snapshot")
     parser.add_argument("--recipe-variant", help="upstream recipe variant, if applicable")
     options = parser.parse_args(argv)
     repo_match = HF_REPO.fullmatch(options.repo)

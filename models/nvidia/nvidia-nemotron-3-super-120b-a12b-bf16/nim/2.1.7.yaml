@@ -1,5 +1,9 @@
 version: "2.1.7"
-repo: nvcr.io/nim/nvidia/nemotron-3-super-120b-a12b
+source:
+  repo: nvcr.io/nim/nvidia/nemotron-3-super-120b-a12b
+  commit: '2.1.7'
+  upstream_commit_date: '2026-11-17'
+  retrieved: '2026-12-09'
 path: /v2/nim/nvidia/nemotron-3-super-120b-a12b/2.1.7/metadata
 sourceUrl: https://api.ngc.nvidia.com/v2/nim/nvidia/nemotron-3-super-120b-a12b/2.1.7/metadata
 sha256: 8544b07314b12059927d65ab3d6b312d9e41613e99ef1ef6b554a9fa42972902

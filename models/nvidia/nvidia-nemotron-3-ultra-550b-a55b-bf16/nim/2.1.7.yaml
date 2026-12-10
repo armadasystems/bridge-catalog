@@ -1,5 +1,9 @@
 version: "2.1.7"
-repo: nvcr.io/nim/nvidia/nemotron-3-ultra-550b-a55b
+source:
+  repo: nvcr.io/nim/nvidia/nemotron-3-ultra-550b-a55b
+  commit: '2.1.7'
+  upstream_commit_date: '2026-11-17'
+  retrieved: '2026-12-09'
 path: /v2/nim/nvidia/nemotron-3-ultra-550b-a55b/2.1.7/metadata
 sourceUrl: https://api.ngc.nvidia.com/v2/nim/nvidia/nemotron-3-ultra-550b-a55b/2.1.7/metadata
 sha256: 793a7323deff0445008db68b2978eb2544ab43ea3367d23c7ee34a5cc3f0975d

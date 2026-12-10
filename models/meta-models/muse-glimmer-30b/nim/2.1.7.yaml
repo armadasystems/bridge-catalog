@@ -1,5 +1,9 @@
 version: "2.1.7"
-repo: nvcr.io/nim/meta/muse-glimmer
+source:
+  repo: nvcr.io/nim/meta/muse-glimmer
+  commit: '2.1.7'
+  upstream_commit_date: '2026-11-23'
+  retrieved: '2026-12-09'
 path: /v2/nim/meta/muse-glimmer/2.1.7/metadata
 sourceUrl: https://api.ngc.nvidia.com/v2/nim/meta/muse-glimmer/2.1.7/metadata
 sha256: 8f895977e1dfbef068b35a8d2a574044c6fa510c150cea31529069a6c34a6ae4

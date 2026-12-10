@@ -1,5 +1,9 @@
 version: "2.1.7"
-repo: nvcr.io/nim/nvidia/nemotron-3.5-lightning-30b-a3b
+source:
+  repo: nvcr.io/nim/nvidia/nemotron-3.5-lightning-30b-a3b
+  commit: '2.1.7'
+  upstream_commit_date: '2026-11-24'
+  retrieved: '2026-12-09'
 path: /v2/nim/nvidia/nemotron-3.5-lightning-30b-a3b/2.1.7/metadata
 sourceUrl: https://api.ngc.nvidia.com/v2/nim/nvidia/nemotron-3.5-lightning-30b-a3b/2.1.7/metadata
 sha256: 595fde3bc946aa39faf0bc75e00ca8dd837f6f95b701e73362b35468af3466f0

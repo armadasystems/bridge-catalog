@@ -1,6 +1,9 @@
 version: '2026-12-09'
-repo: sgl-project/sglang
-commit: 1b038d9e6295fff5a71423bfbaf1fa1316162617
+source:
+  repo: sgl-project/sglang
+  commit: '1b038d9e6295fff5a71423bfbaf1fa1316162617'
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-09'
 path: docs/cookbook/autoregressive/DeepSeek/DeepSeek-V4.mdx
 sha256: 107b94205cf5e4dcc295223548c7e4a2d38a557aed334f1ea5ae170e32b3033c
 sources:

@@ -1,8 +1,0 @@
-version: v0.34.0
-repo: vllm-project/vllm
-commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
-path: recipes/models/microsoft/Phi-4-mini-instruct.yaml
-sha256: 7a91ea440239b6ec1f59fa315bc9f60a8cfa2851c47fcac3d4a46319db509e8b
-serve:
-  dType:
-  - auto

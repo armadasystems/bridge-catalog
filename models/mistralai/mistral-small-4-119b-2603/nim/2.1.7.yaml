@@ -1,5 +1,9 @@
 version: "2.1.7"
-repo: nvcr.io/nim/mistralai/mistral-small-4-119b-2603
+source:
+  repo: nvcr.io/nim/mistralai/mistral-small-4-119b-2603
+  commit: '2.1.7'
+  upstream_commit_date: '2026-11-17'
+  retrieved: '2026-12-09'
 path: /v2/nim/mistralai/mistral-small-4-119b-2603/2.1.7/metadata
 sourceUrl: https://api.ngc.nvidia.com/v2/nim/mistralai/mistral-small-4-119b-2603/2.1.7/metadata
 sha256: f533f3b526d23e37b6999e549652bf71bd6161b2afa402326b0c7d45c4db154b

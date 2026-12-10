@@ -1,6 +1,9 @@
 version: '2026-12-09'
-repo: sgl-project/sglang
-commit: 1b038d9e6295fff5a71423bfbaf1fa1316162617
+source:
+  repo: sgl-project/sglang
+  commit: '1b038d9e6295fff5a71423bfbaf1fa1316162617'
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-09'
 path: docs/cookbook/autoregressive/Mistral/Mistral-Medium-3.5.mdx
 sha256: 820b437cc52c2576a0d61a2bd3ad45f3d91241d049c5026aa49699b87387ea9f
 sources:

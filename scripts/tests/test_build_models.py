@@ -9,13 +9,18 @@ from urllib.error import URLError
 import pytest
 import yaml
 
-from build_models import NIM_CACHE, ORGANIZATIONS, RECIPE_CACHE, RESERVED_ORGS, ROOT, SGLANG_CACHE, VLLM_VERSION, main
+from build_models import (
+    DEFAULT_SNAPSHOT, NIM_CACHE, ORGANIZATIONS, RECIPE_CACHE, RESERVED_ORGS, ROOT, SGLANG_CACHE,
+    main, recipe_version_fields,
+    recipe_recommendations,
+)
 
 MODELS = Path("models")
 GEMMA = MODELS / "google/gemma-4-26b-a4b-it"
 PHI = MODELS / "microsoft/phi-4-mini-instruct"
 QWEN = MODELS / "qwen/qwen3.8-27b"
-RELEASE_PIN = Path("vllm") / f"{VLLM_VERSION}.yaml"
+SNAPSHOT_PIN = Path("vllm") / f"{DEFAULT_SNAPSHOT}.yaml"
+
 SGLANG_PIN = Path("sglang/2026-12-09.yaml")
 NIM_PIN = Path("nim/2.1.7.yaml")
 
@@ -52,7 +57,7 @@ def catalog(tmp_path, monkeypatch):
         manifest.write_text(yaml.safe_dump(pin))
     cache = tmp_path / RECIPE_CACHE
     cache.mkdir(parents=True)
-    for manifest in sorted((tmp_path / MODELS).glob(f"*/*/{RELEASE_PIN}")):
+    for manifest in sorted((tmp_path / MODELS).glob(f"*/*/{SNAPSHOT_PIN}")):
         pin = yaml.safe_load(manifest.read_text())
         if pin.get("unsupported"):
             continue
@@ -63,8 +68,18 @@ def catalog(tmp_path, monkeypatch):
         block = metadata.split(b"\n    recipe:\n", 1)[1].rsplit(b"\ntracking:", 1)[0]
         raw = b"".join(line.removeprefix(b"      ") for line in block.splitlines(keepends=True))
         digest = sha256(raw).hexdigest()
-        assert digest == pin["sha256"], manifest.name
+        assert digest == pin.get("v1_recipe", pin)["sha256"], manifest.name
         (cache / f"{digest}.yaml").write_bytes(raw)
+        if "v1_recipe" in pin:
+            # Synthetic changed snapshot plus the historical bytes embedded in v1.
+            upstream = yaml.safe_load(raw)
+            pin["upstream"] = recipe_version_fields(upstream)
+            hf = yaml.safe_load(manifest.parent.parent.joinpath("huggingface.yaml").read_text())
+            pin["recommendations"] = recipe_recommendations(upstream, pin.get("variant"), hf["repo"])
+            raw += b"# Snapshot fixture\n"
+            pin["sha256"] = sha256(raw).hexdigest()
+            (cache / f"{pin['sha256']}.yaml").write_bytes(raw)
+            manifest.write_text(yaml.safe_dump(pin))
     return tmp_path
 
 
@@ -159,7 +174,7 @@ def test_runtime_build_verifies_cached_source(catalog, runtime, cache, extension
 @pytest.mark.parametrize(
     ("runtime", "change", "message"),
     [
-        (SGLANG_PIN, {"repo": "another-owner/sglang"}, "expected SGLang repository"),
+        (SGLANG_PIN, {"source": {"repo": "another-owner/sglang"}}, "expected SGLang repository"),
         (SGLANG_PIN, {"path": "docs/cookbook/../example.mdx"}, "invalid SGLang cookbook or command source path"),
         (NIM_PIN, {"sourceUrl": "https://example.invalid/metadata"}, "expected the allowlisted NGC metadata URL"),
     ],
@@ -167,6 +182,8 @@ def test_runtime_build_verifies_cached_source(catalog, runtime, cache, extension
 def test_runtime_build_rejects_invalid_source_locations(catalog, runtime, change, message):
     manifest = catalog / GEMMA / runtime
     pin = yaml.safe_load(manifest.read_text())
+    if "source" in change:
+        change = {"source": pin["source"] | change["source"]}
     manifest.write_text(yaml.safe_dump(pin | change))
 
     result = run_build(catalog, check=False)
@@ -219,6 +236,39 @@ def test_runtime_id_must_match_nim_repository(catalog):
     result = run_build(catalog, check=False)
     assert result.returncode == 1
     assert "NIM repo must match ids.ngc_nim" in result.stderr
+
+
+def test_coverage_uses_dates_only_to_break_equal_rank_parser_conflicts(catalog):
+    entry = catalog / GEMMA
+    recipe_file = entry / SNAPSHOT_PIN
+    cookbook_file = entry / SGLANG_PIN
+    cookbook = yaml.safe_load(cookbook_file.read_text())
+    cookbook["source"].update(upstream_commit_date="2027-01-05", retrieved="2027-01-06")
+    cookbook["serve"]["choices"][0]["reasoningParser"] = "cookbook_parser"
+    cookbook_file.write_text(yaml.safe_dump(cookbook))
+
+    report = run_build(catalog, "--coverage").stdout
+    assert "reasoningParser: selected 'cookbook_parser' (recipe)" in report
+    assert "reasoningParser: conflict 'gemma4' (recipe)" in report
+    assert f"{GEMMA / SGLANG_PIN} (upstream 2027-01-05, retrieved 2027-01-06" in report
+
+    recipe = yaml.safe_load(recipe_file.read_text())
+    recipe["launched_on"] = [{
+        "source": "fixture launch log", "date": "2026-12-01", "version": "nightly",
+        "settings": {"reasoningParser": "launch_parser"},
+    }]
+    recipe_file.write_text(yaml.safe_dump(recipe))
+    report = run_build(catalog, "--coverage").stdout
+    assert "reasoningParser: selected 'launch_parser' (exact checkpoint launch test)" in report
+    assert "reasoningParser: conflict 'cookbook_parser' (recipe)" in report
+    assert "reasoningParser: conflict 'gemma4' (recipe)" in report
+    run_build(catalog)
+    path = entry / "provenance" / f"{DEFAULT_SNAPSHOT}.yaml"
+    provenance = yaml.safe_load(path.read_text())
+    assert [row["value"] for row in provenance["servingEvidence"]["reasoningParser"]] == [
+        "launch_parser", "cookbook_parser", "gemma4",
+    ]
+    assert provenance["v1Serving"]["reasoningParser"]["value"] == "gemma4"
 
 
 @pytest.mark.parametrize("org", RESERVED_ORGS)
@@ -286,7 +336,7 @@ def test_build_copies_owned_metadata_and_derives_checkpoint_fields(catalog):
     entry = catalog / PHI
     hf = entry / "huggingface.yaml"
     hf.write_text(hf.read_text().replace("max_position_embeddings: 131072", "max_position_embeddings: 65536"))
-    upstream = entry / RELEASE_PIN
+    upstream = entry / SNAPSHOT_PIN
     pin = yaml.safe_load(upstream.read_text())
     cache = catalog / RECIPE_CACHE
     raw = (cache / f"{pin['sha256']}.yaml").read_bytes().replace(b'title: "Phi-4"', b'title: "Phi-4 test"')
@@ -334,7 +384,7 @@ def test_check_reports_drift_without_writing(catalog, change, message):
 
 
 def test_build_requires_all_three_inputs_before_writing(catalog):
-    missing = QWEN / RELEASE_PIN
+    missing = QWEN / SNAPSHOT_PIN
     (catalog / missing).unlink()
     result = run_build(catalog, check=False)
     assert result.returncode == 1
@@ -344,7 +394,7 @@ def test_build_requires_all_three_inputs_before_writing(catalog):
 
 @pytest.mark.parametrize("corrupt", [False, True])
 def test_build_reports_missing_or_corrupt_recipe_cache(catalog, corrupt):
-    pin = yaml.safe_load((catalog / GEMMA / RELEASE_PIN).read_text())
+    pin = yaml.safe_load((catalog / GEMMA / SNAPSHOT_PIN).read_text())
     cached = catalog / RECIPE_CACHE / f"{pin['sha256']}.yaml"
     if corrupt:
         cached.write_bytes(b"wrong recipe")
@@ -375,10 +425,11 @@ def test_build_reports_missing_or_corrupt_recipe_cache(catalog, corrupt):
     ],
 )
 def test_build_rejects_invalid_recipe_pins(catalog, field, value, message):
-    manifest = catalog / GEMMA / RELEASE_PIN
+    manifest = catalog / GEMMA / SNAPSHOT_PIN
     pin = yaml.safe_load(manifest.read_text())
     (catalog / RECIPE_CACHE / f"{pin['sha256']}.yaml").unlink()
-    pin[field] = value
+    target = pin["source"] if field in {"repo", "commit"} else pin
+    target[field] = value
     manifest.write_text(yaml.safe_dump(pin, sort_keys=False))
 
     result = run_build(catalog, check=False)
@@ -388,14 +439,14 @@ def test_build_rejects_invalid_recipe_pins(catalog, field, value, message):
 
 
 def test_build_fetches_and_caches_a_valid_pinned_recipe(catalog, monkeypatch):
-    manifest = catalog / GEMMA / RELEASE_PIN
+    manifest = catalog / GEMMA / SNAPSHOT_PIN
     pin = yaml.safe_load(manifest.read_text())
     cached = catalog / RECIPE_CACHE / f"{pin['sha256']}.yaml"
     raw = cached.read_bytes()
     cached.unlink()
 
     def fetch(url):
-        assert url == f"https://raw.githubusercontent.com/vllm-project/vllm/{pin['commit']}/{pin['path']}"
+        assert url == f"https://raw.githubusercontent.com/vllm-project/vllm/{pin['source']['commit']}/{pin['path']}"
         return raw
 
     monkeypatch.setattr("build_models.fetch_recipe", fetch)
@@ -413,7 +464,7 @@ def test_build_fetches_and_caches_a_valid_pinned_recipe(catalog, monkeypatch):
         GEMMA / "armada.yaml",
         GEMMA / "huggingface.yaml",
         GEMMA / "vllm",
-        GEMMA / RELEASE_PIN,
+        GEMMA / SNAPSHOT_PIN,
         RECIPE_CACHE,
     ],
 )
@@ -434,7 +485,7 @@ def test_build_rejects_source_and_cache_symlinks_outside_allowed_trees(catalog, 
 
 @pytest.mark.parametrize("has_target", [True, False])
 def test_build_rejects_cache_file_symlink_outside_cache(catalog, has_target):
-    manifest = catalog / GEMMA / RELEASE_PIN
+    manifest = catalog / GEMMA / SNAPSHOT_PIN
     pin = yaml.safe_load(manifest.read_text())
     cached = catalog / RECIPE_CACHE / f"{pin['sha256']}.yaml"
     outside = catalog / "outside.yaml"
@@ -482,7 +533,7 @@ def test_build_rejects_python_object_yaml_tag(catalog):
     ("source", "section", "field", "scalar"),
     [
         ("armada.yaml", "catalog", "tags", "chat"),
-        (RELEASE_PIN, "serve", "dType", "auto"),
+        (SNAPSHOT_PIN, "serve", "dType", "auto"),
     ],
 )
 def test_build_rejects_scalar_where_list_is_required(catalog, source, section, field, scalar):
@@ -497,25 +548,26 @@ def test_build_rejects_scalar_where_list_is_required(catalog, source, section, f
     assert not (catalog / "models/v1").exists()
 
 
-def test_release_coverage_classifies_entries_and_fails_only_for_targeted_missing(catalog):
-    release = "v0.35.0"
-    release_file = f"vllm/{release}.yaml"
-    manifest = catalog / GEMMA / release_file
-    pin = yaml.safe_load((catalog / GEMMA / RELEASE_PIN).read_text())
-    pin["version"] = release
+def test_snapshot_coverage_classifies_entries_and_fails_only_for_targeted_missing(catalog):
+    snapshot = "2026-12-15"
+    snapshot_file = f"vllm/{snapshot}.yaml"
+    manifest = catalog / GEMMA / snapshot_file
+    pin = yaml.safe_load((catalog / GEMMA / SNAPSHOT_PIN).read_text())
+    pin["snapshot_date"] = snapshot
+    pin["source"]["retrieved"] = snapshot
     manifest.write_text(yaml.safe_dump(pin))
-    unsupported = catalog / PHI / release_file
+    unsupported = catalog / PHI / snapshot_file
     unsupported.write_text("unsupported: true\nreason: Serving requires a runtime fix.\n")
     armada = catalog / QWEN / "armada.yaml"
     data = yaml.safe_load(armada.read_text())
-    data["targeted_releases"].append(release)
+    data["targeted_snapshots"] = [snapshot]
     armada.write_text(yaml.safe_dump(data))
     shutil.rmtree(catalog / RECIPE_CACHE)
 
-    result = run_build(catalog, "--release", release, "--coverage", check=False)
+    result = run_build(catalog, "--snapshot", snapshot, "--coverage", check=False)
 
     assert result.returncode == 1
-    assert f"vLLM {release}" in result.stdout
+    assert f"vLLM snapshot {snapshot}" in result.stdout
     assert "Configured (1):\n  google/gemma-4-26b-a4b-it\n" in result.stdout
     assert "Unsupported (1):\n  microsoft/phi-4-mini-instruct: Serving requires a runtime fix.\n" in result.stdout
     assert "  qwen/qwen3.8-27b (targeted)\n" in result.stdout
@@ -523,21 +575,57 @@ def test_release_coverage_classifies_entries_and_fails_only_for_targeted_missing
     assert not (catalog / "models/v1").exists()
     assert not (catalog / RECIPE_CACHE).exists()
 
-    (armada.parent / release_file).write_text("unsupported: true\nreason: Serving support is pending.\n")
-    run_build(catalog, "--release", release, "--coverage")
+    (armada.parent / snapshot_file).write_text("unsupported: true\nreason: Serving support is pending.\n")
+    run_build(catalog, "--snapshot", snapshot, "--coverage")
 
 
 def test_release_coverage_rejects_unsupported_without_a_reason(catalog):
-    (catalog / GEMMA / RELEASE_PIN).write_text("unsupported: true\nreason: ' '\n")
+    (catalog / GEMMA / SNAPSHOT_PIN).write_text("unsupported: true\nreason: ' '\n")
     result = run_build(catalog, "--coverage", check=False)
     assert result.returncode == 1
     assert "nonempty reason" in result.stderr
 
 
-def test_release_coverage_rejects_release_path_traversal(catalog):
-    result = run_build(catalog, "--release", "../../armada", "--coverage", check=False)
+def test_coverage_rejects_snapshot_path_traversal(catalog):
+    result = run_build(catalog, "--snapshot", "../../armada", "--coverage", check=False)
     assert result.returncode == 2
-    assert "expected a vLLM release name" in result.stderr
+    assert "--snapshot must be a valid YYYY-MM-DD date" in result.stderr
+
+
+def test_legacy_release_alias_selects_default_snapshot(catalog):
+    explicit = run_build(catalog, "--snapshot", DEFAULT_SNAPSHOT, "--coverage")
+    legacy = run_build(catalog, "--release", "v0.34.0", "--coverage")
+    assert legacy.stdout == explicit.stdout
+
+
+@pytest.mark.parametrize("filename", ["v0.34.0.yaml", "2026-02-30.yaml"])
+def test_vllm_rejects_a_filename_without_a_valid_date(catalog, filename):
+    manifest = catalog / GEMMA / SNAPSHOT_PIN
+    manifest.rename(manifest.with_name(filename))
+    result = run_build(catalog, "--coverage", check=False)
+    assert result.returncode == 1
+    assert "vLLM filename must be a valid YYYY-MM-DD date" in result.stderr
+
+
+def test_vllm_launched_on_entries_need_a_source(catalog):
+    manifest = catalog / GEMMA / SNAPSHOT_PIN
+    pin = yaml.safe_load(manifest.read_text())
+    pin["launched_on"] = [{"date": DEFAULT_SNAPSHOT, "runtime": "vLLM", "version": "nightly"}]
+    manifest.write_text(yaml.safe_dump(pin))
+    result = run_build(catalog, "--coverage", check=False)
+    assert result.returncode == 1
+    assert "missing fields ['source']" in result.stderr
+
+
+def test_check_warns_about_old_retrieval_dates_without_failing(catalog, monkeypatch):
+    monkeypatch.setattr("build_models.SOURCE_MAX_AGE_DAYS", 30)
+    run_build(catalog)
+    manifest = catalog / GEMMA / "vllm/2020-01-01.yaml"
+    pin = yaml.safe_load((catalog / GEMMA / SNAPSHOT_PIN).read_text())
+    pin["snapshot_date"] = pin["source"]["retrieved"] = manifest.stem
+    manifest.write_text(yaml.safe_dump(pin))
+    result = run_build(catalog, "--check")
+    assert f"{manifest.relative_to(catalog)}: source retrieved 2020-01-01 is older than 30 days" in result.stderr
 
 
 def test_quantized_variant_requires_a_base_entry(catalog):
@@ -563,12 +651,14 @@ def test_quantized_variant_requires_a_base_entry(catalog):
         )
         + "  quantization_config:\n    quant_method: fp8\n"
     )
-    manifest = variant / RELEASE_PIN
+    manifest = variant / SNAPSHOT_PIN
     pin = yaml.safe_load(manifest.read_text())
     raw = yaml.safe_dump({"model": {"model_id": repo}}).encode("utf-8")
     pin["sha256"] = sha256(raw).hexdigest()
     pin["serve"] = {"dType": ["auto"]}
     pin.pop("variant", None)
+    pin.pop("v1_recipe", None)
+    pin.update(upstream={}, recommendations={})
     manifest.write_text(yaml.safe_dump(pin))
     (catalog / RECIPE_CACHE / f"{pin['sha256']}.yaml").write_bytes(raw)
 
@@ -607,7 +697,7 @@ def test_build_refuses_research_required_drafts(catalog, has_recipe):
     metadata = draft / "armada.yaml"
     metadata.write_text("status: draft\nresearch_required: true\n" + metadata.read_text())
     if not has_recipe:
-        (draft / RELEASE_PIN).unlink()
+        (draft / SNAPSHOT_PIN).unlink()
 
     result = run_build(catalog, "--coverage")
     assert "Research required (1):\n  google/gemma-4-26b-a4b-it: new architecture, needs research" in result.stdout
@@ -620,9 +710,10 @@ def test_build_refuses_research_required_drafts(catalog, has_recipe):
 
 
 def test_build_writes_and_checks_per_field_provenance(catalog):
-    trace = catalog / GEMMA / "provenance" / f"{VLLM_VERSION}.yaml"
+    trace = catalog / GEMMA / "provenance" / f"{DEFAULT_SNAPSHOT}.yaml"
     run_build(catalog)
-    assert not trace.exists()
+    assert trace.exists()
+    trace.unlink()
 
     result = run_build(catalog, "--check", "--provenance", check=False)
     assert result.returncode == 1
@@ -632,13 +723,15 @@ def test_build_writes_and_checks_per_field_provenance(catalog):
     run_build(catalog, "--provenance")
     provenance = yaml.safe_load(trace.read_text())
     assert provenance["inputs"]["huggingface"] == str(GEMMA / "huggingface.yaml")
-    assert provenance["inputs"]["vllm"] == str(GEMMA / RELEASE_PIN)
+    assert provenance["inputs"]["vllm"] == str(GEMMA / SNAPSHOT_PIN)
     assert provenance["fieldSources"]["source.revision"] == "huggingface.revision"
     assert provenance["fieldSources"]["dType"] == "vllm.serve.dType"
     assert provenance["fieldSources"]["description"] == "armada.catalog.description"
     assert provenance["fieldSources"]["modelProvider"] == f"{ORGANIZATIONS}#google.modelProvider"
     assert provenance["fieldSources"]["logoUrl"] == f"{ORGANIZATIONS}#google.logoUrl"
     assert provenance["fieldSources"]["config.reasoningParser"] == "vllm.recipe parser flags"
+    assert provenance["v1Serving"]["reasoningParser"]["source"]["upstream_commit_date"] == "2026-11-14"
+    assert provenance["servingEvidence"]["reasoningParser"][0]["source"]["retrieved"] == DEFAULT_SNAPSHOT
     run_build(catalog, "--check", "--provenance")
 
 
@@ -655,9 +748,9 @@ def test_build_rejects_provenance_directory_symlink(catalog):
 
 def test_check_reports_a_stale_provenance_map(catalog):
     run_build(catalog, "--provenance")
-    trace = catalog / GEMMA / "provenance" / f"{VLLM_VERSION}.yaml"
+    trace = catalog / GEMMA / "provenance" / f"{DEFAULT_SNAPSHOT}.yaml"
     old_content = trace.read_bytes()
-    (catalog / GEMMA / RELEASE_PIN).write_text("unsupported: true\nreason: Serving support is pending.\n")
+    (catalog / GEMMA / SNAPSHOT_PIN).write_text("unsupported: true\nreason: Serving support is pending.\n")
     (catalog / f"models/v1/{GEMMA.name}.yaml").unlink()
 
     run_build(catalog, "--check")

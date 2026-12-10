@@ -1,0 +1,48 @@
+snapshot_date: '2026-12-10'
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+path: recipes/models/mistralai/Mistral-Large-4-1T-A52B.yaml
+sha256: 8efa15a950537c2224138c7b72c070c73deb99d8d3dc1dbf6336b5019007274a
+upstream:
+  model:
+    min_vllm_version: 0.34.0
+    docker_image:
+      nvidia: vllm/vllm-openai:v0.34.0
+      amd: vllm/vllm-openai-rocm:v0.34.0
+launched_on: []
+v1_recipe:
+  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  path: recipes/models/mistralai/Mistral-Large-4-1T-A52B.yaml
+  sha256: 5351c21c0808f0084ce312d8ac92aeb953f3e883561adfa5fde7dc269f9a0acc
+  upstream_commit_date: '2026-11-14'
+  retrieved: '2026-12-07'
+variant: fp8
+recommendations:
+  toolCallParser: mistral
+  reasoningParser: mistral
+  maxPositionEmbeddings: 1048576
+  flags:
+  - --tokenizer-mode
+  - mistral
+  - --config-format
+  - mistral
+  - --load-format
+  - mistral
+  - --max-model-len
+  - '262144'
+  - --max-num-batched-tokens
+  - '8192'
+  - --max-num-seqs
+  - '128'
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - mistral
+  - --reasoning-parser
+  - mistral
+serve:
+  dType:
+  - auto
+  contextSource: recipeMaxModelLen

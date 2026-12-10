@@ -1,6 +1,9 @@
 version: '2026-12-09'
-repo: sgl-project/sglang
-commit: 1b038d9e6295fff5a71423bfbaf1fa1316162617
+source:
+  repo: sgl-project/sglang
+  commit: '1b038d9e6295fff5a71423bfbaf1fa1316162617'
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-09'
 path: docs/cookbook/autoregressive/Meta/MuseGlimmer.mdx
 sha256: 0eef1501751fae7efd55d542e42c596d42c0cb525da637cd6051c3a2eec28906
 sources:

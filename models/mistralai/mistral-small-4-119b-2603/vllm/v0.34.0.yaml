@@ -1,9 +1,0 @@
-version: v0.34.0
-repo: vllm-project/vllm
-commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
-path: recipes/models/mistralai/Mistral-Small-4-119B-2603.yaml
-sha256: 26834c0f419a438884847d881db3cf7a9d5af7c739baa2c9b305d84df143214e
-serve:
-  dType:
-  - auto
-  contextSource: recipeContextLength

@@ -1,6 +1,9 @@
 version: '2026-12-09'
-repo: sgl-project/sglang
-commit: 1b038d9e6295fff5a71423bfbaf1fa1316162617
+source:
+  repo: sgl-project/sglang
+  commit: '1b038d9e6295fff5a71423bfbaf1fa1316162617'
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-09'
 path: docs/cookbook/autoregressive/Qwen/Qwen3.8-27B.mdx
 sha256: 65e13af1e79a3680062c48b34f0fdc75967d94b0755174ef1fcfde9d7f81bb2f
 sources:

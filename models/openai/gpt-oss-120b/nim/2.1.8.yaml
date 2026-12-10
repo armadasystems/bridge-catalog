@@ -1,5 +1,9 @@
 version: "2.1.8"
-repo: nvcr.io/nim/openai/gpt-oss-120b
+source:
+  repo: nvcr.io/nim/openai/gpt-oss-120b
+  commit: '2.1.8'
+  upstream_commit_date: '2026-12-06'
+  retrieved: '2026-12-09'
 path: /v2/nim/openai/gpt-oss-120b/2.1.8/metadata
 sourceUrl: https://api.ngc.nvidia.com/v2/nim/openai/gpt-oss-120b/2.1.8/metadata
 sha256: 5ef9973c2927f53007918dcb11202873aa42a47dd97964a8639d04004159bc7a

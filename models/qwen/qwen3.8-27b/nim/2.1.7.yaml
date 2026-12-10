@@ -1,5 +1,9 @@
 version: "2.1.7"
-repo: nvcr.io/nim/qwen/qwen3.8-27b
+source:
+  repo: nvcr.io/nim/qwen/qwen3.8-27b
+  commit: '2.1.7'
+  upstream_commit_date: '2026-11-20'
+  retrieved: '2026-12-09'
 path: /v2/nim/qwen/qwen3.8-27b/2.1.7/metadata
 sourceUrl: https://api.ngc.nvidia.com/v2/nim/qwen/qwen3.8-27b/2.1.7/metadata
 sha256: 51b194f265ee5ed6befcdcd7a56271fa414f48dfcb17b575cc14ae8f0e1be44a

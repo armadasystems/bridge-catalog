@@ -1,8 +1,0 @@
-version: v0.34.0
-repo: vllm-project/vllm
-commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
-path: recipes/models/Qwen/Qwen3.5-4B.yaml
-sha256: d1389f3b840d8985b7cf8414462f226f0f01ffc2e920e5c6872dd779bd5dc42a
-serve:
-  dType:
-  - auto

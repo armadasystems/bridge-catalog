@@ -1,6 +1,9 @@
 version: '2026-12-09'
-repo: sgl-project/sglang
-commit: 1b038d9e6295fff5a71423bfbaf1fa1316162617
+source:
+  repo: sgl-project/sglang
+  commit: '1b038d9e6295fff5a71423bfbaf1fa1316162617'
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-09'
 path: docs/cookbook/autoregressive/NVIDIA/Nemotron3-Nano-Omni.mdx
 sha256: 1dd167ea25528f5676a59794e6c98516f8a827e9ca3ff109f3c030da3b10af23
 sources:

@@ -7,10 +7,10 @@ The canonical spelling stays in `huggingface.yaml` for links and serving.
 
 | File | Contents |
 | --- | --- |
-| `huggingface.yaml` | Canonical repo ID, source IDs, pinned commit, license, access, weight size, and checkpoint config. |
+| `huggingface.yaml` | Canonical repo ID, pinned commit, license, access, source IDs, weight size, and checkpoint config. |
 | `armada.yaml` | Output filename, catalog text, sizing, research, launch evidence, and reviewed parser or license decisions. `v1Notes` and `v1Format` preserve output comments and formatting. |
-| `vllm/<release>.yaml` | Recipe repository, version, commit, path, SHA-256, optional variant, and serving settings. |
-| `sglang/<version>.yaml` | Cookbook and command-source pins, parser choices, and example serving flags. |
+| `vllm/<YYYY-MM-DD>.yaml` | vLLM recipe retrieval date, source pin, upstream version metadata, serving settings, and launch evidence. |
+| `sglang/<YYYY-MM-DD>.yaml` | Cookbook and command-source pins, parser choices, and example serving flags. |
 | `nim/<tag>.yaml` | NGC image and tag, metadata pin, and profiles with backend, precision, tensor parallelism, and GPU. |
 
 Keep `content` as the last block mapping in `huggingface.yaml`.
@@ -59,8 +59,38 @@ set both overrides before building.
 
 ## Runtimes
 
-The builder uses vLLM serving configuration to generate `models/v1/` for Bridge.
-The SGLang and NIM folders document other ways to serve the checkpoint.
+Keep runtime files in the checkpoint folder. The vLLM filename is the UTC
+date the recipe snapshot was retrieved. `snapshot_date` repeats that date
+inside the YAML. `source` has the same keys for every runtime.
+
+```yaml
+source:
+  repo: vllm-project/vllm
+  commit: 6886c6a90947e96cc31fcfd68ad7c9e03e534612
+  upstream_commit_date: '2026-12-09'
+  retrieved: '2026-12-10'
+```
+
+Quote dates in YAML. `upstream_commit_date` records the upstream commit's
+calendar date. For a registry image, `repo` is the registry path, `commit`
+is the image digest or release tag, and `upstream_commit_date` is the
+published date when available, otherwise `null`. The file also pins the
+recipe path and its SHA-256.
+
+`upstream` copies the recipe's version floors, optional nightly requirement,
+image references, and install overrides under their original field names.
+The schema has no maximum tested version. Keep `launched_on` empty until a
+real launch. A launch entry needs a `source` pointing to the log or test
+record. Add the launch date and version, commit, or image used. Include any
+observed serving settings in `settings`. Stable builds and nightlies can
+both be recorded. A copied upstream image is recipe guidance by itself.
+
+`recommendations` exposes the pinned recipe's parsers, context length, and
+flags to offline coverage. Build verifies both this mapping and `upstream`
+against the fetched recipe. The catalog's Bridge v1 projection retains its
+original embedded recipe when the main snapshot changed that recipe.
+`v1_recipe` records that older blob and its dates in the corresponding
+runtime file.
 
 `huggingface.yaml` keeps source IDs in `ids`. Set `ids.huggingface` to the
 canonical `repo` value, including case. When there is a NIM, set
@@ -73,13 +103,10 @@ ids:
   ngc_nim: nim/google/gemma-4-26b-a4b-it
 ```
 
-- `vllm/` uses the recipe release as the filename. The pin names the
-  upstream commit and recipe path and stores the SHA-256 of the raw file.
-
 - `sglang/` pins the cookbook page and its command source at the same
   `sgl-project/sglang` commit, with a SHA-256 for each raw file. An inline
   command uses the cookbook page for both pins. `2026-12-09.yaml` names the
-  untagged commit by its date. The serving choices include the command and
+  snapshot by its retrieval date. The serving choices include the command and
   parser settings from the guide.
 
 - `nim/` uses the NGC image tag as the filename and stores the SHA-256 of
@@ -100,9 +127,9 @@ bytes. Launch evidence requires a separate test.
 
 Run `tools/add_model org/model` for a public Hugging Face checkpoint. The
 command creates a pinned `huggingface.yaml` with `ids.huggingface` and an
-`armada.yaml` draft. Supply `--recipe-path` to pin an upstream recipe for
-`v0.34.0`. The command takes the catalog location from the checkout containing
-the script.
+`armada.yaml` draft. Supply
+`--recipe-path` to pin the current vLLM main recipe by retrieval date. The command takes
+the catalog location from the checkout containing the script.
 
 Intake reads architecture classes and `model_type` from `config.json`. It
 checks the pinned chat template for tool-call and reasoning markers and
@@ -142,10 +169,12 @@ the gate after review.
 
 ## Build and coverage
 
-Run `tools/build` to generate Bridge v1 for `v0.34.0`. Commit the source files
-with any generated changes. `tools/build --check` checks the tracked outputs
-for changes, missing files, or stale files. These commands use the dependencies
-in `scripts/requirements.txt`.
+Run `tools/build` to generate Bridge v1 and per-model source maps.
+Commit source files with any generated v1 changes. `tools/build --check`
+checks the tracked outputs for changes, missing files, or stale files.
+It also warns if a runtime source was retrieved more than
+`SOURCE_MAX_AGE_DAYS` days ago. The default in `scripts/build_models.py`
+is 30 days. These commands use `scripts/requirements.txt`.
 
 Both commands validate the runtime files and compare pins against raw upstream
 bytes or cached copies. The builder allows `raw.githubusercontent.com` for the
@@ -158,19 +187,34 @@ Run the tests with
 `uv run --isolated -q --python 3.12 --with-requirements scripts/requirements.txt --with tzdata==2026.6 python -m pytest scripts/tests -q`.
 PyArrow needs `tzdata` where the system has no time zone database.
 
-Run `tools/build --release v0.34.0 --coverage` to list configured, unsupported,
-missing, and research-required checkpoints with `vllm`, `sglang`, and `nim`
-columns. Coverage checks runtime file structure and source locations locally.
-Set `targeted_releases` in `armada.yaml` to declare release intent. Coverage
-exits nonzero if a targeted release file is missing. Record a known
-incompatibility in `vllm/<release>.yaml` with `unsupported: true` and a
-nonempty `reason`.
+Run `tools/build --coverage` to list configured, unsupported, missing,
+and research-required checkpoints, with a column for each runtime. It works offline. Use
+`--snapshot YYYY-MM-DD` with coverage to select another date.
+`tools/build --release v0.34.0 --coverage` is an alias for coverage of
+the default snapshot. Existing `targeted_releases: [v0.34.0]` entries
+still expect that snapshot. Use `targeted_snapshots` to declare other
+expected dates. Coverage exits nonzero if a targeted snapshot is missing.
+For a known incompatibility, put `unsupported: true` and a nonempty
+`reason` in the date-named file.
 
 ## Provenance
 
-Run `tools/build --provenance` to write a source map beside each built
-checkpoint at `provenance/v0.34.0.yaml`. `tools/build --check --provenance`
-checks the maps. Git ignores them.
+Every build writes a source map beside each built checkpoint at
+`provenance/<YYYY-MM-DD>.yaml`. `tools/build --check --provenance`
+also checks the maps. Git ignores them.
+
+The maps and coverage list serving evidence with the source file and its
+dates. They rank checked launch evidence, template markers, recipe guidance,
+and model class in that order. A newer upstream date breaks ties within
+the same rank. Retrieval dates break remaining date ties. Coverage shows
+each disagreeing candidate. The source map also lists the inputs used in
+Bridge v1, including the pinned checkpoint or recipe for context, the
+catalog resource requirements, and any reviewed parser overrides.
+
+The builder fetches pinned recipes from
+GitHub, checks their SHA-256, and caches the verified bytes in
+`.cache/vllm-recipes/`. A populated cache supports offline builds. If checking
+a cached recipe fails, remove that cached file and rebuild to fetch it again.
 
 ## Example CODEOWNERS paths
 

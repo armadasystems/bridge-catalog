@@ -1,5 +1,9 @@
 version: "1.7.1-variant"
-repo: nvcr.io/nim/qwen/qwen3.6-35b-a3b
+source:
+  repo: nvcr.io/nim/qwen/qwen3.6-35b-a3b
+  commit: '1.7.1-variant'
+  upstream_commit_date: '2026-08-06'
+  retrieved: '2026-12-09'
 path: /v2/nim/qwen/qwen3.6-35b-a3b/1.7.1-variant/metadata
 sourceUrl: https://api.ngc.nvidia.com/v2/nim/qwen/qwen3.6-35b-a3b/1.7.1-variant/metadata
 sha256: 52556e6ea738f4af8677847a6d68e56cd88925d62099027b998b29648c06ba92

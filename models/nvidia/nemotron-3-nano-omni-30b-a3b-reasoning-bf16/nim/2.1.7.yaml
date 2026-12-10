@@ -1,5 +1,9 @@
 version: "2.1.7"
-repo: nvcr.io/nim/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+source:
+  repo: nvcr.io/nim/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+  commit: '2.1.7'
+  upstream_commit_date: '2026-11-17'
+  retrieved: '2026-12-09'
 path: /v2/nim/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/2.1.7/metadata
 sourceUrl: https://api.ngc.nvidia.com/v2/nim/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/2.1.7/metadata
 sha256: 70003ce6f27ce4a143ea8616eb0532847f3b981434a1872c6cc19dd8b0e8a0c8

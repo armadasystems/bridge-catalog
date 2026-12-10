@@ -1,4 +1,6 @@
+from datetime import datetime
 from hashlib import sha256
+import json
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request
@@ -15,6 +17,8 @@ API = f"{add_model.HF}/api/models/{REPO}"
 RAW = f"{add_model.HF}/{REPO}/raw/{REVISION}"
 TREE = f"{API}/tree/{REVISION}"
 RECIPE_PATH = "recipes/models/TestOrg/Test-Model.yaml"
+RECIPE_COMMIT = "2" * 40
+SNAPSHOT = {"sha": RECIPE_COMMIT, "commit": {"committer": {"date": "2026-12-08T14:30:00Z"}}}
 ARCHITECTURE = "KnownForConditionalGeneration"
 MODEL_PATH = "models/testorg/test-model"
 BASE_LOGO = "https://example.com/base.png"
@@ -107,6 +111,8 @@ def test_add_model_pins_facts_and_marks_parser_suggestions(root, hf, capsys):
 def test_add_model_writes_optional_pinned_recipe(root, hf, monkeypatch):
     upstream = b"""model:
   model_id: TestOrg/Base
+  min_vllm_version: "0.35.0"
+  nightly_required: true
   base_args: [--load-format, mistral]
 variants:
   quantized:
@@ -114,17 +120,34 @@ variants:
     extra_args: [--load_format, safetensors]
 """
 
-    def fetch(url):
-        assert url == f"https://raw.githubusercontent.com/{add_model.VLLM_REPO}/{add_model.VLLM_COMMIT}/{RECIPE_PATH}"
-        return upstream
+    class SnapshotClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 10, tzinfo=tz)
 
-    monkeypatch.setattr(add_model, "fetch_recipe", fetch)
+    sources = {
+        add_model.VLLM_MAIN: json.dumps(SNAPSHOT).encode(),
+        f"https://raw.githubusercontent.com/{add_model.VLLM_REPO}/{RECIPE_COMMIT}/{RECIPE_PATH}": upstream,
+    }
+    monkeypatch.setattr(add_model, "datetime", SnapshotClock)
+    monkeypatch.setattr(add_model, "fetch_recipe", sources.__getitem__)
     add_model.main([REPO, "--revision", REVISION,
                     "--recipe-path", RECIPE_PATH, "--recipe-variant", "quantized"], root=root)
-    recipe = root / f"{MODEL_PATH}/vllm/{add_model.VLLM_VERSION}.yaml"
+    recipe = root / f"{MODEL_PATH}/vllm/2026-12-10.yaml"
     assert yaml.safe_load(recipe.read_text()) == {
-        "version": add_model.VLLM_VERSION, "repo": add_model.VLLM_REPO, "commit": add_model.VLLM_COMMIT,
-        "path": RECIPE_PATH, "sha256": sha256(upstream).hexdigest(), "serve": {"dType": ["auto"]},
+        "snapshot_date": "2026-12-10",
+        "source": {
+            "repo": add_model.VLLM_REPO,
+            "commit": RECIPE_COMMIT,
+            "upstream_commit_date": "2026-12-08",
+            "retrieved": "2026-12-10",
+        },
+        "path": RECIPE_PATH,
+        "sha256": sha256(upstream).hexdigest(),
+        "upstream": {"model": {"min_vllm_version": "0.35.0", "nightly_required": True}},
+        "launched_on": [],
+        "recommendations": {"flags": ["--load-format", "mistral", "--load_format", "safetensors"]},
+        "serve": {"dType": ["auto"]},
         "variant": "quantized",
     }
     assert not (root / ".cache").exists()
@@ -237,7 +260,12 @@ def test_add_model_flags_an_unmapped_base_organization(root, hf, capsys):
 
 
 def test_add_model_rejects_unsafe_recipe_yaml(root, monkeypatch, capsys):
-    monkeypatch.setattr(add_model, "fetch_recipe", lambda url: b"!!python/object:example.Unsafe {}")
+    def fetch(url):
+        if url == add_model.VLLM_MAIN:
+            return json.dumps(SNAPSHOT).encode()
+        return b"!!python/object:example.Unsafe {}"
+
+    monkeypatch.setattr(add_model, "fetch_recipe", fetch)
     with pytest.raises(SystemExit, match="2"):
         add_model.main([REPO, "--recipe-path", RECIPE_PATH], root=root)
     assert "invalid YAML" in capsys.readouterr().err

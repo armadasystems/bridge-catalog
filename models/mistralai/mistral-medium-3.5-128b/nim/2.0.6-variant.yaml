@@ -1,5 +1,9 @@
 version: "2.0.6-variant"
-repo: nvcr.io/nim/mistralai/mistral-medium-3.5-128b
+source:
+  repo: nvcr.io/nim/mistralai/mistral-medium-3.5-128b
+  commit: '2.0.6-variant'
+  upstream_commit_date: null
+  retrieved: '2026-12-09'
 path: /v2/nim/mistralai/mistral-medium-3.5-128b/2.0.6-variant/metadata
 sourceUrl: https://api.ngc.nvidia.com/v2/nim/mistralai/mistral-medium-3.5-128b/2.0.6-variant/metadata
 sha256: 2c9b0cfc55c30f0b34f689e09c147105c08ddbd8fdd96ee8681597225e4ea24e
