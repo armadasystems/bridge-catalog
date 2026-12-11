@@ -5,13 +5,13 @@ category: "Infrastructure"
 tags: ["nginx", "web", "proxy"]
 
 chart:
-  repoURL: "oci://registry-1.docker.io/bitnamicharts"
+  repoURL: "oci://armada.azurecr.io/amcop/helm"
   chartName: "nginx"
 
 logoURL: "https://artifacthub.io/image/df8b0c56-3686-47ad-b3cf-44ab4c2ef096@1x"
 
 versions:
-  - chartVersion: "25.2.20"
+  - chartVersion: "25.2.20-chainguard.1"
     appVersion: "1.31.10"
     schemaFile: "schema.json"
     valuesFile: "values.yaml"

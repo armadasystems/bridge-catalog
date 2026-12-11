@@ -1,13 +1,8 @@
 replicaCount: 1
-image:
-  registry: docker.io
-  repository: bitnami/nginx
-  tag: latest
-  digest: "sha256:21f1487a4a7839f932fee97f004555926402653557ffeda6947fb8bc8440f32f"
-  pullPolicy: IfNotPresent
 service:
   type: ClusterIP
-  port: 80
+  ports:
+    http: 80
 ingress:
   enabled: false
   hostname: nginx.local
