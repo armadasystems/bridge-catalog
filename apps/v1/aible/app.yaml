@@ -6,7 +6,7 @@ tags: ["ai", "aible", "openshift"]
 
 chart:
   repoURL: "oci://harbor.bridge.armada.ai:443/airan"
-  chartName: "openshift"
+  chartName: "aible"
 
 logoURL: "https://raw.githubusercontent.com/armadasystems/bridge-catalog/refs/heads/fujistu-ran-catalog-support/icons/application_icons/aible_logo.png"
 
