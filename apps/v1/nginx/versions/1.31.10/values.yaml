@@ -1,0 +1,10 @@
+replicaCount: 1
+service:
+  type: ClusterIP
+  ports:
+    http: 80
+ingress:
+  enabled: false
+  hostname: nginx.local
+  path: /
+  tls: false
